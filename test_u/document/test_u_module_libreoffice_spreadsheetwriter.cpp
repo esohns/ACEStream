@@ -23,6 +23,7 @@
 
 #include "com/sun/star/beans/Optional.hpp"
 #include "com/sun/star/document/MacroExecMode.hpp"
+#include "com/sun/star/document/UpdateDocMode.hpp"
 #include "com/sun/star/frame/Desktop.hpp"
 #include "com/sun/star/frame/FrameSearchFlag.hpp"
 #include "com/sun/star/frame/XComponentLoader.hpp"
@@ -196,20 +197,28 @@ Test_U_LibreOffice_SpreadsheetWriter::handleSessionMessage (Test_U_SessionMessag
       ::rtl::OUString target_frame_name (RTL_CONSTASCII_USTRINGPARAM (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_FRAME_BLANK)));
       const char* result_p = NULL;
       sal_Int32 search_flags = ::com::sun::star::frame::FrameSearchFlag::AUTO;
-      document_properties.realloc (3);
+      document_properties.realloc (4);
+
       document_properties[0].Name =
         ::rtl::OUString (RTL_CONSTASCII_USTRINGPARAM (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_PROPERTY_FILE_HIDDEN)));
       document_properties[0].Value <<= true;
+
       document_properties[1].Name =
         ::rtl::OUString (RTL_CONSTASCII_USTRINGPARAM (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_PROPERTY_FILE_INTERACTIONHANDLER)));
       document_properties[1].Value = makeAny (inherited::interactionHandler_);
+
       document_properties[2].Name =
         ::rtl::OUString (RTL_CONSTASCII_USTRINGPARAM (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_PROPERTY_FILE_MACROEXECCUTIONMODE)));
       document_properties[2].Value <<=
         ::com::sun::star::document::MacroExecMode::ALWAYS_EXECUTE_NO_WARN;
 
+      document_properties[3].Name =
+        ::rtl::OUString (RTL_CONSTASCII_USTRINGPARAM (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_PROPERTY_FILE_UPDATEDOCMODE)));
+      document_properties[3].Value <<=
+        ::com::sun::star::document::UpdateDocMode::NO_UPDATE;
+
       filename_string =
-        Common_OS_Tools::environment (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_DEFAULT_LIBREOFFICE_ENV_UNO_HOME));
+        Common_OS_Tools::environment (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_DEFAULT_LIBREOFFICE_ENV_UNO_PATH));
       if (filename_string.empty ())
       {
         // *NOTE*: strip suffix from .ini/.rc file (see
@@ -221,15 +230,20 @@ Test_U_LibreOffice_SpreadsheetWriter::handleSessionMessage (Test_U_SessionMessag
         //ACE_ASSERT (position != std::string::npos);
         //std::string filename_string =
         //    inherited::configuration_->libreOfficeRc.substr (0, ++position);
-        filename = ::rtl::OUString::createFromAscii (inherited::configuration_->libreOfficeRc.c_str ());
+        filename =
+          ::rtl::OUString::createFromAscii (inherited::configuration_->libreOfficeRc.c_str ());
       } // end IF
       else
       {
-        filename_string += ACE_DIRECTORY_SEPARATOR_STR;
+        filename_string += ACE_DIRECTORY_SEPARATOR_STR_A;
         filename_string +=
           ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_DEFAULT_LIBREOFFICE_FILE_UNO_INI);
         filename = ::rtl::OUString::createFromAscii (filename_string.c_str ());
       } // end ELSE
+      ACE_DEBUG ((LM_DEBUG,
+                  ACE_TEXT ("%s: using bootstrap configuration file: \"%s\"\n"),
+                  inherited::mod_->name (),
+                  ACE_TEXT (::rtl::OUStringToOString (filename, RTL_TEXTENCODING_ASCII_US, OUSTRING_TO_OSTRING_CVTFLAGS).getStr ())));
       result_3 = ::osl::FileBase::getFileURLFromSystemPath (filename,
                                                             filename_url);
       ACE_ASSERT (result_3 == ::osl::FileBase::RC::E_None);
@@ -267,7 +281,7 @@ Test_U_LibreOffice_SpreadsheetWriter::handleSessionMessage (Test_U_SessionMessag
 
       // debug info
       ACE_TCHAR host_address[BUFSIZ];
-      ACE_OS::memset (host_address, 0, sizeof (host_address));
+      ACE_OS::memset (host_address, 0, sizeof (ACE_TCHAR[BUFSIZ]));
       result_p =
         inherited::configuration_->libreOfficeHost.get_host_addr (host_address,
                                                                   sizeof (ACE_TCHAR[BUFSIZ]));
@@ -358,12 +372,12 @@ Test_U_LibreOffice_SpreadsheetWriter::handleSessionMessage (Test_U_SessionMessag
           ::rtl::OUString::createFromAscii (ACE_TEXT_ALWAYS_CHAR (STREAM_DOCUMENT_LIBREOFFICE_FRAME_SPREADSHEET_NEW)); // <-- new file
       try {
         inherited::component_ =
-            component_loader_p->loadComponentFromURL (absolute_filename_url, // URL
+          component_loader_p->loadComponentFromURL (absolute_filename_url, // URL
 //                                                      rtl::OUString::createFromAscii("private:factory/scalc"),
-                                                      target_frame_name,     // target frame name
-                                                      search_flags,          // search flags
+                                                    target_frame_name,     // target frame name
+                                                    search_flags,          // search flags
 //                                                      0,
-                                                      document_properties);  // properties
+                                                    document_properties);  // properties
       } catch (::com::sun::star::uno::Exception& exception_in) {
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: caught exception in XComponentLoader::loadComponentFromURL(\"%s\"): \"%s\", aborting\n"),
@@ -418,8 +432,7 @@ error:
       // load worksheet collection
       try {
         spreadsheets_p = document_->getSheets ();
-      }
-      catch (com::sun::star::uno::Exception& exception_in) {
+      } catch (com::sun::star::uno::Exception& exception_in) {
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: caught exception in XSpreadsheetDocument::getSheets(): \"%s\", returning\n"),
                     inherited::mod_->name (),
@@ -522,8 +535,9 @@ error:
         goto error_2;
       }
       ACE_DEBUG ((LM_DEBUG,
-                  ACE_TEXT ("%s: wrote record(s)...\n"),
-                  inherited::mod_->name ()));
+                  ACE_TEXT ("%s: wrote record(s) to \"%s\"...\n"),
+                  inherited::mod_->name (),
+                  ACE_TEXT (::rtl::OUStringToOString (save_as ? absolute_filename_url : storable_p->getLocation (), RTL_TEXTENCODING_ASCII_US, OUSTRING_TO_OSTRING_CVTFLAGS).getStr ())));
 
 continue_:
 error_2:

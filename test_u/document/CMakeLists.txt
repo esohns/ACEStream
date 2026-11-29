@@ -4,7 +4,7 @@ include (Office)
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
 
-find_package (Common ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}
+find_package (Common
               REQUIRED COMPONENTS lib
               CONFIG
               PATHS ${CMAKE_CURRENT_SOURCE_DIR}/../modules ${CMAKE_CURRENT_SOURCE_DIR}/../..
@@ -23,6 +23,7 @@ endif (LIBREOFFICE_SUPPORT)
 
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/log)
+include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/signal)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/timer)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/ui)
 
@@ -45,13 +46,12 @@ set (document_EXE_SRCS
      test_u_message.h
      test_u_session_message.cpp
      test_u_session_message.h
+     test_u_signalhandler.cpp
+     test_u_signalhandler.h
      test_u_stream.cpp
      test_u_stream.h
      test_u_stream_common.h
-#     stdafx.cpp
      stdafx.h
-#     ../test_u_common.h
-#     ../test_u_defines.h
      test_u.cpp)
 if (LIBREOFFICE_SUPPORT)
  set (document_EXE_SRCS
@@ -62,7 +62,10 @@ endif (LIBREOFFICE_SUPPORT)
 set (document_EXE_SCRIPTS
      etc/soffice.ini
      etc/sofficerc
-     etc/template.ods)
+     scripts/start_soffice.bat
+     scripts/stop_soffice.bat
+     scripts/start_soffice.sh
+     scripts/stop_soffice.sh)
 
 #cmake_policy (SET CMP0065 OLD) # do not add flags to export symbols from executables without the ENABLE_EXPORTS target property
 set (EXECUTABLE document)
@@ -74,12 +77,13 @@ set_property (TARGET ${EXECUTABLE} PROPERTY FOLDER "test_u")
 
 if (UNIX)
  target_link_libraries (${EXECUTABLE} PUBLIC ${CMAKE_THREAD_LIBS_INIT})
-endif ()
+endif (UNIX)
 
 target_link_libraries (${EXECUTABLE} PUBLIC ${ACE_LIBRARY})
 
 target_link_libraries (${EXECUTABLE} PUBLIC Common)
 target_link_libraries (${EXECUTABLE} PUBLIC CommonLog)
+target_link_libraries (${EXECUTABLE} PUBLIC CommonSignal)
 target_link_libraries (${EXECUTABLE} PUBLIC CommonTimer)
 
 target_link_libraries (${EXECUTABLE} PUBLIC ACEStream)

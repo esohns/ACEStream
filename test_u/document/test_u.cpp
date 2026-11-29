@@ -21,6 +21,8 @@
 
 #include "common_log_tools.h"
 
+#include "common_signal_tools.h"
+
 #include "common_timer_tools.h"
 
 #if defined (HAVE_CONFIG_H)
@@ -33,6 +35,7 @@
 
 #include "test_u_common_modules.h"
 #include "test_u_eventhandler.h"
+#include "test_u_signalhandler.h"
 #include "test_u_stream.h"
 
 void
@@ -125,7 +128,7 @@ do_process_arguments (int argc_in,
       case 'f':
       {
         templateFileName_out =
-            ACE_TEXT_ALWAYS_CHAR (argument_parser.opt_arg ());
+          ACE_TEXT_ALWAYS_CHAR (argument_parser.opt_arg ());
         break;
       }
       case 'l':
@@ -141,7 +144,7 @@ do_process_arguments (int argc_in,
       case 'r':
       {
         rcFileName_out =
-            ACE_TEXT_ALWAYS_CHAR (argument_parser.opt_arg ());
+          ACE_TEXT_ALWAYS_CHAR (argument_parser.opt_arg ());
         break;
       }
       case 't':
@@ -184,11 +187,87 @@ do_process_arguments (int argc_in,
 }
 
 void
+do_initialize_signals (bool allowUserRuntimeConnect_in,
+                       ACE_Sig_Set& signals_out,
+                       ACE_Sig_Set& ignoredSignals_out)
+{
+  STREAM_TRACE (ACE_TEXT ("::do_initialize_signals"));
+
+  int result = -1;
+
+  // initialize return value(s)
+  result = signals_out.empty_set ();
+  if (result == -1)
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to ACE_Sig_Set::empty_set(): \"%m\", returning\n")));
+    return;
+  } // end IF
+  result = ignoredSignals_out.empty_set ();
+  if (result == -1)
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to ACE_Sig_Set::empty_set(): \"%m\", returning\n")));
+    return;
+  } // end IF
+
+       // *PORTABILITY*: on Windows(TM) platforms most signals are not defined, and
+       //                ACE_Sig_Set::fill_set() doesn't really work as specified
+       // --> add valid signals (see <signal.h>)...
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  signals_out.sig_add (SIGINT);            // 2       /* interrupt */
+  signals_out.sig_add (SIGILL);            // 4       /* illegal instruction - invalid function image */
+  signals_out.sig_add (SIGFPE);            // 8       /* floating point exception */
+  //  signals_out.sig_add (SIGSEGV);           // 11      /* segment violation */
+  signals_out.sig_add (SIGTERM);           // 15      /* Software termination signal from kill */
+  if (allowUserRuntimeConnect_in)
+  {
+    signals_out.sig_add (SIGBREAK);        // 21      /* Ctrl-Break sequence */
+    ignoredSignals_out.sig_add (SIGBREAK); // 21      /* Ctrl-Break sequence */
+  } // end IF
+  signals_out.sig_add (SIGABRT);           // 22      /* abnormal termination triggered by abort call */
+  signals_out.sig_add (SIGABRT_COMPAT);    // 6       /* SIGABRT compatible with other platforms, same as SIGABRT */
+#else
+  result = signals_out.fill_set ();
+  if (result == -1)
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to ACE_Sig_Set::fill_set(): \"%m\", returning\n")));
+    return;
+  } // end IF
+  // *NOTE*: cannot handle some signals --> registration fails for these...
+  signals_out.sig_del (SIGKILL);           // 9       /* Kill signal */
+  signals_out.sig_del (SIGSTOP);           // 19      /* Stop process */
+  // ---------------------------------------------------------------------------
+  if (!allowUserRuntimeConnect_in)
+  {
+    signals_out.sig_del (SIGUSR1);         // 10      /* User-defined signal 1 */
+    ignoredSignals_out.sig_add (SIGUSR1);  // 10      /* User-defined signal 1 */
+  } // end IF
+  // *NOTE* core dump on SIGSEGV
+  signals_out.sig_del (SIGSEGV);           // 11      /* Segmentation fault: Invalid memory reference */
+  // *NOTE* don't care about SIGPIPE
+  signals_out.sig_del (SIGPIPE);           // 12      /* Broken pipe: write to pipe with no readers */
+
+#if defined (ENABLE_VALGRIND_SUPPORT)
+  // *NOTE*: valgrind uses SIGRT32 (--> SIGRTMAX ?) and apparently will not work
+  // if the application installs its own handler (see documentation)
+  if (RUNNING_ON_VALGRIND)
+    signals_out.sig_del (SIGRTMAX);        // 64
+#endif // ENABLE_VALGRIND_SUPPORT
+#endif // ACE_WIN32 || ACE_WIN64
+}
+
+void
 do_work (int argc_in,
          ACE_TCHAR* argv_in[],
          const std::string& templateFileName_in,
          bool exportAsPDF_in,
-         const std::string& rcFileName_in)
+         const std::string& rcFileName_in,
+         const ACE_Sig_Set& signalSet_in,
+         const ACE_Sig_Set& ignoredSignalSet_in,
+         Common_SignalActions_t& previousSignalActions_inout,
+         Test_U_SignalHandler& signalHandler_in)
 {
   int result = -1;
   Test_U_Message* message_p = NULL;
@@ -221,6 +300,7 @@ do_work (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to initialize heap allocator, returning\n")));
+    message_p->release ();
     return;
   } // end IF
   Test_U_MessageAllocator_t message_allocator (TEST_U_MAX_MESSAGES, // maximum #buffers
@@ -251,6 +331,20 @@ do_work (int argc_in,
   stream_configuration_2.initialize (module_configuration,
                                      modulehandler_configuration,
                                      stream_configuration);
+
+  struct Common_SignalHandlerConfiguration signalhandler_configuration;
+  signalHandler_in.initialize (signalhandler_configuration);
+  if (!Common_Signal_Tools::initialize (COMMON_SIGNAL_DEFAULT_DISPATCH_MODE,
+                                        signalSet_in,
+                                        ignoredSignalSet_in,
+                                        &signalHandler_in,
+                                        previousSignalActions_inout))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to Common_Signal_Tools::initialize(), aborting\n")));
+    goto clean;
+  } // end IF
+
   if (!stream.initialize (stream_configuration_2))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -308,6 +402,12 @@ ACE_TMAIN (int argc_in,
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
   Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
+
+  ACE_Sig_Set signal_set (false);
+  ACE_Sig_Set ignored_signal_set (false);
+  Common_SignalActions_t previous_signal_actions;
+  ACE_Sig_Set previous_signal_mask (false); // fill ?
+  Test_U_SignalHandler signal_handler;
 
   ACE_High_Res_Timer timer;
   ACE_Time_Value working_time;
@@ -370,13 +470,33 @@ ACE_TMAIN (int argc_in,
     goto clean;
   } // end IF
 
+  // step1d: pre-initialize signal handling
+  do_initialize_signals (true, // allow SIGUSR1/SIGBREAK
+                         signal_set,
+                         ignored_signal_set);
+  if (!Common_Signal_Tools::preInitialize (signal_set,
+                                           COMMON_SIGNAL_DEFAULT_DISPATCH_MODE,
+                                           false, // using networking ?
+                                           false, // using asynch timers ?
+                                           previous_signal_actions,
+                                           previous_signal_mask))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
+    goto clean;
+  } // end IF
+
   timer.start ();
   // step2: do actual work
   do_work (argc_in,
            argv_in,
            template_filename,
            export_as_pdf_b,
-           rc_filename);
+           rc_filename,
+           signal_set,
+           ignored_signal_set,
+           previous_signal_actions,
+           signal_handler);
   timer.stop ();
 
   // debug info
@@ -437,6 +557,9 @@ ACE_TMAIN (int argc_in,
   result = EXIT_SUCCESS;
 
 clean:
+  Common_Signal_Tools::finalize (COMMON_SIGNAL_DEFAULT_DISPATCH_MODE,
+                                 previous_signal_actions,
+                                 previous_signal_mask);
   Common_Log_Tools::finalize ();
 
   // *PORTABILITY*: on Windows, finalize ACE

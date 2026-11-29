@@ -1932,6 +1932,7 @@ error:
 
   libcamera_converter_2_modulehandler_configuration =
     libcamera_modulehandler_configuration;
+  libcamera_converter_2_modulehandler_configuration.flipImage = true;
   libcamera_converter_2_modulehandler_configuration.outputFormat.format =
     libcamera::formats::RGB565;
   configuration_in.libCamera_streamConfiguration.insert (std::make_pair (std::string (std::string (ACE_TEXT_ALWAYS_CHAR (STREAM_DEC_DECODER_LIBAV_CONVERTER_DEFAULT_NAME_STRING)) + ACE_TEXT_ALWAYS_CHAR ("_2")),
