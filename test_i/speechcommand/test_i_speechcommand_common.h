@@ -458,12 +458,24 @@ struct Test_I_ALSA_UI_CBData
    : Test_I_SpeechCommand_UI_CBData ()
    , configuration (NULL)
    , handle (NULL)
-   , subscribers ()
+   // , subscribers ()
+   , captureMixerHandle (NULL)
+   , captureVolumeControl (NULL)
+   , captureMaxVolumeLevel (0)
+#if defined (LIBPIPEWIRE_SUPPORT)
+   , pipewireConfiguration (NULL)
+#endif // LIBPIPEWIRE_SUPPORT
   {}
 
   struct Test_I_ALSA_Configuration* configuration;
   struct _snd_pcm*                  handle; // (capture) device handle
-  Test_I_ALSA_Subscribers_t         subscribers;
+  snd_mixer_t*                      captureMixerHandle;
+  snd_mixer_elem_t*                 captureVolumeControl;
+  long                              captureMaxVolumeLevel;
+#if defined (LIBPIPEWIRE_SUPPORT)
+  struct Stream_MediaFramework_Pipewire_Configuration* pipewireConfiguration;
+#endif // LIBPIPEWIRE_SUPPORT
+  // Test_I_ALSA_Subscribers_t         subscribers;
 };
 
 struct Test_I_ALSA_UI_ThreadData

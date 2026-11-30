@@ -510,7 +510,7 @@ end:
 
       if (likely (loop_))
         pw_main_loop_quit (loop_);
-      while (inherited::thr_count_ > 1)
+      while (inherited::thr_count_ > (inherited::configuration_->concurrency == STREAM_HEADMODULECONCURRENCY_ACTIVE ? 1 : 0))
       {
         ACE_DEBUG ((LM_DEBUG,
                     ACE_TEXT ("%s: waiting for pipewire loop thread...\n"),

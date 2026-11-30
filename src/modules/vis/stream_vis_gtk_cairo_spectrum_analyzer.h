@@ -159,6 +159,8 @@ class Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T
   virtual void setP (GdkWindow*); // target window
 #endif // GTK_CHECK_VERSION (4,0,0)
 
+  virtual inline typename inherited2::ITERATOR_T Iterator () { return sampleIterator_; }
+
  private:
   // convenient types
   typedef ACE_Singleton<TimerManagerType,

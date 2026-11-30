@@ -4330,7 +4330,7 @@ idle_initialize_UI_cb (gpointer userData_in)
   GtkButton* button_p = NULL;
   GtkCheckButton* check_button_p = NULL;
   GtkToggleButton* toggle_button_p = NULL;
-  long min_level_i = 0, max_level_i = 0, current_level_i = 0;
+  long min_level_i = 0, current_level_i = 0;
   enum Stream_Visualization_SpectrumAnalyzer_2DMode mode_2d =
     STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
   enum Stream_Visualization_SpectrumAnalyzer_3DMode mode_3d =
@@ -7784,7 +7784,7 @@ hscale_device_volume_value_changed_cb (GtkRange* range_in,
   ACE_ASSERT (ui_cb_data_p);
   ACE_ASSERT (ui_cb_data_p->configuration);
   Test_U_MicVisualize_ALSA_StreamConfiguration_t::ITERATOR_T modulehandler_configuration_iterator =
-      ui_cb_data_p->configuration->streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
+    ui_cb_data_p->configuration->streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
   ACE_ASSERT (modulehandler_configuration_iterator != ui_cb_data_p->configuration->streamConfiguration.end ());
   bool use_pipewire_b =
     ui_cb_data_p->configuration->streamConfiguration.configuration_->capturer == STREAM_DEVICE_CAPTURER_PIPEWIRE;

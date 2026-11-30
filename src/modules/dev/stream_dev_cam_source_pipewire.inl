@@ -395,9 +395,9 @@ Stream_Dev_Cam_Source_Pipewire_T<ACE_SYNCH_USE,
       // *NOTE*: this prevents a race condition in svc()
       { ACE_GUARD (ACE_Thread_Mutex, aGuard, inherited::lock_);
         inherited::threadCount_ = 1;
-        bool lock_activate_was_b = inherited::TASK_BASE_T::TASK_BASE_T::lockActivate_;
+        bool lock_activate_was_b =
+          inherited::TASK_BASE_T::TASK_BASE_T::lockActivate_;
         inherited::lockActivate_ = false;
-
         result = inherited::TASK_BASE_T::open (NULL);
         if (unlikely (result == -1))
         {
@@ -431,7 +431,7 @@ error:
 end:
       if (likely (loop_))
         pw_main_loop_quit (loop_);
-      while (inherited::thr_count_ > 1)
+      while (inherited::thr_count_ > (inherited::configuration_->concurrency == STREAM_HEADMODULECONCURRENCY_ACTIVE ? 1 : 0))
       {
         ACE_DEBUG ((LM_DEBUG,
                    ACE_TEXT ("%s: waiting for pipewire loop thread...\n"),

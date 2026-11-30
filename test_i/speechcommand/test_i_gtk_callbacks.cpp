@@ -50,6 +50,16 @@
 
 #include "stream_macros.h"
 
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#else
+#if defined (LIBPIPEWIRE_SUPPORT)
+#include "spa/param/props.h"
+#include "spa/pod/builder.h"
+#include "stream_lib_pipewire_common.h"
+#include "stream_lib_pipewire_tools.h"
+#endif // LIBPIPEWIRE_SUPPORT
+#endif // ACE_WIN32 || ACE_WIN64
+
 #include "test_i_speechcommand_defines.h"
 #include "test_i_stream.h"
 
@@ -1036,6 +1046,12 @@ idle_initialize_UI_cb (gpointer userData_in)
     }
   } // end SWITCH
 #else
+#if defined (LIBPIPEWIRE_SUPPORT)
+  int result_3;
+#endif // LIBPIPEWIRE_SUPPORT
+  struct Stream_MediaFramework_ALSA_MediaType media_type_s;
+  long min_level_i = 0, current_level_i = 0;
+
   // sanity check(s)
   struct Test_I_ALSA_UI_CBData* ui_cb_data_p =
     static_cast<struct Test_I_ALSA_UI_CBData*> (userData_in);
@@ -1365,6 +1381,10 @@ idle_initialize_UI_cb (gpointer userData_in)
   //  return G_SOURCE_REMOVE;
   //} // end IF
 
+  GtkScale* scale_p =
+    GTK_SCALE (gtk_builder_get_object ((*iterator).second.second,
+                                       ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_HSCALE_VOLUME_NAME)));
+  ACE_ASSERT (scale_p);
   enum Stream_Visualization_SpectrumAnalyzer_2DMode mode_2d =
     STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -1394,6 +1414,58 @@ idle_initialize_UI_cb (gpointer userData_in)
   ACE_ASSERT ((*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration);
   mode_2d =
     (*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode;
+
+#if defined (LIBPIPEWIRE_SUPPORT)
+  ACE_ASSERT (!ui_cb_data_p->pipewireConfiguration->loop);
+  ui_cb_data_p->pipewireConfiguration->loop =
+    pw_thread_loop_new (ACE_TEXT_ALWAYS_CHAR ("speechcommand-thread-loop"),
+                        NULL);
+  ACE_ASSERT (ui_cb_data_p->pipewireConfiguration->loop);
+  result_3 = pw_thread_loop_start (ui_cb_data_p->pipewireConfiguration->loop);
+  ACE_ASSERT (result_3 >= 0);
+  pw_thread_loop_lock (ui_cb_data_p->pipewireConfiguration->loop);
+  media_type_s.format = SND_PCM_FORMAT_FLOAT;
+  if (!Stream_MediaFramework_Pipewire_Tools::getVolumeControl (media_type_s,
+                                                               ui_cb_data_p->pipewireConfiguration->loop,
+                                                               ui_cb_data_p->pipewireConfiguration->context,
+                                                               ui_cb_data_p->pipewireConfiguration->core,
+                                                               ui_cb_data_p->pipewireConfiguration->stream))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to Stream_MediaFramework_Pipewire_Tools::getVolumeControl(), continuing\n")));
+  } // end IF
+  pw_thread_loop_unlock (ui_cb_data_p->pipewireConfiguration->loop);
+  ACE_ASSERT (ui_cb_data_p->pipewireConfiguration->loop && ui_cb_data_p->pipewireConfiguration->context && ui_cb_data_p->pipewireConfiguration->core && ui_cb_data_p->pipewireConfiguration->stream);
+#endif // LIBPIPEWIRE_SUPPORT
+
+  if (!Stream_MediaFramework_ALSA_Tools::getVolumeControl ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier,
+                                                           ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_ALSA_PLAYBACK_DEFAULT_SELEM_VOLUME_NAME),
+                                                           true, // capture
+                                                           min_level_i,
+                                                           ui_cb_data_p->captureMaxVolumeLevel,
+                                                           current_level_i,
+                                                           ui_cb_data_p->captureMixerHandle,
+                                                           ui_cb_data_p->captureVolumeControl))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to Stream_MediaFramework_ALSA_Tools::getVolumeControl(\"%s\",\"%s\"), continuing\n"),
+                ACE_TEXT ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier.c_str ()),
+                ACE_TEXT (STREAM_LIB_ALSA_PLAYBACK_DEFAULT_SELEM_VOLUME_NAME)));
+    goto continue_2;
+  } // end IF
+  ACE_ASSERT (ui_cb_data_p->captureMaxVolumeLevel && ui_cb_data_p->captureMixerHandle && ui_cb_data_p->captureVolumeControl);
+
+  gtk_scale_set_digits (scale_p,
+                        0);
+  gtk_range_set_range (GTK_RANGE (scale_p),
+                       static_cast<gdouble> (min_level_i),
+                       static_cast<gdouble> (ui_cb_data_p->captureMaxVolumeLevel));
+  gtk_range_set_increments (GTK_RANGE (scale_p),
+                            static_cast<gdouble> (1),
+                            static_cast<gdouble> (1));
+  gtk_range_set_value (GTK_RANGE (scale_p),
+                       static_cast<gdouble> (current_level_i));
+continue_2:
 #endif // ACE_WIN32 || ACE_WIN64
   GtkCheckButton* check_button_p =
     GTK_CHECK_BUTTON (gtk_builder_get_object ((*iterator).second.second,
@@ -1747,6 +1819,27 @@ idle_finalize_UI_cb (gpointer userData_in)
 #else
   // clean up
   int result = -1;
+
+#if defined (LIBPIPEWIRE_SUPPORT)
+  struct pw_thread_loop* dummy_p = NULL;
+  if (ui_cb_data_p->pipewireConfiguration->loop)
+    pw_thread_loop_lock (ui_cb_data_p->pipewireConfiguration->loop);
+  Stream_MediaFramework_Pipewire_Tools::freeVolumeControl (dummy_p,
+                                                           ui_cb_data_p->pipewireConfiguration->context,
+                                                           ui_cb_data_p->pipewireConfiguration->core,
+                                                           ui_cb_data_p->pipewireConfiguration->stream);
+  if (ui_cb_data_p->pipewireConfiguration->loop)
+  {
+    pw_thread_loop_unlock (ui_cb_data_p->pipewireConfiguration->loop);
+    pw_thread_loop_stop (ui_cb_data_p->pipewireConfiguration->loop);
+    pw_thread_loop_destroy (ui_cb_data_p->pipewireConfiguration->loop); ui_cb_data_p->pipewireConfiguration->loop = NULL;
+  } // end IF
+  ACE_ASSERT (!ui_cb_data_p->pipewireConfiguration->loop && !ui_cb_data_p->pipewireConfiguration->context && !ui_cb_data_p->pipewireConfiguration->core && !ui_cb_data_p->pipewireConfiguration->stream);
+#endif // LIBPIPEWIRE_SUPPORT
+  Stream_MediaFramework_ALSA_Tools::freeMixerHandle (ui_cb_data_p->captureMixerHandle);
+  ui_cb_data_p->captureMixerHandle = NULL;
+  ui_cb_data_p->captureVolumeControl = NULL;
+
   if (ui_cb_data_p->handle)
   {
     result = snd_pcm_close (ui_cb_data_p->handle);
@@ -1849,7 +1942,7 @@ idle_update_info_display_cb (gpointer userData_in)
 
   // sanity check(s)
   struct Test_I_UI_CBData* ui_cb_data_base_p =
-      static_cast<struct Test_I_UI_CBData*> (userData_in);
+    static_cast<struct Test_I_UI_CBData*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
   ACE_ASSERT (ui_cb_data_base_p->UIState);
   Common_UI_GTK_BuildersIterator_t iterator =
@@ -2027,6 +2120,14 @@ idle_update_info_display_cb (gpointer userData_in)
     gtk_text_view_scroll_mark_onscreen (text_view_p,
                                         text_mark_p);
   } // end lock scope
+
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#else
+  if (!alsa_ui_cb_data_p->captureMixerHandle)
+    goto continue_;
+  snd_mixer_handle_events (alsa_ui_cb_data_p->captureMixerHandle);
+continue_:
+#endif // ACE_WIN32 || ACE_WIN64
 
   return G_SOURCE_CONTINUE;
 }
@@ -4039,7 +4140,7 @@ void
 button_reset_clicked_cb (GtkWidget* widget_in,
                          gpointer userData_in)
 {
-  STREAM_TRACE (ACE_TEXT ("::action_reset_clicked_cb"));
+  STREAM_TRACE (ACE_TEXT ("::button_reset_clicked_cb"));
 
   ACE_UNUSED_ARG (widget_in);
 
@@ -4115,21 +4216,56 @@ hscale_volume_value_changed_cb (GtkRange* range_in,
   ACE_ASSERT (ui_cb_data_p);
   ACE_ASSERT (ui_cb_data_p->configuration);
   Test_I_ALSA_StreamConfiguration_t::ITERATOR_T modulehandler_configuration_iterator =
-      ui_cb_data_p->configuration->streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
+    ui_cb_data_p->configuration->streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
   ACE_ASSERT (modulehandler_configuration_iterator != ui_cb_data_p->configuration->streamConfiguration.end ());
+  bool use_pipewire_b =
+    ui_cb_data_p->configuration->streamConfiguration.configuration_->capturer == STREAM_DEVICE_CAPTURER_PIPEWIRE;
+  gdouble value_d = gtk_range_get_value (range_in);
 
-  if (!Stream_MediaFramework_ALSA_Tools::setVolumeLevel ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier,
-                                                         ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_ALSA_CAPTURE_DEFAULT_SELEM_VOLUME_NAME),
-                                                         true, // capture
-                                                         static_cast<long> (gtk_range_get_value (range_in))))
+  if (use_pipewire_b)
   {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to Stream_MediaFramework_ALSA_Tools::setVolumeLevel(\"%s\",\"%s\",%d), returning\n"),
-                 ACE_TEXT ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier.c_str ()),
-                 ACE_TEXT (STREAM_LIB_ALSA_CAPTURE_DEFAULT_SELEM_VOLUME_NAME),
-                 static_cast<long> (gtk_range_get_value (range_in))));
-    return;
+    if (!ui_cb_data_p->stream->isRunning ())
+      return;
+    Stream_IStream_t* istream_p =
+      dynamic_cast<Stream_IStream_t*> (ui_cb_data_p->stream);
+    ACE_ASSERT (istream_p);
+    const Stream_Module_t* module_p =
+      istream_p->find (ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_MIC_SOURCE_PIPEWIRE_DEFAULT_NAME_STRING));
+    if (!module_p)
+    {
+      ACE_DEBUG ((LM_ERROR,
+                  ACE_TEXT ("failed to Stream_IStreamControlBase::find(\"%s\"), returning\n"),
+                  ACE_TEXT (STREAM_DEV_MIC_SOURCE_PIPEWIRE_DEFAULT_NAME_STRING)));
+      return;
+    } // end IF
+    Common_IGetR_3_T<struct Stream_Device_Pipewire_Capture_CBData>* iget_p =
+      dynamic_cast<Common_IGetR_3_T<struct Stream_Device_Pipewire_Capture_CBData>*> (const_cast<Stream_Module_t*> (module_p)->writer ());
+    ACE_ASSERT (iget_p);
+    struct Stream_Device_Pipewire_Capture_CBData& cb_data_r =
+      const_cast<struct Stream_Device_Pipewire_Capture_CBData&> (iget_p->getR_3 ());
+    GtkAdjustment* adjustment_p = gtk_range_get_adjustment (range_in);
+    ACE_ASSERT (adjustment_p);
+    float volume_f =
+      static_cast<float> (value_d / gtk_adjustment_get_upper (adjustment_p));
+    if (!Stream_MediaFramework_Pipewire_Tools::setVolumeLevel (pw_main_loop_get_loop (cb_data_r.loop),
+                                                               // cb_data_r.node,
+                                                               cb_data_r.stream,
+                                                               ui_cb_data_p->configuration->streamConfiguration.configuration_->format.channels,
+                                                               volume_f))
+    {
+      ACE_DEBUG ((LM_ERROR,
+                  ACE_TEXT ("failed to Stream_MediaFramework_Pipewire_Tools::setVolumeLevel(%f), returning\n"),
+                  volume_f));
+      return;
+    } // end IF
   } // end IF
+  else
+  {
+    if (!ui_cb_data_p->captureVolumeControl)
+      return;
+    snd_mixer_selem_set_capture_volume_all (ui_cb_data_p->captureVolumeControl,
+                                            static_cast<long> (value_d));
+  } // end ELSE
 #endif // ACE_WIN32 || ACE_WIN64
 } // hscale_volume_value_changed_cb
 

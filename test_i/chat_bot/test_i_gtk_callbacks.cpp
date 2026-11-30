@@ -4370,7 +4370,7 @@ void
 button_reset_clicked_cb (GtkWidget* widget_in,
                          gpointer userData_in)
 {
-  STREAM_TRACE (ACE_TEXT ("::action_reset_clicked_cb"));
+  STREAM_TRACE (ACE_TEXT ("::button_reset_clicked_cb"));
 
   ACE_UNUSED_ARG (widget_in);
 

@@ -296,9 +296,18 @@ Stream_MediaFramework_Pipewire_Tools::freeVolumeControl (struct pw_thread_loop*&
 {
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_Pipewire_Tools::freeVolumeControl"));
 
-  pw_stream_destroy (stream_inout); stream_inout = NULL;
-  pw_core_disconnect (core_inout); core_inout = NULL;
-  pw_context_destroy (context_inout); context_inout = NULL;
+  if (stream_inout)
+  {
+    pw_stream_destroy (stream_inout); stream_inout = NULL;
+  } // end IF
+  if (core_inout)
+  {
+    pw_core_disconnect (core_inout); core_inout = NULL;
+  } // end IF
+  if (context_inout)
+  {
+    pw_context_destroy (context_inout); context_inout = NULL;
+  } // end IF
   if (loop_inout)
   {
     pw_thread_loop_destroy (loop_inout); loop_inout = NULL;
