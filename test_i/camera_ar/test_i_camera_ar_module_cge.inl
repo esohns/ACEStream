@@ -53,7 +53,8 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
 {
   STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::Test_I_CameraAR_Module_CGE_T"));
 
-  inherited3::m_sAppName = ACE_TEXT_ALWAYS_WCHAR ("Test_I_CameraAR_Module_CGE_T");
+  inherited3::m_sAppName =
+    ACE_TEXT_ALWAYS_WCHAR ("Test_I_CameraAR_Module_CGE_T");
 }
 
 template <typename TaskType,
@@ -63,7 +64,7 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
                              MediaType>::handleDataMessage (typename inherited::DATA_MESSAGE_T*& message_inout,
                                                             bool& passMessageDownstream_out)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::handleDataMessage"));
+  // STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::handleDataMessage"));
 
   uint8_t* data_p = reinterpret_cast<uint8_t*> (message_inout->rd_ptr ());
   float red_f, green_f, blue_f, luminance_f, difference_f;
@@ -200,36 +201,42 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
 #else
       struct Stream_MediaFramework_FFMPEG_VideoMediaType media_type_s;
 #endif // ACE_WIN32 || ACE_WIN64
+      size_t frame_width_i, frame_height_i;
       inherited2::getMediaType (session_data_r.formats.back (),
                                 STREAM_MEDIATYPE_VIDEO,
                                 media_type_s);
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
       resolution_ =
         Stream_MediaFramework_DirectShow_Tools::toResolution (media_type_s);
+      frame_width_i = resolution_.cx;
+      frame_height_i = resolution_.cy;
 #else
       resolution_ = media_type_s.resolution;
+      frame_width_i = resolution_.width;
+      frame_height_i = resolution_.height;
 #endif // ACE_WIN32 || ACE_WIN64
+      size_t pixel_count_i = frame_width_i * frame_height_i;
 
-      previousImage = new float[ScreenWidth () * ScreenHeight ()];
-      currentImage = new float[ScreenWidth () * ScreenHeight ()];
-      previousFilteredImage = new float[ScreenWidth () * ScreenHeight ()];
-      currentFilteredImage = new float[ScreenWidth () * ScreenHeight ()];
-      previousMotionImage = new float[ScreenWidth () * ScreenHeight ()];
-      currentMotionImage = new float[ScreenWidth () * ScreenHeight ()];
-      flowFieldX = new float[ScreenWidth () * ScreenHeight ()];
-      flowFieldY = new float[ScreenWidth () * ScreenHeight ()];
+      previousImage = new float[pixel_count_i];
+      currentImage = new float[pixel_count_i];
+      previousFilteredImage = new float[pixel_count_i];
+      currentFilteredImage = new float[pixel_count_i];
+      previousMotionImage = new float[pixel_count_i];
+      currentMotionImage = new float[pixel_count_i];
+      flowFieldX = new float[pixel_count_i];
+      flowFieldY = new float[pixel_count_i];
 
-      ACE_OS::memset (previousImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (currentImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (previousFilteredImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (currentFilteredImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (previousMotionImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (currentMotionImage, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (flowFieldX, 0, sizeof (float) * ScreenWidth () * ScreenHeight ());
-      ACE_OS::memset (flowFieldY,	0, sizeof (float) * ScreenWidth () * ScreenHeight ());
+      ACE_OS::memset (previousImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (currentImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (previousFilteredImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (currentFilteredImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (previousMotionImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (currentMotionImage, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (flowFieldX, 0, sizeof (float) * pixel_count_i);
+      ACE_OS::memset (flowFieldY,	0, sizeof (float) * pixel_count_i);
 
-      ballX = inherited3::ScreenWidth () / 2.0f;
-      ballY = inherited3::ScreenHeight () / 2.0f;
+      ballX = frame_width_i / 2.0f;
+      ballY = frame_height_i / 2.0f;
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
@@ -272,22 +279,6 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
 {
   STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::OnUserCreate"));
 
-  int result =
-    inherited3::ConstructConsole (
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-                                  resolution_.cx, resolution_.cy,
-#else
-                                  resolution_.width, resolution_.height,
-#endif // ACE_WIN32 || ACE_WIN64
-                                  TEST_I_CAMERA_AR_CONSOLE_FONT_SIZE, TEST_I_CAMERA_AR_CONSOLE_FONT_SIZE);
-  if (unlikely (!result))
-  {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to olcConsoleGameEngine::ConstructConsole(), aborting\n"),
-                inherited::mod_->name ()));
-    return false;
-  } // end IF
-
   return true;
 }
 
@@ -297,7 +288,7 @@ bool
 Test_I_CameraAR_Module_CGE_T<TaskType,
                              MediaType>::OnUserUpdate (float fElapsedTime_in)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::OnUserUpdate"));
+  // STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::OnUserUpdate"));
 
   // process next message
   if (unlikely (!processNextMessage ()))
@@ -468,6 +459,23 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
     if (unlikely (start_cge && !stop_processing))
     {
       start_cge = false;
+
+      int result =
+        inherited3::ConstructConsole (
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+          resolution_.cx, resolution_.cy,
+#else
+          resolution_.width, resolution_.height,
+#endif // ACE_WIN32 || ACE_WIN64
+          TEST_I_CAMERA_AR_CONSOLE_FONT_SIZE, TEST_I_CAMERA_AR_CONSOLE_FONT_SIZE);
+      if (unlikely (!result))
+      {
+        ACE_DEBUG ((LM_ERROR,
+                    ACE_TEXT ("%s: failed to olcConsoleGameEngine::ConstructConsole(), aborting\n"),
+                    inherited::mod_->name ()));
+        break;
+      } // end IF
+
       cge_started = true;
       inherited3::Start ();
       cge_started = false;
@@ -491,7 +499,7 @@ void
 Test_I_CameraAR_Module_CGE_T<TaskType,
                              MediaType>::drawImage (float* image_in)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::drawImage"));
+  // STREAM_TRACE (ACE_TEXT ("Test_I_CameraAR_Module_CGE_T::drawImage"));
 
   wchar_t symbol_c = 0;
   short bg_color_i = 0, fg_color_i = 0;

@@ -138,6 +138,10 @@ add_dependencies (${EXECUTABLE} ${PROJECT_NAME}_Visualization)
 
 add_dependencies (${EXECUTABLE} ${PROJECT_NAME}_Test_I)
 
+if (UNIX)
+# target_link_options (${EXECUTABLE} PUBLIC "LINKER:--as-needed")
+endif (UNIX)
+
 if (FFMPEG_SUPPORT)
  target_link_libraries (${EXECUTABLE} PUBLIC ${ffmpeg_LIBRARIES})
 endif (FFMPEG_SUPPORT)
