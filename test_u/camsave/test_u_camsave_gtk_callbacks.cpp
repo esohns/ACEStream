@@ -6031,7 +6031,7 @@ continue_:
 #else
       IMFMediaSource* media_source_p = NULL;
 #endif // _WIN32_WINNT) && (_WIN32_WINNT >= 0x0602)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
       if (!Stream_Device_MediaFoundation_Tools::getMediaSource ((*mediafoundation_stream_iterator).second.second->deviceIdentifier,
                                                                 MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
                                                                 media_source_p))
@@ -6042,7 +6042,7 @@ continue_:
         return;
       } // end IF
       ACE_ASSERT (media_source_p);
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
 //      if (!Stream_MediaFramework_MediaFoundation_Tools::getMediaSource ((*mediafoundation_stream_iterator).second.second->session,
 //                                                                        media_source_p))
 //      {
@@ -6070,11 +6070,11 @@ continue_:
   } // end SWITCH
 #else
   result =
-      load_rates (ui_cb_data_base_p->useLibCamera,
-                  device_identifier_string,
-                  format_i,
-                  width, height,
-                  list_store_p);
+    load_rates (ui_cb_data_base_p->useLibCamera,
+                device_identifier_string,
+                format_i,
+                width, height,
+                list_store_p);
 #endif // ACE_WIN32 || ACE_WIN64
   if (!result)
   {
@@ -6686,6 +6686,7 @@ drawing_area_resize_end (gpointer userData_in)
   ACE_ASSERT (ui_cb_data_p->configuration);
   if (ui_cb_data_p->useLibCamera)
   {
+#if defined (LIBCAMERA_SUPPORT)
     Stream_CamSave_LibCamera_StreamConfiguration_t::ITERATOR_T iterator_4 =
       ui_cb_data_p->configuration->libCamera_streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING));
     ACE_ASSERT (iterator_4 != ui_cb_data_p->configuration->libCamera_streamConfiguration.end ());
@@ -6693,6 +6694,11 @@ drawing_area_resize_end (gpointer userData_in)
       allocation_s.height;
     (*iterator_4).second.second->outputFormat.resolution.width =
       allocation_s.width;
+#else
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("useLibCamera specified, but LIBCAMERA_SUPPORT not set, returning\n")));
+    return;
+#endif // LIBCAMERA_SUPPORT
   } // end IF
   else
   {
