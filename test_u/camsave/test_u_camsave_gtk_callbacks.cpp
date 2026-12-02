@@ -6697,7 +6697,7 @@ drawing_area_resize_end (gpointer userData_in)
 #else
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("useLibCamera specified, but LIBCAMERA_SUPPORT not set, returning\n")));
-    return;
+    return G_SOURCE_REMOVE;
 #endif // LIBCAMERA_SUPPORT
   } // end IF
   else
