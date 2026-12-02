@@ -115,8 +115,8 @@ class Stream_MediaFramework_ALSA_Tools
 #if defined (SOX_SUPPORT)
   static enum sox_encoding_t to (enum _snd_pcm_format); // format
   static void to (const struct Stream_MediaFramework_ALSA_MediaType&, // media type
-                  struct sox_encodinginfo_t&,                         // return value: format
-                  struct sox_signalinfo_t&);                          // return value: format
+                  sox_encodinginfo_t&,                                // return value: format
+                  sox_signalinfo_t&);                                 // return value: format
 #endif // SOX_SUPPORT
 
  private:

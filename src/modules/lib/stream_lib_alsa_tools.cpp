@@ -2189,14 +2189,14 @@ Stream_MediaFramework_ALSA_Tools::to (enum _snd_pcm_format format_in)
 
 void
 Stream_MediaFramework_ALSA_Tools::to (const struct Stream_MediaFramework_ALSA_MediaType& mediaType_in,
-                                      struct sox_encodinginfo_t& encodingInfo_inout,
-                                      struct sox_signalinfo_t& signalInfo_inout)
+                                      sox_encodinginfo_t& encodingInfo_inout,
+                                      sox_signalinfo_t& signalInfo_inout)
 {
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_ALSA_Tools::to"));
 
   // initialize return value(s)
-  ACE_OS::memset (&encodingInfo_inout, 0, sizeof (struct sox_encodinginfo_t));
-  ACE_OS::memset (&signalInfo_inout, 0, sizeof (struct sox_signalinfo_t));
+  ACE_OS::memset (&encodingInfo_inout, 0, sizeof (sox_encodinginfo_t));
+  ACE_OS::memset (&signalInfo_inout, 0, sizeof (sox_signalinfo_t));
 
   encodingInfo_inout.bits_per_sample =
     snd_pcm_format_width (mediaType_in.format);
