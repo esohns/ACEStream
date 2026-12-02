@@ -90,12 +90,12 @@ class Stream_Decoder_SoXEffect_T
   ACE_UNIMPLEMENTED_FUNC (Stream_Decoder_SoXEffect_T (const Stream_Decoder_SoXEffect_T&))
   ACE_UNIMPLEMENTED_FUNC (Stream_Decoder_SoXEffect_T& operator= (const Stream_Decoder_SoXEffect_T&))
 
-  ACE_Message_Block*          buffer_;
-  struct sox_effects_chain_t* chain_;
-  struct sox_encodinginfo_t   encodingInfo_;
-  struct sox_effect_t*        input_;
-  struct sox_effect_t*        output_;
-  struct sox_signalinfo_t     signalInfo_;
+  ACE_Message_Block*   buffer_;
+  sox_effects_chain_t* chain_;
+  sox_encodinginfo_t   encodingInfo_;
+  sox_effect_t*        input_;
+  sox_effect_t*        output_;
+  sox_signalinfo_t     signalInfo_;
 };
 
 // include template definition

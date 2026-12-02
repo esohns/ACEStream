@@ -63,8 +63,8 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Decoder_SoXEffect_T::Stream_Decoder_SoXEffect_T"));
 
-  ACE_OS::memset (&encodingInfo_, 0, sizeof (struct sox_encodinginfo_t));
-  ACE_OS::memset (&signalInfo_, 0, sizeof (struct sox_signalinfo_t));
+  ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
+  ACE_OS::memset (&signalInfo_, 0, sizeof (sox_signalinfo_t));
 }
 
 template <ACE_SYNCH_DECL,
@@ -145,8 +145,8 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
     } // end IF
     input_ = NULL; output_ = NULL;
 
-    ACE_OS::memset (&encodingInfo_, 0, sizeof (struct sox_encodinginfo_t));
-    ACE_OS::memset (&signalInfo_, 0, sizeof (struct sox_signalinfo_t));
+    ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
+    ACE_OS::memset (&signalInfo_, 0, sizeof (sox_signalinfo_t));
 
     ACE_ASSERT (inherited::configuration_);
     if (inherited::configuration_->manageSoX)
@@ -175,10 +175,10 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
   } // end IF
 
   // set sane SoX global default values
-  struct sox_globals_t* sox_globals_p = sox_get_globals ();
+  sox_globals_t* sox_globals_p = sox_get_globals ();
   ACE_ASSERT (sox_globals_p);
   sox_globals_p->bufsiz = sox_globals_p->input_bufsiz =
-      STREAM_DEC_SOX_BUFFER_SIZE;
+    STREAM_DEC_SOX_BUFFER_SIZE;
 
   return inherited::initialize (configuration_in,
                                 allocator_in);
@@ -218,7 +218,7 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
   int result = -1;
   ACE_Message_Block* message_block_p = NULL, *message_block_2 = NULL;
   char* effect_options[1];
-  struct sox_format_t* input_buffer_p = NULL, *output_buffer_p = NULL;
+  sox_format_t* input_buffer_p = NULL, *output_buffer_p = NULL;
 
   input_buffer_p =
     sox_open_mem_read (message_inout->rd_ptr (),
@@ -339,7 +339,6 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
                   ACE_TEXT (sox_strerror (result))));
       goto error;
     } // end IF
-    output_buffer_p = NULL;
     output_buffer_p =
       sox_open_mem_write (message_block_p->wr_ptr (),
                           inherited::configuration_->allocatorConfiguration->defaultBufferSize,
@@ -492,11 +491,11 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
                     inherited::mod_->name ()));
         break;
       } // end IF
-      const struct sox_effect_handler_t* effect_handler_p = NULL;
-      struct sox_effect_t* effect_p = NULL;
+      const sox_effect_handler_t* effect_handler_p = NULL;
+      sox_effect_t* effect_p = NULL;
       sox_signalinfo_t intermediate_signal_s;
       SessionDataType& session_data_r =
-          const_cast<SessionDataType&> (inherited::sessionData_->getR ());
+        const_cast<SessionDataType&> (inherited::sessionData_->getR ());
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
       struct _AMMediaType media_type_s;
       ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
@@ -532,7 +531,7 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
 
       // add input and output 'effects'
       effect_handler_p =
-          sox_find_effect (ACE_TEXT_ALWAYS_CHAR ("input"));
+        sox_find_effect (ACE_TEXT_ALWAYS_CHAR ("input"));
       if (unlikely (!effect_handler_p))
       {
         ACE_DEBUG ((LM_ERROR,
@@ -563,7 +562,7 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
       } // end IF
 
       effect_handler_p =
-          sox_find_effect (inherited::configuration_->effect.c_str ());
+        sox_find_effect (inherited::configuration_->effect.c_str ());
       if (unlikely (!effect_handler_p))
       {
         ACE_DEBUG ((LM_ERROR,
@@ -632,7 +631,7 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
                   ACE_TEXT (effect_options_string.c_str ())));
 
       effect_handler_p =
-          sox_find_effect (ACE_TEXT_ALWAYS_CHAR ("output"));
+        sox_find_effect (ACE_TEXT_ALWAYS_CHAR ("output"));
       if (unlikely (!effect_handler_p))
       {
         ACE_DEBUG ((LM_ERROR,
@@ -693,8 +692,8 @@ continue_:
       {
         sox_delete_effects_chain (chain_); chain_ = NULL;
       } // end IF
-      free (input_); input_ = NULL;
-      free (output_); output_ = NULL;
+      sox_delete_effect (input_); input_ = NULL;
+      sox_delete_effect (output_); output_ = NULL;
 
       break;
     }

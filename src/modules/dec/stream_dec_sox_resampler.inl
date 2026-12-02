@@ -61,10 +61,10 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Decoder_SoXResampler_T::Stream_Decoder_SoXResampler_T"));
 
-  ACE_OS::memset (&encodingInfo_, 0, sizeof (struct sox_encodinginfo_t));
-  ACE_OS::memset (&encodingInfoOut_, 0, sizeof (struct sox_encodinginfo_t));
-  ACE_OS::memset (&signalInfo_, 0, sizeof (struct sox_signalinfo_t));
-  ACE_OS::memset (&signalInfoOut_, 0, sizeof (struct sox_signalinfo_t));
+  ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
+  ACE_OS::memset (&encodingInfoOut_, 0, sizeof (sox_encodinginfo_t));
+  ACE_OS::memset (&signalInfo_, 0, sizeof (sox_signalinfo_t));
+  ACE_OS::memset (&signalInfoOut_, 0, sizeof (sox_signalinfo_t));
 }
 
 template <ACE_SYNCH_DECL,
@@ -137,10 +137,10 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
     } // end IF
     input_ = NULL; output_ = NULL;
 
-    ACE_OS::memset (&encodingInfo_, 0, sizeof (struct sox_encodinginfo_t));
-    ACE_OS::memset (&encodingInfoOut_, 0, sizeof (struct sox_encodinginfo_t));
-    ACE_OS::memset (&signalInfo_, 0, sizeof (struct sox_signalinfo_t));
-    ACE_OS::memset (&signalInfoOut_, 0, sizeof (struct sox_signalinfo_t));
+    ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
+    ACE_OS::memset (&encodingInfoOut_, 0, sizeof (sox_encodinginfo_t));
+    ACE_OS::memset (&signalInfo_, 0, sizeof (sox_signalinfo_t));
+    ACE_OS::memset (&signalInfoOut_, 0, sizeof (sox_signalinfo_t));
 
     ACE_ASSERT (inherited::configuration_);
     if (inherited::configuration_->manageSoX)
@@ -169,10 +169,10 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
   } // end IF
 
   // set sane SoX global default values
-  struct sox_globals_t* sox_globals_p = sox_get_globals ();
+  sox_globals_t* sox_globals_p = sox_get_globals ();
   ACE_ASSERT (sox_globals_p);
   sox_globals_p->bufsiz = sox_globals_p->input_bufsiz =
-      STREAM_DEC_SOX_BUFFER_SIZE;
+    STREAM_DEC_SOX_BUFFER_SIZE;
 
   return inherited::initialize (configuration_in,
                                 allocator_in);
@@ -208,7 +208,7 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
   int result = -1;
   ACE_Message_Block* message_block_p = NULL, *message_block_2 = NULL;
   char* effect_options[1];
-  struct sox_format_t* input_buffer_p = NULL, *output_buffer_p = NULL;
+  sox_format_t* input_buffer_p = NULL, *output_buffer_p = NULL;
 
   input_buffer_p =
     sox_open_mem_read (message_inout->rd_ptr (),
@@ -300,7 +300,6 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
     message_block_p->wr_ptr (message_block_p->space ());
 #endif // ACE_WIN32 || ACE_WIN64
 
-    message_block_2 = NULL;
     message_block_2 =
       inherited::allocateMessage (inherited::configuration_->allocatorConfiguration->defaultBufferSize);
     if (unlikely (!message_block_2))
@@ -323,7 +322,6 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
                   ACE_TEXT (sox_strerror (result))));
       goto error;
     } // end IF
-    output_buffer_p = NULL;
     output_buffer_p =
       sox_open_mem_write (message_block_p->wr_ptr (),
                           inherited::configuration_->allocatorConfiguration->defaultBufferSize,
@@ -467,9 +465,9 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
 
       typename SessionMessageType::DATA_T::DATA_T& session_data_r =
         const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
-      const struct sox_effect_handler_t* effect_handler_p = NULL;
-      struct sox_effect_t* effect_p = NULL;
-      struct sox_signalinfo_t intermediate_signal_s, target_signal_s;
+      const sox_effect_handler_t* effect_handler_p = NULL;
+      sox_effect_t* effect_p = NULL;
+      sox_signalinfo_t intermediate_signal_s, target_signal_s;
       MediaType media_type_3;
       ACE_OS::memset (&media_type_3, 0, sizeof (MediaType));
       bool set_media_type_b = true;
@@ -602,7 +600,7 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
                       ACE_TEXT (sox_strerror (result))));
           goto error;
         } // end IF
-        free (effect_p); effect_p = NULL;
+        sox_delete_effect (effect_p); effect_p = NULL;
         ACE_DEBUG ((LM_DEBUG,
                     ACE_TEXT ("%s: added SoX effect \"rate\" (%.2f Hz --> %.2f Hz)\n"),
                     inherited::mod_->name (),
@@ -651,7 +649,7 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
                       ACE_TEXT (sox_strerror (result))));
           goto error;
         } // end IF
-        free (effect_p); effect_p = NULL;
+        sox_delete_effect (effect_p); effect_p = NULL;
         ACE_DEBUG ((LM_DEBUG,
                     ACE_TEXT ("%s: added SoX effect \"channels\" (%u --> %u)\n"),
                     inherited::mod_->name (),
@@ -735,8 +733,8 @@ continue_:
       {
         sox_delete_effects_chain (chain_); chain_ = NULL;
       } // end IF
-      free (input_); input_ = NULL;
-      free (output_); output_ = NULL;
+      sox_delete_effect (input_); input_ = NULL;
+      sox_delete_effect (output_); output_ = NULL;
 
       break;
     }
