@@ -121,10 +121,10 @@ class Stream_Decoder_WAVEncoder_T
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #else
 #if defined (SOX_SUPPORT)
-  struct sox_encodinginfo_t encodingInfo_;
-  struct sox_signalinfo_t   signalInfo_;
+  sox_encodinginfo_t encodingInfo_;
+  sox_signalinfo_t   signalInfo_;
 
-  struct sox_format_t*      outputFile_;
+  sox_format_t*      outputFile_;
 #endif // SOX_SUPPORT
 #endif // ACE_WIN32 || ACE_WIN64
 };

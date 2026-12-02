@@ -91,8 +91,8 @@ Stream_Decoder_WAVEncoder_T<ACE_SYNCH_USE,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #else
 #if defined (SOX_SUPPORT)
-  ACE_OS::memset (&encodingInfo_, 0, sizeof (struct sox_encodinginfo_t));
-  ACE_OS::memset (&signalInfo_, 0, sizeof (struct sox_signalinfo_t));
+  ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
+  ACE_OS::memset (&signalInfo_, 0, sizeof (sox_signalinfo_t));
 #endif // SOX_SUPPORT
 #endif // ACE_WIN32 || ACE_WIN64
 }
@@ -327,11 +327,11 @@ error:
   /* Temporary store whilst copying. */
   sox_sample_t samples[STREAM_DEC_SOX_SAMPLE_BUFFERS];
   sox_format_t* memory_buffer_p =
-      sox_open_mem_read (message_inout->rd_ptr (),
-                         message_inout->length (),
-                         &signalInfo_,
-                         &encodingInfo_,
-                         ACE_TEXT_ALWAYS_CHAR ("raw"));
+    sox_open_mem_read (message_inout->rd_ptr (),
+                       message_inout->length (),
+                       &signalInfo_,
+                       &encodingInfo_,
+                       ACE_TEXT_ALWAYS_CHAR ("raw"));
   if (unlikely (!memory_buffer_p))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -425,8 +425,8 @@ Stream_Decoder_WAVEncoder_T<ACE_SYNCH_USE,
 
 #if defined (SOX_SUPPORT)
 //      sox_comments_t comments = ;
-      struct sox_oob_t oob_data;
-      ACE_OS::memset (&oob_data, 0, sizeof (struct sox_oob_t));
+      sox_oob_t oob_data;
+      ACE_OS::memset (&oob_data, 0, sizeof (sox_oob_t));
 //      oob_data.comments = comments;
 //      oob_data.instr;
 //      oob_data.loops;
