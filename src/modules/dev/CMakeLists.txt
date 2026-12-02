@@ -240,9 +240,9 @@ endif ()
 add_dependencies (${PROJECT_NAME}_Device ${PROJECT_NAME})
 
 if (UNIX)
- target_link_libraries (${PROJECT_NAME}_Device PUBLIC ${PKG_LIBALSA_LIBRARIES})
+ target_link_libraries (${PROJECT_NAME}_Device PUBLIC ${PKG_ALSA_LIBRARIES})
 
- target_link_libraries (${PROJECT_NAME}_Device PUBLIC ${PKG_LIBV4L2_LIBRARIES})
+ target_link_libraries (${PROJECT_NAME}_Device PUBLIC ${PKG_V4L_LIBRARIES})
 
  target_link_libraries (${PROJECT_NAME}_Device PUBLIC CommonTask)
 elseif (WIN32)

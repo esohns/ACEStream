@@ -40,6 +40,7 @@
 #include "mfapi.h"
 #include "wmcodecdsp.h"
 #else
+#include "libv4l2.h"
 #if defined (LIBCAMERA_SUPPORT)
 #include "libcamera/libcamera.h"
 #endif // LIBCAMERA_SUPPORT
@@ -3465,13 +3466,13 @@ Stream_MediaFramework_Tools::frameSize (const std::string& deviceIdentifier_in,
   struct v4l2_format format_s;
   ACE_OS::memset (&format_s, 0, sizeof (struct v4l2_format));
   format_s.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-  int result = ACE_OS::ioctl (fd,
-                              VIDIOC_G_FMT,
-                              &format_s);
+  int result = v4l2_ioctl (fd,
+                           VIDIOC_G_FMT,
+                           &format_s);
   if (result == -1)
   {
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to ACE_OS::ioctl(%d,%s): \"%m\", aborting\n"),
+                ACE_TEXT ("failed to v4l2_ioctl(%d,%s): \"%m\", aborting\n"),
                 fd, ACE_TEXT ("VIDIOC_G_FMT")));
     goto error;
   } // end IF
@@ -3482,13 +3483,13 @@ Stream_MediaFramework_Tools::frameSize (const std::string& deviceIdentifier_in,
   format_s.fmt.pix.bytesperline = 0;
 //  format_s.fmt.pix.priv = 0;
   format_s.fmt.pix.sizeimage = 0;
-  result = ACE_OS::ioctl (fd,
+  result = v4l2_ioctl (fd,
                        VIDIOC_TRY_FMT,
                        &format_s);
   if (result == -1)
   {// int error = ACE_OS::last_error (); ACE_UNUSED_ARG (error);
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to ACE_OS::ioctl(%d,%s): \"%m\", aborting\n"),
+                ACE_TEXT ("failed to v4l2_ioctl(%d,%s): \"%m\", aborting\n"),
                 fd, ACE_TEXT ("VIDIOC_TRY_FMT")));
     goto error;
   } // end IF

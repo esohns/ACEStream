@@ -1510,7 +1510,7 @@ Stream_AVSave_V4L_Stream::load (Stream_ILayout* layout_in,
       branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DISPLAY_NAME));
 
       if ((codec_id == AV_CODEC_ID_NONE) &&
-          (configuration_->configuration_->format.video.format.pixelformat != V4L2_PIX_FMT_BGR24))
+          (configuration_->configuration_->format.video.format.pixelformat != V4L2_PIX_FMT_BGR32))
         layout_in->append (&converter_, branch_p, index_i); // output is uncompressed 24-bit RGB
       layout_in->append (&resizer_, branch_p, index_i); // output is window size/fullscreen
 #if defined (GTK_USE)
@@ -1529,9 +1529,13 @@ Stream_AVSave_V4L_Stream::load (Stream_ILayout* layout_in,
       ++index_i;
       branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_SAVE_NAME));
 
-      layout_in->append (&converter_2, branch_p, index_i);
+      if ((codec_id == AV_CODEC_ID_NONE) &&
+          (configuration_->configuration_->format.video.format.pixelformat != V4L2_PIX_FMT_BGR24))
+      {
+        layout_in->append (&converter_2, branch_p, index_i);
 
-      layout_in->append (&tagger_2, branch_p, index_i);
+        layout_in->append (&tagger_2, branch_p, index_i);
+      } // end IF
 
       ACE_ASSERT (inherited::configuration_->configuration_->module_2);
       layout_in->append (inherited::configuration_->configuration_->module_2, branch_p, index_i); // output is AVI

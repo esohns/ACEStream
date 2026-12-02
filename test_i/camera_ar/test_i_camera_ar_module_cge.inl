@@ -294,12 +294,15 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
   if (unlikely (!processNextMessage ()))
     return false; // done
 
+  static int screen_width_i = inherited3::ScreenWidth ();
+  static int screen_height_i = inherited3::ScreenHeight ();
+
   // move ball
   // ball velocity is updated by flow vector map
   ballVelocityX +=
-    100.0f * flowFieldX[(int)ballY * inherited3::ScreenWidth () + (int)ballX] * fElapsedTime_in;
+    100.0f * flowFieldX[(int)ballY * screen_width_i + (int)ballX] * fElapsedTime_in;
   ballVelocityY +=
-    100.0f * flowFieldY[(int)ballY * inherited3::ScreenWidth () + (int)ballX] * fElapsedTime_in;
+    100.0f * flowFieldY[(int)ballY * screen_width_i + (int)ballX] * fElapsedTime_in;
   // ball position is updated by velocity
   ballX += 1.0f * ballVelocityX * fElapsedTime_in;
   ballY += 1.0f * ballVelocityY * fElapsedTime_in;
@@ -309,12 +312,12 @@ Test_I_CameraAR_Module_CGE_T<TaskType,
   ballVelocityY *= TEST_I_CAMERA_AR_DRAG_FACTOR_F;
 
   // wrap ball around screen
-  ballX = std::fmod (ballX, (float)inherited3::ScreenWidth ());
-  ballY = std::fmod (ballY, (float)inherited3::ScreenHeight ());
+  ballX = std::fmod (ballX, (float)screen_width_i);
+  ballY = std::fmod (ballY, (float)screen_height_i);
   if (ballX < 0.0f)
-    ballX += (float)inherited3::ScreenWidth ();
+    ballX += (float)screen_width_i;
   if (ballY < 0.0f)
-    ballY += (float)inherited3::ScreenHeight ();
+    ballY += (float)screen_height_i;
 
   // draw image
   drawImage (currentImage);

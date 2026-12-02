@@ -2182,6 +2182,7 @@ set_capture_format (struct Stream_AVSave_UI_CBData* CBData_in)
   Common_Image_Resolution_t resolution_s;
 #else
   struct v4l2_pix_format pixel_format_s;
+  ACE_OS::memset (&pixel_format_s, 0, sizeof (struct v4l2_pix_format));
   std::istringstream converter;
   converter.str (format_string.c_str ());
   converter >> pixel_format_s.pixelformat;

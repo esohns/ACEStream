@@ -636,7 +636,7 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   media_source_p->Release (); media_source_p = NULL;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   IMFAttributes* attributes_p = NULL;
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
@@ -681,7 +681,7 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   topology_p->Release (); topology_p = NULL;
 
 continue_2:
@@ -753,7 +753,7 @@ do_initialize_v4l (const std::string& deviceIdentifier_in,
 
   // intialize return value(s)
   ACE_OS::memset (&captureFormat_out, 0, sizeof (struct Stream_MediaFramework_V4L_MediaType));
-//  ACE_OS::memset (&outputFormat_out, 0, sizeof (struct Stream_MediaFramework_FFMPEG_VideoMediaType));
+//  ACE_OS::memset (&outputFormat_out, 0, sizeof (struct Stream_MediaFramework_V4L_MediaType));
 
   // sanity check(s)
   ACE_ASSERT (!deviceIdentifier_in.empty ());
@@ -762,12 +762,12 @@ do_initialize_v4l (const std::string& deviceIdentifier_in,
   //         (v4l2_poll()) for asynchronous operation
   // *TODO*: support O_NONBLOCK
   int open_mode =
-      ((STREAM_LIB_V4L_DEFAULT_IO_METHOD == V4L2_MEMORY_MMAP) ? O_RDWR
-                                                              : O_RDONLY);
+    ((STREAM_LIB_V4L_DEFAULT_IO_METHOD == V4L2_MEMORY_MMAP) ? O_RDWR
+                                                            : O_RDONLY);
   int result = -1;
   deviceIdentifier_out.fileDescriptor =
-      v4l2_open (deviceIdentifier_in.c_str (),
-                 open_mode);
+    v4l2_open (deviceIdentifier_in.c_str (),
+               open_mode);
   if (unlikely (deviceIdentifier_out.fileDescriptor == -1))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -1116,8 +1116,9 @@ do_work (struct Stream_Device_Identifier& deviceIdentifier_in,
   struct Common_TimerConfiguration timer_configuration;
   Common_Timer_Manager_t* timer_manager_p = NULL;
   Stream_IStreamControlBase* stream_p = NULL;
-  Common_Image_Resolution_t resolution_s = {TEST_I_CAMERA_AR_CONSOLE_DEFAULT_SIZE_X,
-                                            TEST_I_CAMERA_AR_CONSOLE_DEFAULT_SIZE_Y};
+  Common_Image_Resolution_t resolution_s =
+    {TEST_I_CAMERA_AR_CONSOLE_DEFAULT_SIZE_X,
+     TEST_I_CAMERA_AR_CONSOLE_DEFAULT_SIZE_Y};
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   // *NOTE*: console manipulation done by the CGE
@@ -1349,16 +1350,15 @@ clean:
 #else
   do_finalize_v4l (deviceIdentifier_in);
 
-//#if defined (OLC_PGE_SUPPORT)
-//  stream.remove (&PGE,
-//                 true,
-//                 true);
-//#endif // OLC_PGE_SUPPORT
 #if defined (OLC_CGE_SUPPORT)
   stream.remove (&CGE,
                  true,
                  true);
-#endif // OLC_CGE_SUPPORT
+#elif defined (OLC_PGE_SUPPORT)
+  stream.remove (&PGE,
+                 true,
+                 true);
+#endif // OLC_CGE_SUPPORT || OLC_PGE_SUPPORT
 #endif // ACE_WIN32 || ACE_WIN64
 
   ACE_DEBUG ((LM_DEBUG,
