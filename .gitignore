@@ -58,6 +58,7 @@ m4/
 *.kdev4
 
 # QtCreator
+.qtcreator/
 Makefile.am.user
 CMakeLists.txt.user*
 
