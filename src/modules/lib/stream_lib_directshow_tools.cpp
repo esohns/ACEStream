@@ -1916,7 +1916,6 @@ Stream_MediaFramework_DirectShow_Tools::clear (IGraphBuilder* builder_in)
       enumerator_p->Release (); enumerator_p = NULL;
       return false;
     } // end IF
-    // *IMPORTANT NOTE*: throws in ~CSampleGrabber() (*TODO*: why ?)
     filter_p->Release (); filter_p = NULL;
     ACE_DEBUG ((LM_DEBUG,
                 ACE_TEXT ("removed \"%s\"...\n"),

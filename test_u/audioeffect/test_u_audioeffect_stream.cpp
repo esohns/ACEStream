@@ -517,6 +517,18 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
   ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
   Test_U_DirectShow_SessionManager_t* session_manager_p =
     Test_U_DirectShow_SessionManager_t::SINGLETON_T::instance ();
+  inherited::CONFIGURATION_T::ITERATOR_T iterator =
+    const_cast<inherited::CONFIGURATION_T&> (configuration_in).find (ACE_TEXT_ALWAYS_CHAR (""));
+  ACE_ASSERT (iterator != configuration_in.end ());
+
+  // *IMPORTANT NOTE*: need to clear the graph before (!) the source filter goes out
+  //                   of scope; the sample grabber still references it
+  if ((*iterator).second.second->builder)
+  {
+    Stream_MediaFramework_DirectShow_Tools::shutdown ((*iterator).second.second->builder);
+    (*iterator).second.second->builder->Release (); (*iterator).second.second->builder = NULL;
+  } // end IF
+  ACE_ASSERT (!(*iterator).second.second->builder);
 
   // allocate a new session state, reset stream
   const_cast<inherited::CONFIGURATION_T&> (configuration_in).configuration_->setupPipeline =
@@ -537,9 +549,6 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
   ACE_ASSERT (session_manager_p);
   Test_U_AudioEffect_DirectShow_SessionData& session_data_r =
     const_cast<Test_U_AudioEffect_DirectShow_SessionData&> (session_manager_p->getR (inherited::id_));
-  inherited::CONFIGURATION_T::ITERATOR_T iterator =
-    const_cast<inherited::CONFIGURATION_T&> (configuration_in).find (ACE_TEXT_ALWAYS_CHAR (""));
-  ACE_ASSERT (iterator != configuration_in.end ());
   inherited::CONFIGURATION_T::ITERATOR_T iterator_2 =
     const_cast<inherited::CONFIGURATION_T&> (configuration_in).find (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_DIRECTSHOW_TARGET_DEFAULT_NAME_STRING));
   ACE_ASSERT (iterator_2 != configuration_in.end ());
@@ -620,14 +629,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
     ((inherited::configuration_->configuration_->sourceType != AUDIOEFFECT_SOURCE_DEVICE) &&
      (inherited::configuration_->configuration_->renderer == STREAM_DEVICE_RENDERER_DIRECTSHOW));
   if (has_directshow_source_filter_b)
-  {
-    if ((*iterator).second.second->builder)
-    {
-      Stream_MediaFramework_DirectShow_Tools::shutdown ((*iterator).second.second->builder);
-      (*iterator).second.second->builder->Release (); (*iterator).second.second->builder = NULL;
-    } // end IF
-    ACE_ASSERT (!(*iterator).second.second->builder);
-
+  { ACE_ASSERT (!(*iterator).second.second->builder);
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     Test_U_AudioEffect_DirectShowFilter_t* filter_2 = NULL;
     std::wstring filter_name = STREAM_LIB_DIRECTSHOW_FILTER_NAME_SOURCE_L;
@@ -641,7 +643,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to CoCreateInstance(CLSID_FilterGraph): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, false).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true, false).c_str ())));
       goto error;
     } // end IF
     ACE_ASSERT ((*iterator).second.second->builder);
@@ -678,7 +680,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to NonDelegatingQueryInterface(IID_IBaseFilter): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true, false).c_str ())));
       delete filter_2; filter_2 = NULL;
       goto error;
     } // end IF
@@ -691,7 +693,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to IGraphBuilder::AddFilter(): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true, false).c_str ())));
       filter_p->Release (); filter_p = NULL;
       delete filter_2; filter_2 = NULL;
       goto error;
@@ -820,7 +822,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
                   ACE_TEXT ("%s: failed to IGraphBuilder::FindFilterByName(\"%s\"): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
                   ACE_TEXT_WCHAR_TO_TCHAR (STREAM_LIB_DIRECTSHOW_FILTER_NAME_SOURCE_L),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, true, false).c_str ())));
       goto error;
     } // end IF
     IPin* pin_p = Stream_MediaFramework_DirectShow_Tools::pin (filter_p,
@@ -855,7 +857,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to IGraphBuilder::QueryInterface(IID_IAMGraphStreams): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, false, false).c_str ())));
       goto error;
     } // end IF
     ACE_ASSERT (graph_streams_p);
@@ -923,7 +925,7 @@ Test_U_AudioEffect_DirectShow_Stream::initialize (const inherited::CONFIGURATION
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to IGraphBuilder::QueryInterface(IID_IMediaFilter): \"%s\", aborting\n"),
                   ACE_TEXT (stream_name_string_),
-                  ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
+                  ACE_TEXT (Common_Error_Tools::errorToString (result_2, false, false).c_str ())));
       goto error;
     } // end IF
     ACE_ASSERT (media_filter_p);
