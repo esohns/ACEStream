@@ -281,7 +281,9 @@ struct Test_I_CamStream_UI_CBData
    , dispatch (NULL)
 #endif // GTK_USE
    , progressData ()
-  {}
+  {
+    progressData.state = UIState;
+  }
 
   struct Test_I_CamStream_Configuration*  configuration;
   bool                                    isFirst; // first activation ?

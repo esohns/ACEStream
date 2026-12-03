@@ -1439,7 +1439,7 @@ idle_initialize_UI_cb (gpointer userData_in)
 #endif // LIBPIPEWIRE_SUPPORT
 
   if (!Stream_MediaFramework_ALSA_Tools::getVolumeControl ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier,
-                                                           ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_ALSA_PLAYBACK_DEFAULT_SELEM_VOLUME_NAME),
+                                                           ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_ALSA_CAPTURE_DEFAULT_SELEM_VOLUME_NAME),
                                                            true, // capture
                                                            min_level_i,
                                                            ui_cb_data_p->captureMaxVolumeLevel,
@@ -1450,7 +1450,7 @@ idle_initialize_UI_cb (gpointer userData_in)
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Stream_MediaFramework_ALSA_Tools::getVolumeControl(\"%s\",\"%s\"), continuing\n"),
                 ACE_TEXT ((*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier.c_str ()),
-                ACE_TEXT (STREAM_LIB_ALSA_PLAYBACK_DEFAULT_SELEM_VOLUME_NAME)));
+                ACE_TEXT (STREAM_LIB_ALSA_CAPTURE_DEFAULT_SELEM_VOLUME_NAME)));
     goto continue_2;
   } // end IF
   ACE_ASSERT (ui_cb_data_p->captureMaxVolumeLevel && ui_cb_data_p->captureMixerHandle && ui_cb_data_p->captureVolumeControl);

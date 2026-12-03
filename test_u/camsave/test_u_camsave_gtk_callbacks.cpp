@@ -1293,10 +1293,6 @@ error:
                   ACE_TEXT (deviceIdentifier_in.c_str ()), open_mode));
       return false;
     } // end IF
-//    ACE_DEBUG ((LM_DEBUG,
-//                ACE_TEXT ("opened v4l2 device \"%s\" (fd: %d)\n"),
-//                ACE_TEXT (deviceIdentifier_in.c_str ()),
-//                fd));
 
     int result = -1;
     std::map<__u32, std::string> formats;
@@ -1318,9 +1314,8 @@ error:
         break;
       } // end IF
       ++format_description.index;
-      // *NOTE*: for some unknown reason, cannot set emulated formats anymore
-      if (format_description.flags & V4L2_FMT_FLAG_EMULATED)
-        continue;
+      // if (format_description.flags & V4L2_FMT_FLAG_EMULATED)
+      //   continue;
       formats.insert (std::make_pair (format_description.pixelformat,
                                       reinterpret_cast<char*> (format_description.description)));
     } while (true);

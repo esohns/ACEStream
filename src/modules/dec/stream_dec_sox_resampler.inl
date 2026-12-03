@@ -93,9 +93,9 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
     sox_delete_effects_chain (chain_);
 
   if (input_)
-    sox_delete_effect (input_);
+    free (input_);
   if (output_)
-    sox_delete_effect (output_);
+    free (output_);
 
   if (inherited::configuration_ &&
       inherited::configuration_->manageSoX)
@@ -143,11 +143,11 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
 
     if (input_)
     {
-      sox_delete_effect (input_); input_ = NULL;
+      free (input_); input_ = NULL;
     } // end IF
     if (output_)
     {
-      sox_delete_effect (output_); output_ = NULL;
+      free (output_); output_ = NULL;
     } // end IF
 
     ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
@@ -613,7 +613,7 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
                       ACE_TEXT (sox_strerror (result))));
           goto error;
         } // end IF
-        sox_delete_effect (effect_p); effect_p = NULL;
+        free (effect_p); effect_p = NULL;
         ACE_DEBUG ((LM_DEBUG,
                     ACE_TEXT ("%s: added SoX effect \"rate\" (%.2f Hz --> %.2f Hz)\n"),
                     inherited::mod_->name (),
@@ -662,7 +662,7 @@ Stream_Decoder_SoXResampler_T<ACE_SYNCH_USE,
                       ACE_TEXT (sox_strerror (result))));
           goto error;
         } // end IF
-        sox_delete_effect (effect_p); effect_p = NULL;
+        free (effect_p); effect_p = NULL;
         ACE_DEBUG ((LM_DEBUG,
                     ACE_TEXT ("%s: added SoX effect \"channels\" (%u --> %u)\n"),
                     inherited::mod_->name (),
@@ -749,11 +749,11 @@ continue_:
       
       if (input_)
       {
-        sox_delete_effect (input_); input_ = NULL;
+        free (input_); input_ = NULL;
       } // end IF
       if (output_)
       {
-        sox_delete_effect (output_); output_ = NULL;
+        free (output_); output_ = NULL;
       } // end IF
 
       break;

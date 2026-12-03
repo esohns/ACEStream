@@ -138,7 +138,7 @@ Test_U_CameraScreen_ONNX::handleDataMessage (Stream_CameraScreen_Message_t*& mes
     inherited::APIHandle_->ReleaseStatus (status_p);
     goto error;
   } // end IF
-  free (model_input_p); model_input_p = NULL;
+  ACE_OS::free (model_input_p); model_input_p = NULL;
   inherited::APIHandle_->ReleaseValue (input_tensor_p); input_tensor_p = NULL;
 
   is_tensor_i = 0;
@@ -175,7 +175,7 @@ Test_U_CameraScreen_ONNX::handleDataMessage (Stream_CameraScreen_Message_t*& mes
                          inherited::resolution_.height, inherited::resolution_.width,
 #endif // ACE_WIN32 || ACE_WIN64
                          reinterpret_cast<uint8_t*> (message_inout->wr_ptr ()));
-  message_inout->wr_ptr (model_input_len);
+  message_inout->wr_ptr (model_input_ele_count);
 
   inherited::APIHandle_->ReleaseValue (output_tensor_p); output_tensor_p = NULL;
 
@@ -189,7 +189,7 @@ error:
   if (input_tensor_p)
     inherited::APIHandle_->ReleaseValue (input_tensor_p);
   if (model_input_p)
-    free (model_input_p);
+    ACE_OS::free (model_input_p);
   if (output_tensor_p)
     inherited::APIHandle_->ReleaseValue (output_tensor_p);
 

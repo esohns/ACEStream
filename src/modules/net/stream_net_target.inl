@@ -611,9 +611,8 @@ continue_:
 
       // sanity check(s)
       ACE_ASSERT (inherited::sessionData_);
-
       typename SessionDataContainerType::DATA_T& session_data_r =
-          const_cast<typename SessionDataContainerType::DATA_T&> (inherited::sessionData_->getR ());
+        const_cast<typename SessionDataContainerType::DATA_T&> (inherited::sessionData_->getR ());
 
       // *NOTE*: control reaches this point because either:
       //         - the connection has been closed and the processing stream is
@@ -631,20 +630,25 @@ continue_:
 
       ACE_GUARD (ACE_SYNCH_MUTEX, aGuard, inherited::lock_);
 
-      if (unlikely (isOpen_ &&
-                    !isPassive_))
+      if (unlikely (isOpen_))
       { ACE_ASSERT (connection_);
-        Net_ConnectionId_t id = connection_->id ();
-        istream_connection_p =
-          dynamic_cast<typename ConnectorType::ISTREAM_CONNECTION_T*> (connection_);
-        ACE_ASSERT (istream_connection_p);
-        istream_connection_p->waitForIdleState (true);
-        connection_->abort ();
-        ACE_DEBUG ((LM_DEBUG,
-                    ACE_TEXT ("%s: aborted connection to %s (id was: %u)\n"),
-                    inherited::mod_->name (),
-                    ACE_TEXT (Net_Common_Tools::IPAddressToString (address_).c_str ()),
-                    id));
+        if (inherited::configuration_->waitForDataOnEnd)
+        {
+          istream_connection_p =
+            dynamic_cast<typename ConnectorType::ISTREAM_CONNECTION_T*> (connection_);
+          ACE_ASSERT (istream_connection_p);
+          istream_connection_p->waitForIdleState (true);
+        } // end IF
+        if (!isPassive_)
+        {
+          Net_ConnectionId_t id = connection_->id ();
+          connection_->abort ();
+          ACE_DEBUG ((LM_DEBUG,
+                      ACE_TEXT ("%s: aborted connection to %s (id was: %u)\n"),
+                      inherited::mod_->name (),
+                      ACE_TEXT (Net_Common_Tools::IPAddressToString (address_).c_str ()),
+                      id));
+        } // end IF
       } // end IF
       isOpen_ = false;
 

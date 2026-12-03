@@ -363,7 +363,7 @@ error_2:
   std::string device_filename;
   ACE_DIRENT* dirent_p = NULL;
   int file_descriptor = -1;
-  int open_mode = O_RDONLY;
+  int open_mode = O_RDWR;
   for (unsigned int i = 0;
        i < static_cast<unsigned int> (entries.length ());
        ++i)
@@ -3020,20 +3020,16 @@ idle_update_progress_source_cb (gpointer userData_in)
   struct Test_I_CamStream_UI_ProgressData* progress_data_p =
     static_cast<struct Test_I_CamStream_UI_ProgressData*> (userData_in);
   ACE_ASSERT (progress_data_p);
-  Common_UI_GTK_Manager_t* gtk_manager_p =
-    COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
-  ACE_ASSERT (gtk_manager_p);
-  Common_UI_GTK_State_t& state_r =
-    const_cast<Common_UI_GTK_State_t&> (gtk_manager_p->getR ());
+  ACE_ASSERT (progress_data_p->state);
+  Common_UI_GTK_BuildersConstIterator_t iterator =
+    progress_data_p->state->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
+  ACE_ASSERT (iterator != progress_data_p->state->builders.end ());
 
   // synch access
-  ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, state_r.lock, G_SOURCE_REMOVE);
+  ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, progress_data_p->state->lock, G_SOURCE_REMOVE);
 
   int result = -1;
-  Common_UI_GTK_BuildersConstIterator_t iterator =
-    state_r.builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
-  // sanity check(s)
-  ACE_ASSERT (iterator != state_r.builders.end ());
+  ACE_Reverse_Lock<ACE_MT_SYNCH::MUTEX> reverse_lock (progress_data_p->state->lock, ACE_Acquire_Method::ACE_REGULAR);
 
   // step1: join completed thread(s)
   ACE_THR_FUNC_RETURN exit_status;
@@ -3047,7 +3043,9 @@ idle_update_progress_source_cb (gpointer userData_in)
     iterator_2 = progress_data_p->pendingActions.find (*iterator_3);
     ACE_ASSERT (iterator_2 != progress_data_p->pendingActions.end ());
     ACE_thread_t thread_id = (*iterator_2).second.id ();
-    result = thread_manager_p->join (thread_id, &exit_status);
+    { ACE_GUARD_RETURN (ACE_Reverse_Lock<ACE_MT_SYNCH::MUTEX>, aGuard_2, reverse_lock, G_SOURCE_REMOVE);
+      result = thread_manager_p->join (thread_id, &exit_status);
+    } // end lock scope
     if (result == -1)
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE_Thread_Manager::join(%u): \"%m\", continuing\n"),
@@ -3067,7 +3065,7 @@ idle_update_progress_source_cb (gpointer userData_in)
 #endif // ACE_WIN32 || ACE_WIN64
     } // end IF
 
-    state_r.eventSourceIds.erase (*iterator_3);
+    progress_data_p->state->eventSourceIds.erase (*iterator_3);
     progress_data_p->pendingActions.erase (iterator_2);
   } // end FOR
   progress_data_p->completedActions.clear ();
@@ -5213,7 +5211,7 @@ toggleaction_stream_toggled_cb (GtkToggleAction* toggleAction_in,
     } // end IF
 
     // step3: start progress reporting
-//    ACE_ASSERT (!ui_cb_data_p->progressData.eventSourceId);
+    // ACE_ASSERT (!ui_cb_data_p->progressData.eventSourceId);
     ui_cb_data_p->progressData.eventSourceId =
       //g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, // _LOW doesn't work (on Win32)
       //                 idle_update_progress_cb,
@@ -5242,9 +5240,6 @@ toggleaction_stream_toggled_cb (GtkToggleAction* toggleAction_in,
     thread_data_p->eventSourceId = ui_cb_data_p->progressData.eventSourceId;
     ui_cb_data_p->progressData.pendingActions[ui_cb_data_p->progressData.eventSourceId] =
       ACE_Thread_ID (thread_id, thread_handle);
-    //    ACE_DEBUG ((LM_DEBUG,
-    //                ACE_TEXT ("idle_update_progress_cb: %d\n"),
-    //                event_source_id));
     state_r.eventSourceIds.insert (ui_cb_data_p->progressData.eventSourceId);
   } // end lock scope
 
@@ -7036,36 +7031,25 @@ combobox_source_changed_cb (GtkComboBox* comboBox_in,
   } // end IFs
   ACE_ASSERT (ui_cb_data_p->fileDescriptor == -1);
   Test_I_Source_V4L_StreamConfigurationsIterator_t iterator_3 =
-      ui_cb_data_p->configuration->streamConfigurations.find (ACE_TEXT_ALWAYS_CHAR (""));
+    ui_cb_data_p->configuration->streamConfigurations.find (ACE_TEXT_ALWAYS_CHAR (""));
   ACE_ASSERT (iterator_3 != ui_cb_data_p->configuration->streamConfigurations.end ());
   Test_I_Source_V4L_StreamConfiguration_t::ITERATOR_T iterator_4 =
-      (*iterator_3).second.find (ACE_TEXT_ALWAYS_CHAR (""));
+    (*iterator_3).second.find (ACE_TEXT_ALWAYS_CHAR (""));
   ACE_ASSERT (iterator_4 != (*iterator_3).second.end ());
   int open_mode =
-      (((*iterator_4).second.second->method == V4L2_MEMORY_MMAP) ? O_RDWR
-                                                                 : O_RDONLY);
+    (((*iterator_4).second.second->method == V4L2_MEMORY_MMAP) ? O_RDWR
+                                                               : O_RDONLY);
   ui_cb_data_p->fileDescriptor =
     v4l2_open (device_identifier_string.c_str (),
-               open_mode | V4L2_DISABLE_CONVERSION);
+               open_mode);
   if (ui_cb_data_p->fileDescriptor == -1)
   {
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to v4l2_open(\"%s\",%u): \"%m\", returning\n"),
+                ACE_TEXT ("failed to v4l2_open(\"%s\",%d): \"%m\", returning\n"),
                 ACE_TEXT (device_identifier_string.c_str ()),
                 open_mode));
     return;
   } // end IF
-//  int real_fd = v4l2_fd_open (ui_cb_data_p->fileDescriptor,
-//                              V4L2_DISABLE_CONVERSION);
-//  if (real_fd == -1)
-//  {
-//    ACE_DEBUG ((LM_ERROR,
-//                ACE_TEXT ("failed to v4l2_fd_open(%d): \"%m\", returning\n"),
-//                ui_cb_data_p->fileDescriptor));
-//    v4l2_close (ui_cb_data_p->fileDescriptor); ui_cb_data_p->fileDescriptor = -1;
-//    return;
-//  } // end IF
-//  ui_cb_data_p->fileDescriptor = real_fd;
 #endif // ACE_WIN32 || ACE_WIN64
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -8068,27 +8052,27 @@ drawingarea_video_resize_end (gpointer userData_in)
 #else
   struct Test_I_Source_V4L_UI_CBData* ui_cb_data_p =
     static_cast<struct Test_I_Source_V4L_UI_CBData*> (ui_cb_data_base_p);
+  ACE_ASSERT (ui_cb_data_p->configuration);
   stream_p = ui_cb_data_p->stream;
-//  ACE_ASSERT (ui_cb_data_p->configuration);
-//  Stream_AVSave_ALSA_V4L_StreamConfiguration_t::ITERATOR_T iterator_2 =
-//    ui_cb_data_p->configuration->videoStreamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
-//  ACE_ASSERT (iterator_2 != ui_cb_data_p->configuration->videoStreamConfiguration.end ());
-//  Stream_AVSave_ALSA_V4L_StreamConfiguration_t::ITERATOR_T iterator_3 =
-//#if defined (GTK_USE)
-//    ui_cb_data_p->configuration->videoStreamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING));
-//#else
-//    ui_cb_data_p->configuration->videoStreamConfiguration.find (Stream_Visualization_Tools::rendererToModuleName (STREAM_VISUALIZATION_VIDEORENDERER_X11));
-//#endif // GTK_USE
-//  ACE_ASSERT (iterator_3 != ui_cb_data_p->configuration->videoStreamConfiguration.end ());
-//
-////  (*iterator_2).second.second->outputFormat.resolution.height =
-////      allocation_in->height;
-////  (*iterator_2).second.second->outputFormat.resolution.width =
-////      allocation_in->width;
-//  (*iterator_3).second.second->outputFormat.video.format.height =
-//      allocation_s.height;
-//  (*iterator_3).second.second->outputFormat.video.format.width =
-//      allocation_s.width;
+  Test_I_Source_V4L_StreamConfigurationsIterator_t iterator_2 =
+    ui_cb_data_p->configuration->streamConfigurations.find (ACE_TEXT_ALWAYS_CHAR (""));
+  ACE_ASSERT (iterator_2 != ui_cb_data_p->configuration->streamConfigurations.end ());
+  Test_I_Source_V4L_StreamConfigurationIterator_t iterator_3 =
+#if defined (GTK_USE)
+    (*iterator_2).second.find (ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING));
+#else
+    (*iterator_2).second.find (Stream_Visualization_Tools::rendererToModuleName (STREAM_VISUALIZATION_VIDEORENDERER_X11));
+#endif // GTK_USE
+  ACE_ASSERT (iterator_3 != (*iterator_2).second.end ());
+
+//  (*iterator_2).second.second->outputFormat.resolution.height =
+//      allocation_in->height;
+//  (*iterator_2).second.second->outputFormat.resolution.width =
+//      allocation_in->width;
+  (*iterator_3).second.second->outputFormat.resolution.height =
+    allocation_s.height;
+  (*iterator_3).second.second->outputFormat.resolution.width =
+    allocation_s.width;
 
   if (!ui_cb_data_p->stream->isRunning ())
     return G_SOURCE_REMOVE;

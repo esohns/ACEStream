@@ -42,14 +42,14 @@ endif (SSL_SUPPORT)
 if (UNIX)
  include_directories (${PKG_V4L2_INCLUDE_DIRS})
 
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src)
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/log)
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/signal)
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/timer)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modules/Common/src)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modules/Common/src/log)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modules/Common/src/signal)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modules/Common/src/timer)
 
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../ACENetwork/${BUILD_PATH_SUFFIX})
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../ACENetwork/src)
- include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../ACENetwork/src/client_server)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modulesACENetwork/${BUILD_PATH_SUFFIX})
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modulesACENetwork/src)
+ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../modulesACENetwork/src/client_server)
 elseif (WIN32)
  include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../3rd_party/msvc)
 
@@ -207,11 +207,12 @@ target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonLog)
 target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonSignal)
 target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonTimer)
 target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonUI)
-if (GTK_USE)
+if (GTK_SUPPORT)
  target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonUI_GTK)
-elseif (WXWIDGETS_USE)
+endif (GTK_SUPPORT)
+if (WXWIDGETS_SUPPORT)
  target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC CommonUI_wxWidgets)
-endif ()
+endif (WXWIDGETS_SUPPORT)
 
 target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC ${PROJECT_NAME})
 target_link_libraries (${EXECUTABLE_SOURCE} PUBLIC ${PROJECT_NAME}_Decoder)
@@ -236,7 +237,7 @@ set (RESOURCE_FILES
      ${ui_definition_file}
      ${ui_definition_file_2})
 set_source_files_properties (${RESOURCE_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
-source_group (resources FILES ${RESOURCE_FILES})
+source_group (etc FILES ${RESOURCE_FILES})
 
 install (TARGETS ${EXECUTABLE_SOURCE}
          EXPORT ${PROJECT_NAME}Targets

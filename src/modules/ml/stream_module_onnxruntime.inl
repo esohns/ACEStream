@@ -330,10 +330,11 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
     goto error;
   } // end IF
 
-  status_p = APIHandle_->Run (session_,
-                              NULL,
-                              input_names_a, (const OrtValue* const*)&input_tensor_p, 1,
-                              output_names_a, 1, &output_tensor_p);
+  status_p =
+    APIHandle_->Run (session_,
+                     NULL,
+                     input_names_a, (const OrtValue* const*)&input_tensor_p, 1,
+                     output_names_a, 1, &output_tensor_p);
   if (unlikely (status_p || !output_tensor_p))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -343,7 +344,7 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
     APIHandle_->ReleaseStatus (status_p);
     goto error;
   } // end IF
-  free (model_input_p); model_input_p = NULL;
+  ACE_OS::free (model_input_p); model_input_p = NULL;
   APIHandle_->ReleaseValue (input_tensor_p); input_tensor_p = NULL;
 
   is_tensor_i = 0;
@@ -358,8 +359,9 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
     goto error;
   } // end IF
 
-  status_p = APIHandle_->GetTensorMutableData (output_tensor_p,
-                                               (void**)&output_tensor_data_p);
+  status_p =
+    APIHandle_->GetTensorMutableData (output_tensor_p,
+                                      reinterpret_cast<void**> (&output_tensor_data_p));
   if (unlikely (status_p || !output_tensor_data_p))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -378,7 +380,7 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
               resolution_.height, resolution_.width,
 #endif // ACE_WIN32 || ACE_WIN64
               reinterpret_cast<uint8_t*> (message_inout->wr_ptr ()));
-  message_inout->wr_ptr (model_input_len);
+  message_inout->wr_ptr (model_input_ele_count);
 
   APIHandle_->ReleaseValue (output_tensor_p); output_tensor_p = NULL;
 
@@ -392,7 +394,7 @@ error:
   if (input_tensor_p)
     APIHandle_->ReleaseValue (input_tensor_p);
   if (model_input_p)
-    free (model_input_p);
+    ACE_OS::free (model_input_p);
   if (output_tensor_p)
     APIHandle_->ReleaseValue (output_tensor_p);
 
@@ -506,7 +508,7 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
   ACE_ASSERT (!data_out);
 
   unsigned int stride_i = height_in * width_in;
-  data_out = (float*)malloc (stride_i * 3 * sizeof (float));
+  data_out = (float*)ACE_OS::malloc (stride_i * 3 * sizeof (float));
   ACE_ASSERT (data_out);
 
   for (size_t i = 0; i < stride_i; ++i)

@@ -88,6 +88,7 @@ class Stream_Module_ONNXRuntime_T
   Common_Image_Resolution_t resolution_;
 
   // helper methods
+  // *WARNING*: the fourth argument must be free()d !
   void hwc_to_chw (const uint8_t*, // data
                    unsigned int,   // height
                    unsigned int,   // width

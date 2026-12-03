@@ -1027,7 +1027,7 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   //if (!loadDevice_in)
   //  goto continue_2;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
   if (!Stream_Device_MediaFoundation_Tools::getMediaSource (deviceIdentifier_in,
                                                             MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
                                                             media_source_p))
@@ -1056,10 +1056,10 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   } // end IF
   ACE_ASSERT (topology_p);
   media_source_p->Release (); media_source_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
 
 //continue_2:
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   IMFAttributes* attributes_p = NULL;
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
@@ -1107,7 +1107,7 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
     } // end IF
     topology_p->Release (); topology_p = NULL;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
 //continue_3:
   return true;
@@ -1121,12 +1121,12 @@ error:
   {
     captureFormat_out->Release (); captureFormat_out = NULL;
   } // end IF
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if (IMFMediaSession_out)
   {
     IMFMediaSession_out->Release (); IMFMediaSession_out = NULL;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   result = MFShutdown ();
   if (FAILED (result))

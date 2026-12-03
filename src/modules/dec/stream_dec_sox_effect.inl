@@ -97,9 +97,9 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
     sox_delete_effects_chain (chain_);
 
   if (input_)
-    sox_delete_effect (input_);
+    free (input_);
   if (output_)
-    sox_delete_effect (output_);
+    free (output_);
 
   if (inherited::configuration_ &&
       inherited::configuration_->manageSoX)
@@ -151,11 +151,11 @@ Stream_Decoder_SoXEffect_T<ACE_SYNCH_USE,
 
     if (input_)
     {
-      sox_delete_effect (input_); input_ = NULL;
+      free (input_); input_ = NULL;
     } // end IF
     if (output_)
     {
-      sox_delete_effect (output_); output_ = NULL;
+      free (output_); output_ = NULL;
     } // end IF
 
     ACE_OS::memset (&encodingInfo_, 0, sizeof (sox_encodinginfo_t));
@@ -708,11 +708,11 @@ continue_:
 
       if (input_)
       {
-        sox_delete_effect (input_); input_ = NULL;
+        free (input_); input_ = NULL;
       } // end IF
       if (output_)
       {
-        sox_delete_effect (output_); output_ = NULL;
+        free (output_); output_ = NULL;
       } // end IF
 
       break;

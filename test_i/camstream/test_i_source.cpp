@@ -1104,10 +1104,13 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
   struct Test_I_Source_V4L_ModuleHandlerConfiguration modulehandler_configuration;
   struct Test_I_Source_V4L_ModuleHandlerConfiguration modulehandler_configuration_2; // net io
   struct Test_I_Source_V4L_ModuleHandlerConfiguration modulehandler_configuration_3; // (display) converter
+  struct Test_I_Source_V4L_ModuleHandlerConfiguration modulehandler_configuration_4; // (display) resize
   modulehandler_configuration.allocatorConfiguration = &allocator_configuration;
+  modulehandler_configuration.concurrency = STREAM_HEADMODULECONCURRENCY_ACTIVE;
   modulehandler_configuration.connectionConfigurations =
-      &v4l2CBData_in.configuration->connectionConfigurations;
+    &v4l2CBData_in.configuration->connectionConfigurations;
   modulehandler_configuration.deviceIdentifier = deviceIdentifier_in;
+  modulehandler_configuration.handleResize = false;
   modulehandler_configuration.subscriber = &event_handler;
 
   struct Test_I_Source_V4L_StreamConfiguration stream_configuration;
@@ -1138,11 +1141,16 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
                                      stream_configuration);
 
   modulehandler_configuration_3 = modulehandler_configuration;
-  modulehandler_configuration_3.outputFormat.format =
-      AV_PIX_FMT_RGB32;
+  modulehandler_configuration_3.outputFormat.format = AV_PIX_FMT_RGB32;
   stream_configuration_3.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR ("LibAV_Converter_2"),
                                                  std::make_pair (&module_configuration,
                                                                  &modulehandler_configuration_3)));
+
+  modulehandler_configuration_4 = modulehandler_configuration;
+  modulehandler_configuration_4.handleResize = true;
+  stream_configuration_3.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING),
+                                                 std::make_pair (&module_configuration,
+                                                                 &modulehandler_configuration_4)));
 
   v4l2CBData_in.configuration->streamConfigurations.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (""),
                                                                             stream_configuration_3));
@@ -1615,9 +1623,9 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
   (*connection_iterator).second->statisticReportingInterval =
     statisticReportingInterval_in;
   static_cast<Test_I_Source_V4L_TCPConnectionConfiguration_t*> ((*connection_iterator).second)->messageAllocator =
-      &message_allocator;
+    &message_allocator;
   static_cast<Test_I_Source_V4L_TCPConnectionConfiguration_t*> ((*connection_iterator).second)->streamConfiguration =
-      &stream_configuration_4;
+    &stream_configuration_4;
 
   // connection_manager_p->set (*static_cast<Test_I_Source_V4L_TCPConnectionConfiguration_t*> ((*connection_iterator).second),
   //                            &user_data_s);
@@ -1676,7 +1684,7 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
     connection_manager_p;
   (*modulehandler_iterator).second.second->configuration = v4l2CBData_in.configuration;
   (*modulehandler_iterator).second.second->connectionConfigurations =
-      &v4l2CBData_in.configuration->connectionConfigurations;
+    &v4l2CBData_in.configuration->connectionConfigurations;
   (*modulehandler_iterator).second.second->statisticReportingInterval =
     ACE_Time_Value (statisticReportingInterval_in, 0);
   //(*modulehandler_iterator).second.second->stream =
@@ -1690,18 +1698,18 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
   (*modulehandler_iterator).second.second->buffers =
       STREAM_LIB_V4L_DEFAULT_DEVICE_BUFFERS;
 #if defined (GTK_USE)
-  gtk_manager_p = COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
-  ACE_ASSERT (gtk_manager_p);
-  ui_state_p = &const_cast<Common_UI_GTK_State_t&> (gtk_manager_p->getR ());
-//  (*modulehandler_iterator).second.second->pixelBufferLock =
-//      &ui_state_p->lock;
-  v4l2CBData_in.UIState = ui_state_p;
+//   gtk_manager_p = COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
+//   ACE_ASSERT (gtk_manager_p);
+//   ui_state_p = &const_cast<Common_UI_GTK_State_t&> (gtk_manager_p->getR ());
+// //  (*modulehandler_iterator).second.second->pixelBufferLock =
+// //      &ui_state_p->lock;
+//   v4l2CBData_in.UIState = ui_state_p;
 #endif // GTK_USE
 
-  (*modulehandler_iterator).second.second->method = //V4L2_MEMORY_MMAP;
-      V4L2_MEMORY_USERPTR;
+  (*modulehandler_iterator).second.second->method = V4L2_MEMORY_MMAP;
+    // V4L2_MEMORY_USERPTR;
   (*modulehandler_iterator).second.second->streamConfiguration =
-      &(*stream_iterator).second;
+    &(*stream_iterator).second;
 #endif // ACE_WIN32 || ACE_WIN64
 
   // step0d: initialize regular (global) statistic reporting
@@ -1766,7 +1774,8 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
     TEST_I_SOURCE_V4L_TCP_CONNECTIONMANAGER_SINGLETON::instance ();
   v4l2CBData_in.configuration->signalHandlerConfiguration.dispatchState =
       &event_dispatch_state_s;
-  v4l2CBData_in.configuration->signalHandlerConfiguration.stream = v4l2CBData_in.stream;
+  v4l2CBData_in.configuration->signalHandlerConfiguration.stream =
+    v4l2CBData_in.stream;
   result =
     signal_handler.initialize (v4l2CBData_in.configuration->signalHandlerConfiguration);
   event_handler_p = &signal_handler;
@@ -1949,7 +1958,7 @@ do_work (const struct Stream_Device_Identifier& deviceIdentifier_in,
     gtk_manager_p->wait (false);
 #endif // GTK_USE
 
-//    connection_manager_p->abort ();
+  // iconnection_manager_p->stop (false);
   iconnection_manager_p->wait ();
   Common_Event_Tools::finalizeEventDispatch (event_dispatch_state_s,
                                              true,   // wait ?
@@ -2258,6 +2267,7 @@ ACE_TMAIN (int argc_in,
       directshow_ui_cb_data.configuration = &directshow_configuration;
 #if defined (GTK_USE)
       directshow_ui_cb_data.UIState = &state_r;
+      directshow_ui_cb_data.progressData.state = &state_r;
       directshow_configuration.GTKConfiguration.argc = argc_in;
       directshow_configuration.GTKConfiguration.argv = argv_in;
       directshow_configuration.GTKConfiguration.CBData = &directshow_ui_cb_data;
@@ -2284,6 +2294,7 @@ ACE_TMAIN (int argc_in,
       mediafoundation_ui_cb_data.configuration = &mediafoundation_configuration;
 #if defined (GTK_USE)
       mediafoundation_ui_cb_data.UIState = &state_r;
+      mediafoundation_ui_cb_data.progressData.state = &state_r;
       mediafoundation_configuration.GTKConfiguration.argc = argc_in;
       mediafoundation_configuration.GTKConfiguration.argv = argv_in;
       mediafoundation_configuration.GTKConfiguration.CBData = &mediafoundation_ui_cb_data;
@@ -2322,6 +2333,7 @@ ACE_TMAIN (int argc_in,
   ui_cb_data.configuration = &V4L_configuration;
 #if defined (GTK_USE)
   ui_cb_data.UIState = &state_r;
+  ui_cb_data.progressData.state = &state_r;
   V4L_configuration.GTKConfiguration.argc = argc_in;
   V4L_configuration.GTKConfiguration.argv = argv_in;
   V4L_configuration.GTKConfiguration.CBData = &ui_cb_data;
