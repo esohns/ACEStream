@@ -2005,7 +2005,8 @@ do_work (int argc_in,
 
   // step3: clean up
 clean:
-  timer_manager_p->stop ();
+  timer_manager_p->stop (true,
+                         false);
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   switch (mediaFramework_in)

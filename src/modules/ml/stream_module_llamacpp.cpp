@@ -29,16 +29,40 @@ const char libacestream_default_ml_llamacpp_module_name_string[] =
 //////////////////////////////////////////
 
 void
-acestream_ggml_log_callback (enum ggml_log_level level,
-                             const char* text,
-                             void* user_data)
+acestream_ggml_log_callback (enum ggml_log_level level_in,
+                             const char* text_in,
+                             void* userData_in)
 {
+  ACE_UNUSED_ARG (userData_in);
+
 #if defined (_DEBUG)
-    if (level >= GGML_LOG_LEVEL_NONE)
+    if (level_in >= GGML_LOG_LEVEL_NONE)
 #else
-    if (level >= GGML_LOG_LEVEL_ERROR)
+    if (level_in >= GGML_LOG_LEVEL_ERROR)
 #endif // _DEBUG
-      ACE_DEBUG (((level >= GGML_LOG_LEVEL_ERROR ? LM_ERROR : LM_DEBUG),
+    {
+      enum ACE_Log_Priority log_priority_e = LM_DEBUG;
+      switch (level_in)
+      {
+        case GGML_LOG_LEVEL_NONE:
+        case GGML_LOG_LEVEL_DEBUG:
+          break;
+        case GGML_LOG_LEVEL_INFO:
+        case GGML_LOG_LEVEL_CONT:
+          log_priority_e = LM_INFO;
+          break;
+        case GGML_LOG_LEVEL_WARN:
+          log_priority_e = LM_WARNING;
+          break;
+        case GGML_LOG_LEVEL_ERROR:
+          log_priority_e = LM_ERROR;
+          break;
+        default:
+          break;
+      } // end SWITCH
+
+      ACE_DEBUG ((log_priority_e,
                   ACE_TEXT ("%s"),
-                  ACE_TEXT (text)));
+                  ACE_TEXT (text_in)));
+    } // end IF
 }

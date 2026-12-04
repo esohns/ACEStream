@@ -59,11 +59,17 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
   STREAM_TRACE (ACE_TEXT ("Stream_Module_ONNXRuntime_T::~Stream_Module_ONNXRuntime_T"));
 
   if (session_)
+  { ACE_ASSERT (APIHandle_);
     APIHandle_->ReleaseSession (session_);
+  } // end IF
   if (memory_info_)
+  { ACE_ASSERT (APIHandle_);
     APIHandle_->ReleaseMemoryInfo (memory_info_);
+  } // end IF
   if (env_)
-    APIHandle_->ReleaseEnv (env_);
+  { ACE_ASSERT (APIHandle_);
+    // APIHandle_->ReleaseEnv (env_);
+  } // end IF
 }
 
 template <typename ConfigurationType,
@@ -110,13 +116,20 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
     return false;
   } // end IF
 
-  OrtStatus* status_p = APIHandle_->CreateEnv (ORT_LOGGING_LEVEL_WARNING,
-                                               ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),
-                                               &env_);
+  OrtStatus* status_p =
+    APIHandle_->CreateEnvWithCustomLogger (acestream_onnx_module_logging_cb,
+                                           NULL,
+#if defined (_DEBUG)
+                                           ORT_LOGGING_LEVEL_VERBOSE,
+#else
+                                           ORT_LOGGING_LEVEL_WARNING,
+#endif // _DEBUG
+                                           ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),
+                                           &env_);
   if (unlikely (status_p || !env_))
   {
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to OrtApi::CreateEnv(): \"%s\", aborting\n"),
+                ACE_TEXT ("%s: failed to OrtApi::CreateEnvWithCustomLogger(): \"%s\", aborting\n"),
                 inherited::mod_->name (),
                 APIHandle_->GetErrorMessage (status_p)));
     APIHandle_->ReleaseStatus (status_p);
@@ -151,6 +164,7 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
   struct OrtCUDAProviderOptions CUDA_provider_options_s;
   ACE_OS::memset (&CUDA_provider_options_s, 0, sizeof (struct OrtCUDAProviderOptions));
   CUDA_provider_options_s.gpu_mem_limit = SIZE_MAX;
+  // CUDA_provider_options_s.do_copy_in_default_stream = 1;
   status_p =
     APIHandle_->SessionOptionsAppendExecutionProvider_CUDA (session_options_p,
                                                             &CUDA_provider_options_s);
@@ -166,7 +180,7 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
   struct OrtROCMProviderOptions ROCM_provider_options_s;
   ACE_OS::memset (&ROCM_provider_options_s, 0, sizeof (struct OrtROCMProviderOptions));
   ROCM_provider_options_s.gpu_mem_limit = SIZE_MAX;
-  ROCM_provider_options_s.do_copy_in_default_stream = 1;
+  // ROCM_provider_options_s.do_copy_in_default_stream = 1;
   status_p =
     APIHandle_->SessionOptionsAppendExecutionProvider_ROCM (session_options_p,
                                                             &ROCM_provider_options_s);
@@ -179,7 +193,24 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
     APIHandle_->ReleaseStatus (status_p); status_p = NULL;
   } // end IF
 
-// APIHandle_->SessionOptionsAppendExecutionProvider_DML (session_options_p, NULL);
+  struct OrtMIGraphXProviderOptions MIGraphX_provider_options_s;
+  ACE_OS::memset (&MIGraphX_provider_options_s, 0, sizeof (struct OrtMIGraphXProviderOptions));
+  MIGraphX_provider_options_s.migraphx_mem_limit = SIZE_MAX;
+  // MIGraphX_provider_options_s.migraphx_save_model_path =
+  //   ACE_TEXT_ALWAYS_CHAR ("/tmp/migraphx_cache");
+  status_p =
+    APIHandle_->SessionOptionsAppendExecutionProvider_MIGraphX (session_options_p,
+                                                                &MIGraphX_provider_options_s);
+  if (unlikely (status_p))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to OrtApi::SessionOptionsAppendExecutionProvider_MIGraphX(): \"%s\", continuing\n"),
+                inherited::mod_->name (),
+                APIHandle_->GetErrorMessage (status_p)));
+    APIHandle_->ReleaseStatus (status_p); status_p = NULL;
+  } // end IF
+
+  // APIHandle_->SessionOptionsAppendExecutionProvider_DML (session_options_p, NULL);
 
   status_p = APIHandle_->CreateSession (env_,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -421,6 +452,8 @@ Stream_Module_ONNXRuntime_T<ConfigurationType,
 
   switch (message_inout->type ())
   {
+    case STREAM_SESSION_MESSAGE_ABORT:
+      goto end;
     case STREAM_SESSION_MESSAGE_BEGIN:
     {
       // sanity check(s)
@@ -480,6 +513,21 @@ error:
 //    }
     case STREAM_SESSION_MESSAGE_END:
     {
+end:
+      if (session_)
+      { ACE_ASSERT (APIHandle_);
+        APIHandle_->ReleaseSession (session_); session_ = NULL;
+      } // end IF
+      if (memory_info_)
+      { ACE_ASSERT (APIHandle_);
+        APIHandle_->ReleaseMemoryInfo (memory_info_); memory_info_ = NULL;
+      } // end IF
+      if (env_)
+      { ACE_ASSERT (APIHandle_);
+        APIHandle_->ReleaseEnv (env_); env_ = NULL;
+      } // end IF
+      APIHandle_ = NULL;
+
       break;
     }
     default:

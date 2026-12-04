@@ -21,6 +21,10 @@
 #ifndef STREAM_MODULE_ONNXRUNTIME_H
 #define STREAM_MODULE_ONNXRUNTIME_H
 
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#else
+#undef None
+#endif // ACE_WIN32 || ACE_WIN64
 #include "onnxruntime_c_api.h"
 
 #include "ace/Global_Macros.h"
@@ -34,6 +38,14 @@
 #include "stream_lib_mediatype_converter.h"
 
 extern const char libacestream_default_ml_onnxruntime_module_name_string[];
+
+void ORT_API_CALL
+acestream_onnx_module_logging_cb (void*,
+                                  OrtLoggingLevel,
+                                  const char*,
+                                  const char*,
+                                  const char*,
+                                  const char*);
 
 template <typename ConfigurationType,
           ////////////////////////////////

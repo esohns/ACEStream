@@ -211,6 +211,8 @@ Test_U_CameraScreen_ONNX::handleSessionMessage (Stream_CameraScreen_SessionMessa
 
   switch (message_inout->type ())
   {
+    case STREAM_SESSION_MESSAGE_ABORT:
+      goto end;
     case STREAM_SESSION_MESSAGE_BEGIN:
     {
       // sanity check(s)
@@ -292,6 +294,21 @@ error:
 //    }
     case STREAM_SESSION_MESSAGE_END:
     {
+end:
+      if (inherited::session_)
+      { ACE_ASSERT (inherited::APIHandle_);
+        inherited::APIHandle_->ReleaseSession (inherited::session_); inherited::session_ = NULL;
+      } // end IF
+      if (inherited::memory_info_)
+      { ACE_ASSERT (inherited::APIHandle_);
+        inherited::APIHandle_->ReleaseMemoryInfo (inherited::memory_info_); inherited::memory_info_ = NULL;
+      } // end IF
+      // if (inherited::env_)
+      // { ACE_ASSERT (inherited::APIHandle_);
+      //   inherited::APIHandle_->ReleaseEnv (inherited::env_); inherited::env_ = NULL;
+      // } // end IF
+      // inherited::APIHandle_ = NULL;
+
       break;
     }
     default:
