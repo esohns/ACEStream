@@ -1264,6 +1264,7 @@ do_work (int argc_in,
   struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration;
   struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration_2; // converter
   struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration_2b; // resize (ONNX | video wall)
+  struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration_2a; // converter_2
   struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration_2c; // resize_2 (renderer)
   struct Stream_CameraScreen_DirectShow_ModuleHandlerConfiguration directshow_modulehandler_configuration_3; // display
   struct Stream_CameraScreen_DirectShow_StreamConfiguration directshow_stream_configuration;
@@ -1559,6 +1560,16 @@ do_work (int argc_in,
       } // end IF
 #endif // ONNXRT_SUPPORT
 
+      directshow_modulehandler_configuration_2a = directshow_modulehandler_configuration_2;
+      directshow_modulehandler_configuration_2a.flipImage = false;
+      media_type_p =
+        Stream_MediaFramework_DirectShow_Tools::copy (directshow_modulehandler_configuration.outputFormat);
+      ACE_ASSERT (media_type_p);
+      directshow_modulehandler_configuration_2a.outputFormat = *media_type_p;
+      delete media_type_p; media_type_p = NULL;
+      Stream_MediaFramework_DirectShow_Tools::setFormat (MEDIASUBTYPE_RGB32,
+                                                         directshow_modulehandler_configuration_2a.outputFormat);
+
       media_type_p =
         Stream_MediaFramework_DirectShow_Tools::copy (directshow_modulehandler_configuration.outputFormat);
       ACE_ASSERT (media_type_p);
@@ -1583,6 +1594,10 @@ do_work (int argc_in,
       directShowConfiguration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING),
                                                                               std::make_pair (&module_configuration,
                                                                                               &directshow_modulehandler_configuration_2b)));
+
+      directShowConfiguration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR ("LibAV_Converter_2"),
+                                                                              std::make_pair (&module_configuration,
+                                                                                              &directshow_modulehandler_configuration_2a)));
       directShowConfiguration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR ("LibAV_Resize_2"),
                                                                               std::make_pair (&module_configuration,
                                                                                               &directshow_modulehandler_configuration_2c)));

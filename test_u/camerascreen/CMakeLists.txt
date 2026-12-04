@@ -332,6 +332,14 @@ elseif (WIN32)
 #                      COMMAND file (COPY_FILE "${ONNXRT_PATH}/onnxruntime.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>" ONLY_IF_DIFFERENT)
                       COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ONNXRT_PATH}/onnxruntime.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>"
                       COMMENT "Copying onnxruntime.dll")
+  add_custom_command (TARGET ${EXECUTABLE} POST_BUILD
+#                      COMMAND file (COPY_FILE "${ONNXRT_PATH}/onnxruntime.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>" ONLY_IF_DIFFERENT)
+                      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ONNXRT_PATH}/onnxruntime_providers_shared.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>"
+                      COMMENT "Copying onnxruntime_providers_shared.dll")
+  add_custom_command (TARGET ${EXECUTABLE} POST_BUILD
+#                      COMMAND file (COPY_FILE "${ONNXRT_PATH}/onnxruntime.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>" ONLY_IF_DIFFERENT)
+                      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ONNXRT_PATH}/onnxruntime_providers_cuda.dll" "$<TARGET_FILE_DIR:${EXECUTABLE}>"
+                      COMMENT "Copying onnxruntime_providers_cuda.dll")
  endif (ONNXRT_SUPPORT)
 endif ()
 set (ARGS "-f ${ONNX_MODEL_PATH} ${ARGS}")

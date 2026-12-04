@@ -55,6 +55,8 @@ Stream_CameraScreen_DirectShow_Stream::Stream_CameraScreen_DirectShow_Stream ()
                      ACE_TEXT_ALWAYS_CHAR (MODULE_STAT_REPORT_DEFAULT_NAME_STRING))
  , convert_ (this,
              ACE_TEXT_ALWAYS_CHAR (STREAM_DEC_DECODER_LIBAV_CONVERTER_DEFAULT_NAME_STRING))
+ , convert_2 (this,
+              ACE_TEXT_ALWAYS_CHAR ("LibAV_Converter_2"))
  , resize_ (this,
             ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_LIBAV_RESIZE_DEFAULT_NAME_STRING))
  , resize_2 (this,
@@ -130,7 +132,7 @@ Stream_CameraScreen_DirectShow_Stream::load (Stream_ILayout* layout_in,
 #if defined (CURSES_SUPPORT)
     case STREAM_VISUALIZATION_VIDEORENDERER_CURSES:
     {
-      layout_in->append (&convert_, NULL, 0); // output is 8-bit BGR
+      layout_in->append (&convert_2, NULL, 0); // output is 8-bit BGR
       layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&CursesDisplay_, NULL, 0);
       break;
@@ -139,38 +141,44 @@ Stream_CameraScreen_DirectShow_Stream::load (Stream_ILayout* layout_in,
 #if defined (GTK_SUPPORT)
     case STREAM_VISUALIZATION_VIDEORENDERER_GTK_WINDOW:
     {
-      layout_in->append (&convert_, NULL, 0); // output is 8-bit BGR
+      layout_in->append (&convert_2, NULL, 0); // flip image
+      layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&GTKDisplay_, NULL, 0);
       break;
     }
 #endif // GTK_SUPPORT
     case STREAM_VISUALIZATION_VIDEORENDERER_GDI:
     {
+      layout_in->append (&convert_2, NULL, 0); // flip image
+      layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&GDIDisplay_, NULL, 0);
       break;
     }
     case STREAM_VISUALIZATION_VIDEORENDERER_DIRECTDRAW_2D:
     {
-      layout_in->append (&convert_, NULL, 0); // flip image
+      layout_in->append (&convert_2, NULL, 0); // flip image
+      layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&Direct2DDisplay_, NULL, 0);
       break;
     }
     case STREAM_VISUALIZATION_VIDEORENDERER_DIRECTDRAW_3D:
     {
-      layout_in->append (&convert_, NULL, 0); // flip image
+      layout_in->append (&convert_2, NULL, 0); // flip image
       layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&Direct3DDisplay_, NULL, 0);
       break;
     }
     case STREAM_VISUALIZATION_VIDEORENDERER_DIRECTDRAW_3D_11:
     {
-      layout_in->append (&convert_, NULL, 0); // flip image
+      layout_in->append (&convert_2, NULL, 0); // flip image
+      layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&Direct3D11Display_, NULL, 0);
       break;
     }
     case STREAM_VISUALIZATION_VIDEORENDERER_DIRECTDRAW_3D_12:
     {
-      layout_in->append (&convert_, NULL, 0); // flip image
+      layout_in->append (&convert_2, NULL, 0); // flip image
+      layout_in->append (&resize_2, NULL, 0); // output is window size/fullscreen
       layout_in->append (&Direct3D12Display_, NULL, 0);
       break;
     }
@@ -859,14 +867,14 @@ Stream_CameraScreen_MediaFoundation_Stream::Invoke (IMFAsyncResult* result_in)
       ACE_DEBUG ((LM_DEBUG,
                   ACE_TEXT ("%s: received MESessionEnded, closing sesion\n"),
                   ACE_TEXT (stream_name_string_)));
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       result = mediaSession_->Close ();
       if (FAILED (result))
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: failed to IMFMediaSession::Close(): \"%s\", continuing\n"),
                     ACE_TEXT (stream_name_string_),
                     ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
       break;
     }
     case MESessionCapabilitiesChanged:
@@ -935,7 +943,7 @@ Stream_CameraScreen_MediaFoundation_Stream::Invoke (IMFAsyncResult* result_in)
   PropVariantClear (&value);
   media_event_p->Release (); media_event_p = NULL;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   result = mediaSession_->BeginGetEvent (this, NULL);
   if (FAILED (result))
   {
@@ -945,13 +953,13 @@ Stream_CameraScreen_MediaFoundation_Stream::Invoke (IMFAsyncResult* result_in)
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   return S_OK;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
 error:
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   if (media_event_p)
     media_event_p->Release ();
   PropVariantClear (&value);
