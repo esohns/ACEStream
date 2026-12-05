@@ -2384,52 +2384,7 @@ error:
                                  previousSignalMask_in);
 }
 
-void
-do_printVersion (const std::string& programName_in)
-{
-  STREAM_TRACE (ACE_TEXT ("::do_printVersion"));
-
-  std::ostringstream converter;
-
-  // compiler version string...
-  converter << ACE::compiler_major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_beta_version ();
-
-  std::cout << programName_in
-            << ACE_TEXT_ALWAYS_CHAR (" compiled on ")
-            << ACE::compiler_name ()
-            << ACE_TEXT_ALWAYS_CHAR (" ")
-            << converter.str ()
-            << std::endl << std::endl;
-
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("libraries: ")
-            << std::endl
-#if defined (HAVE_CONFIG_H)
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME)
-            << ACE_TEXT_ALWAYS_CHAR (": ")
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION)
-            << std::endl
-#endif // HAVE_CONFIG_H
-            ;
-
-  converter.str ("");
-  // ACE version string...
-  converter << ACE::major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::beta_version ();
-  // *NOTE*: cannot use ACE_VERSION, as it doesn't contain the (potential) beta
-  // version number... Need this, as the library soname is compared to this
-  // string
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("ACE: ")
-//             << ACE_VERSION
-            << converter.str ()
-            << std::endl;
-}
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -2597,7 +2552,8 @@ ACE_TMAIN (int argc_in,
 #endif // ACE_WIN32 || ACE_WIN64
                             language_string))
   {
-    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0])));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
 
@@ -2622,7 +2578,8 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("invalid arguments, aborting\n")));
 
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
 
@@ -2737,10 +2694,9 @@ ACE_TMAIN (int argc_in,
     goto error;
   } // end IF
   if (log_to_file)
-    log_file_name =
-      Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
-                                        ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0])));
-  if (unlikely (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0])), // program name
+    log_file_name = Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+  if (unlikely (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)), // program name
                                                log_file_name,                                     // log file name
                                                false,                                             // log to syslog ?
                                                false,                                             // trace messages ?
@@ -2751,6 +2707,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+
     goto error;
   } // end IF
 
@@ -2766,13 +2723,14 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
+
     goto error;
   } // end IF
 
   // step1f: handle specific program modes
   if (unlikely (print_version_and_exit))
   {
-    do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0])));
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
     Common_Signal_Tools::finalize (COMMON_SIGNAL_DEFAULT_DISPATCH_MODE,
                                    previous_signal_actions,
@@ -2797,6 +2755,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_OS_Tools::setResourceLimits(), aborting\n")));
+
     goto error;
   } // end IF
 
@@ -2809,6 +2768,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_UI_GTK_Manager_T::initialize(), aborting\n")));
+
     goto error;
   } // end IF
 #endif // GTK_SUPPORT

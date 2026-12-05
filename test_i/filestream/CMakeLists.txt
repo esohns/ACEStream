@@ -118,8 +118,8 @@ if (GTK_SUPPORT)
  endif (GTK3_SUPPORT)
  set_source_files_properties (${SOURCE_RESOURCE_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
  set_source_files_properties (${TARGET_RESOURCE_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
- source_group (resources FILES ${SOURCE_RESOURCE_FILES})
- source_group (resources FILES ${TARGET_RESOURCE_FILES})
+ source_group (etc FILES ${SOURCE_RESOURCE_FILES})
+ source_group (etc FILES ${TARGET_RESOURCE_FILES})
 endif (GTK_SUPPORT)
 
 #cmake_policy (SET CMP0065 OLD) # do not add flags to export symbols from executables without the ENABLE_EXPORTS target property

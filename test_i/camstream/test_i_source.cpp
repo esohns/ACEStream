@@ -141,9 +141,12 @@ do_printUsage (const std::string& programName_in)
             << std::endl;
 #endif // ACE_WIN32 || ACE_WIN64
   std::string path = path_root;
-  path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  path += ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("-e          : Gtk .rc file [\"\"] {\"\": no GUI}")
+  std::string gtk_rc_file = path;
+  gtk_rc_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
+  gtk_rc_file += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_GTK_RC_FILE);
+  std::cout << ACE_TEXT_ALWAYS_CHAR ("-e          : Gtk .rc file [\"")
+            << gtk_rc_file
+            << ACE_TEXT_ALWAYS_CHAR ("\"]")
             << std::endl;
   // *TODO*: implement logic to query the hardware for potential formats and use
   //         the most applicable one.
@@ -248,10 +251,9 @@ do_processArguments (int argc_in,
   deviceIdentifier_out.identifier +=
     ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_DEFAULT_VIDEO_DEVICE);
 #endif // ACE_WIN32 || ACE_WIN64
-  std::string path = path_root;
-  //gtkRcFile_out = path;
-  //gtkRcFile_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  //gtkRcFile_out += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_GTK_RC_FILE);
+  gtkRcFile_out = path_root;
+  gtkRcFile_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
+  gtkRcFile_out += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_GTK_RC_FILE);
   useUncompressedFormat_out = false;
   hostName_out = ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_TARGET_HOSTNAME);
   gtkGladeFile_out = path_root;
@@ -2034,53 +2036,9 @@ clean:
               ACE_TEXT ("finished working...\n")));
 }
 
-void
-do_printVersion (const std::string& programName_in)
-{
-  STREAM_TRACE (ACE_TEXT ("::do_printVersion"));
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
-  std::ostringstream converter;
-
-  // compiler version string
-  converter << ACE::compiler_major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_beta_version ();
-
-  std::cout << programName_in
-            << ACE_TEXT_ALWAYS_CHAR (" compiled on ")
-            << ACE::compiler_name ()
-            << ACE_TEXT_ALWAYS_CHAR (" ")
-            << converter.str ()
-            << std::endl << std::endl;
-
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("libraries: ")
-            << std::endl
-#if defined (HAVE_CONFIG_H)
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME)
-            << ACE_TEXT_ALWAYS_CHAR (": ")
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION)
-            << std::endl
-#endif // HAVE_CONFIG_H
-            ;
-
-  converter.str ("");
-  // ACE version string
-  converter << ACE::major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::beta_version ();
-  // *NOTE*: cannot use ACE_VERSION, as it doesn't contain the (potential) beta
-  // version number (the library soname is compared to this string)
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("ACE: ")
-//             << ACE_VERSION
-            << converter.str ()
-            << std::endl;
-}
-
-#undef main
+// #undef main
 int
 ACE_TMAIN (int argc_in,
            ACE_TCHAR* argv_in[])
@@ -2135,11 +2093,9 @@ ACE_TMAIN (int argc_in,
     ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_DEFAULT_VIDEO_DEVICE);
   std::string interface_identifier;
 #endif // ACE_WIN32 || ACE_WIN64
-  std::string path = path_root;
-  std::string gtk_rc_filename;
-  //std::string gtk_rc_filename = path;
-  //gtk_rc_filename += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  //gtk_rc_filename += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_GTK_RC_FILE);
+  std::string gtk_rc_filename = path_root;
+  gtk_rc_filename += ACE_DIRECTORY_SEPARATOR_CHAR_A;
+  gtk_rc_filename += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_GTK_RC_FILE);
   bool use_uncompressed_format = false;
   std::string gtk_glade_filename = path_root;
   gtk_glade_filename += ACE_DIRECTORY_SEPARATOR_CHAR_A;
@@ -2187,7 +2143,7 @@ ACE_TMAIN (int argc_in,
                             print_version_and_exit,
                             number_of_proactor_dispatch_threads))
   {
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
     Common_Tools::finalize ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -2226,7 +2182,8 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("invalid arguments, aborting\n")));
 
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     Common_Tools::finalize ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
     // *PORTABILITY*: on Windows, finalize ACE...
@@ -2414,7 +2371,7 @@ ACE_TMAIN (int argc_in,
   // step1f: handle specific program modes
   if (print_version_and_exit)
   {
-    do_printVersion (ACE::basename (argv_in[0]));
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
     Common_Signal_Tools::finalize ((use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
                                                 : COMMON_SIGNAL_DISPATCH_PROACTOR),

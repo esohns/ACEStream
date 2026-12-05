@@ -91,7 +91,9 @@ do_printUsage (const std::string& programName_in)
   std::cout.setf (std::ios::boolalpha);
 
   std::string path =
-    Common_File_Tools::getWorkingDirectory ();
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_I_SUBDIRECTORY),
+                                                      true); // configuration-
 
   std::cout << ACE_TEXT_ALWAYS_CHAR ("usage: ")
             << programName_in
@@ -103,10 +105,7 @@ do_printUsage (const std::string& programName_in)
   std::string configuration_file = path;
   configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   configuration_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configuration_file +=
-      ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_LIBREOFFICE_BOOTSTRAP_FILE);
+    ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_LIBREOFFICE_BOOTSTRAP_FILE);
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-c [FILE]   : LibreOffice bootstrap .ini [")
             << configuration_file
             << ACE_TEXT_ALWAYS_CHAR ("]")
@@ -117,11 +116,7 @@ do_printUsage (const std::string& programName_in)
             << std::endl;
   configuration_file = path;
   configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configuration_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configuration_file +=
-      ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_INPUT_FILE);
+  configuration_file += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_INPUT_FILE);
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-f [FILE]   : LibreOffice calc template [")
             << configuration_file
             << ACE_TEXT_ALWAYS_CHAR ("]")
@@ -133,9 +128,6 @@ do_printUsage (const std::string& programName_in)
   configuration_file = path;
   configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   configuration_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configuration_file +=
     ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_PORTFOLIO_CONFIGURATION_FILE);
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-i [FILE]   : stock index portfolio .ini [")
             << configuration_file
@@ -145,7 +137,7 @@ do_printUsage (const std::string& programName_in)
             << false
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
-  std::string output_file = path;
+  std::string output_file = Common_File_Tools::getTempDirectory ();
   output_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   output_file += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_OUTPUT_FILE);
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-o [FILE]   : (output) LibreOffice spreadsheet .ods [")
@@ -199,21 +191,18 @@ do_processArguments (int argc_in,
 {
   STREAM_TRACE (ACE_TEXT ("::do_processArguments"));
 
-  std::string path = Common_File_Tools::getWorkingDirectory ();
+  std::string path =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_I_SUBDIRECTORY),
+                                                      true); // configuration-
 
   // initialize results
   bootstrapFileName_out = path;
   bootstrapFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   bootstrapFileName_out +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  bootstrapFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  bootstrapFileName_out +=
-      ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_LIBREOFFICE_BOOTSTRAP_FILE);
+    ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_LIBREOFFICE_BOOTSTRAP_FILE);
   debug_out = COMMON_PARSER_DEFAULT_YACC_TRACE;
   templateFileName_out = path;
-  templateFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  templateFileName_out +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
   templateFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   templateFileName_out +=
       ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_INPUT_FILE);
@@ -221,17 +210,14 @@ do_processArguments (int argc_in,
   configurationFileName_out = path;
   configurationFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   configurationFileName_out +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  configurationFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configurationFileName_out +=
     ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_PORTFOLIO_CONFIGURATION_FILE);
   logToFile_out = false;
-  outputFileName_out = path;
+  outputFileName_out = Common_File_Tools::getTempDirectory ();
   outputFileName_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   outputFileName_out += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_OUTPUT_FILE);
   port_out = TEST_I_DEFAULT_PORT;
   useReactor_out =
-          (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
+    (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
   traceInformation_out = false;
   URI_out = ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_URL);
   printVersionAndExit_out = false;
@@ -1024,7 +1010,7 @@ error:
     delete stream_base_p;
 }
 
-COMMON_DEFINE_PRINTVERSION_FUNCTION(do_printVersion,STREAM_MAKE_VERSION_STRING_VARIABLE(programName_in,ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL),version_string),version_string)
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -1086,14 +1072,16 @@ ACE_TMAIN (int argc_in,
 #else
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
+  Net_Common_Tools::initialize ();
 
-  path = Common_File_Tools::getWorkingDirectory ();
+  path =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_I_SUBDIRECTORY),
+                                                      true); // configuration-
 
   // step1a set defaults
   bootstrap_file = path;
-  bootstrap_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  bootstrap_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
   bootstrap_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   bootstrap_file +=
     ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_LIBREOFFICE_BOOTSTRAP_FILE);
@@ -1101,25 +1089,19 @@ ACE_TMAIN (int argc_in,
   template_file = path;
   template_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   template_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  template_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  template_file +=
     ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_INPUT_FILE);
   host_name.clear ();
   configuration_file = path;
   configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   configuration_file +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  configuration_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  configuration_file +=
     ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_PORTFOLIO_CONFIGURATION_FILE);
   log_to_file = false;
-  output_file = path;
+  output_file = Common_File_Tools::getTempDirectory ();
   output_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   output_file += ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_OUTPUT_FILE);
   port = TEST_I_DEFAULT_PORT;
   use_reactor =
-          (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
+    (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
   trace_information = false;
   use_thread_pool = false;
   URL = ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_URL);
@@ -1157,7 +1139,8 @@ ACE_TMAIN (int argc_in,
                             remote_host,
                             use_SSL))
   {
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
 
@@ -1189,17 +1172,18 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("invalid arguments, aborting\n")));
-    do_printUsage (ACE::basename (argv_in[0]));
+
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
   if (number_of_dispatch_threads == 0) number_of_dispatch_threads = 1;
 
   // step1d: initialize logging and/or tracing
   if (log_to_file)
-    log_file_name =
-      Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
-                                        ACE::basename (argv_in[0]));
-  if (!Common_Log_Tools::initialize (ACE::basename (argv_in[0]),           // program name
+    log_file_name = Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+  if (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)), // program name
                                      log_file_name,                        // log file name
                                      false,                                // log to syslog ?
                                      false,                                // trace messages ?
@@ -1208,6 +1192,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+
     goto error;
   } // end IF
   finalize_logging = true;
@@ -1226,6 +1211,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
+
     goto error;
   } // end IF
   finalize_signals = true;
@@ -1233,7 +1219,7 @@ ACE_TMAIN (int argc_in,
   // step1f: handle specific program modes
   if (print_version_and_exit)
   {
-    do_printVersion (ACE::basename (argv_in[0]));
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
     result = EXIT_SUCCESS;
 
