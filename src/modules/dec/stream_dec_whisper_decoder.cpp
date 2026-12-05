@@ -38,7 +38,7 @@ acestream_dec_whispercpp_on_log_cb (ggml_log_level level_in,
 
   ACE_UNUSED_ARG (userData_in);
 
-  static enum ACE_Log_Priority priority_e = LM_DEBUG;
+  enum ACE_Log_Priority priority_e = LM_DEBUG;
   switch (level_in)
   {
     case GGML_LOG_LEVEL_NONE: // fallthrough

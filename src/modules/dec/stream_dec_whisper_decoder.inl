@@ -568,7 +568,7 @@ Stream_Decoder_WhisperCppDecoder_T<ACE_SYNCH_USE,
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: invalid sample resolution (expected %d; was: %u), aborting\n"),
                     inherited::mod_->name (),
-                    16, snd_pcm_format_width (media_type_s.format)));
+                    32, snd_pcm_format_width (media_type_s.format)));
         goto error;
       } // end IF
       if (unlikely (media_type_s.channels != 1))

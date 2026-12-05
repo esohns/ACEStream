@@ -27,6 +27,7 @@ include (sox)
 
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../../src/modules/dec/scripts")
 include (deepspeech)
+include (transcribe_cpp)
 include (whisper_cpp)
 if (WIN32)
  include (ms_speech)
@@ -63,16 +64,6 @@ if (UNIX)
   endif (GTKGL_SUPPORT)
  endif (GTK_SUPPORT)
 elseif (WIN32)
- # *NOTE*: workaround
-# set (_PF86 "ProgramFiles(x86)")
-# set (DIRECTSHOW_BASECLASSES_DIRECTORY
-#      $ENV{LIB_ROOT}/DShowBaseClasses)
-# message (STATUS "DirectShow baseclasses directory: \"${DIRECTSHOW_BASECLASSES_DIRECTORY}\"")
-
-# DirectShow
-# include_directories (${DIRECTSHOW_BASECLASSES_DIRECTORY})
- #include_directories (${DIRECTSHOW_BASECLASSES_DIRECTORY}/baseclasses)
-
  include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../3rd_party/msvc)
 
  include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/${BUILD_PATH_SUFFIX})
@@ -210,6 +201,9 @@ target_link_libraries (${EXECUTABLE} PUBLIC ${CMAKE_THREAD_LIBS_INIT})
 if (DEEPSPEECH_SUPPORT)
  target_link_libraries (${EXECUTABLE} PUBLIC ${DEEPSPEECH_LIBRARIES})
 endif (DEEPSPEECH_SUPPORT)
+if (TRANSCRIBECPP_SUPPORT)
+ target_link_libraries (${EXECUTABLE} PUBLIC ${TRANSCRIBECPP_LIBRARIES})
+endif (TRANSCRIBECPP_SUPPORT)
 if (WHISPERCPP_SUPPORT)
  target_link_libraries (${EXECUTABLE} PUBLIC ${WHISPERCPP_LIBRARIES})
 endif (WHISPERCPP_SUPPORT)
@@ -277,6 +271,7 @@ set (ds_german_model_file "model.pbmm")
 set (ds_german_scorer_file "de-aashishag-1-prune-kenlm.scorer")
 set (ds_model_file "etc/${ds_german_model_file}")
 set (ds_scorer_file "etc/${ds_german_scorer_file}")
+set (tr_model_file "$ENV{LIB_ROOT}/../models/Qwen3-8B-Q4_K_M.gguf")
 set (wh_model_file "$ENV{LIB_ROOT}/../models/ggml-medium.en.bin")
 
 install (TARGETS ${EXECUTABLE}
@@ -357,9 +352,11 @@ elseif (WIN32)
  string (REPLACE "\\" "\\\\" ds_scorer_file ${ds_scorer_file})
  file (TO_NATIVE_PATH ".\\${ds_model_file}" ds_model_file)
  string (REPLACE "\\" "\\\\" ds_model_file ${ds_model_file})
+ file (TO_NATIVE_PATH "${tr_model_file}" tr_model_file)
+ string (REPLACE "\\" "\\\\" tr_model_file ${tr_model_file})
  file (TO_NATIVE_PATH "${wh_model_file}" wh_model_file)
  string (REPLACE "\\" "\\\\" wh_model_file ${wh_model_file})
- set (ARGS "${ARGS} -c ${ds_scorer_file} -f ${wh_model_file}")
+ set (ARGS "${ARGS} -c ${ds_scorer_file} -f ${tr_model_file}")
 # set (ARGS "-m ${ARGS}") # use mediafoundation
  file (TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}/${PATH_SUFFIX}/${EXECUTABLE}.exe" COMMAND)
  string (REPLACE "\\" "\\\\" COMMAND ${COMMAND})
@@ -409,12 +406,17 @@ elseif (WIN32)
   set (RUNTIME_LIBRARY_DIRS ${RUNTIME_LIBRARY_DIRS}
                             ${DEEPSPEECH_PATH})
  endif (DEEPSPEECH_SUPPORT)
+ if (TRANSCRIBECPP_SUPPORT)
+  file (TO_CMAKE_PATH "${TRANSCRIBECPP_LIB_DIRS}" TRANSCRIBECPP_PATH)
+  set (RUNTIME_LIBRARY_DIRS ${RUNTIME_LIBRARY_DIRS}
+                            ${TRANSCRIBECPP_PATH})
+ endif (TRANSCRIBECPP_SUPPORT)
  if (WHISPERCPP_SUPPORT)
   file (TO_CMAKE_PATH "${WHISPERCPP_LIB_DIRS}" WHISPERCPP_PATH)
   set (RUNTIME_LIBRARY_DIRS ${RUNTIME_LIBRARY_DIRS}
                             ${WHISPERCPP_PATH})
- set (ENVIRONMENT "${ENVIRONMENT};HSA_OVERRIDE_GFX_VERSION=9.0.0;HIP_VISIBLE_DEVICES=1")
  endif (WHISPERCPP_SUPPORT)
+ set (ENVIRONMENT "${ENVIRONMENT};HSA_OVERRIDE_GFX_VERSION=9.0.0;HIP_VISIBLE_DEVICES=1")
 endif ()
 create_target_launcher (${EXECUTABLE}
                         COMMAND ${COMMAND}

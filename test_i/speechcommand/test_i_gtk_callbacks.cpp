@@ -79,11 +79,13 @@ load_STT_backends (GtkListStore* listStore_in)
   gtk_list_store_clear (listStore_in);
 
   GtkTreeIter iterator;
+#if defined (DEEPSPEECH_SUPPORT)
   gtk_list_store_append (listStore_in, &iterator);
   gtk_list_store_set (listStore_in, &iterator,
                       0, ACE_TEXT_ALWAYS_CHAR ("DeepSpeech"),
                       1, STT_DEEPSPEECH,
                       -1);
+#endif // DEEPSPEECH_SUPPORT
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #if defined (SAPI_SUPPORT)
@@ -95,11 +97,21 @@ load_STT_backends (GtkListStore* listStore_in)
 #endif // SAPI_SUPPORT
 #endif // ACE_WIN32 || ACE_WIN64
 
+#if defined (WHISPERCPP_SUPPORT)
   gtk_list_store_append (listStore_in, &iterator);
   gtk_list_store_set (listStore_in, &iterator,
                       0, ACE_TEXT_ALWAYS_CHAR ("WhisperCpp"),
                       1, STT_WHISPERCPP,
                       -1);
+#endif // WHISPERCPP_SUPPORT
+
+#if defined (TRANSCRIBECPP_SUPPORT)
+  gtk_list_store_append (listStore_in, &iterator);
+  gtk_list_store_set (listStore_in, &iterator,
+                      0, ACE_TEXT_ALWAYS_CHAR ("TranscribeCpp"),
+                      1, STT_TRANSCRIBECPP,
+                      -1);
+#endif // TRANSCRIBECPP_SUPPORT
 }
 
 bool

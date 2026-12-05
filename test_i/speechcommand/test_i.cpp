@@ -668,11 +668,12 @@ do_initialize_directshow (const struct Stream_Device_Identifier& deviceIdentifie
   ACE_OS::memset (&waveformatex_s, 0, sizeof (struct tWAVEFORMATEX));
   // *NOTE*: DeepSpeech requires PCM mono signed 16 bits at 16000Hz
   // *NOTE*: whisper.cpp requires floating point mono 32 bits at 16000Hz
+  // *NOTE*: transcribe.cpp requires floating point mono 32 bits at 16000Hz
   waveformatex_s.nChannels = 1;
   waveformatex_s.nSamplesPerSec = 16000;
   waveformatex_s.wFormatTag = WAVE_FORMAT_PCM;
   waveformatex_s.wBitsPerSample = 16;
-  if (STT_in == STT_WHISPERCPP)
+  if (STT_in == STT_WHISPERCPP || STT_in == STT_TRANSCRIBECPP)
   {
     waveformatex_s.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
     waveformatex_s.wBitsPerSample = 32;
@@ -1981,11 +1982,12 @@ do_work (const std::string& scorerFile_in,
 
   // *NOTE*: Deepspeech requires PCM mono signed 16 bits at 16000Hz
   // *NOTE*: WhisperCpp requires floating point mono 32 bits at 16000Hz
+  // *NOTE*: TranscribeCpp requires floating point mono 32 bits at 16000Hz
   modulehandler_configuration.outputFormat.channels = 1;
   modulehandler_configuration.outputFormat.rate = 16000;
-  if (TEST_I_DEFAULT_STT_BACKEND == STT_WHISPERCPP)
+  if (STT_in == STT_WHISPERCPP || STT_in == STT_TRANSCRIBECPP)
     modulehandler_configuration.outputFormat.format = SND_PCM_FORMAT_FLOAT_LE;
-  else if (TEST_I_DEFAULT_STT_BACKEND == STT_DEEPSPEECH)
+  else if (STT_in == STT_DEEPSPEECH)
     modulehandler_configuration.outputFormat.format = SND_PCM_FORMAT_S16_LE;
 
   if (unlikely (!Stream_MediaFramework_ALSA_Tools::getDefaultFormat (deviceIdentifier_in,
@@ -2472,7 +2474,6 @@ ACE_TMAIN (int argc_in,
   bool trace_information = false;
   bool mute = false;
   enum Test_I_STTBackend STT_backend_e = TEST_I_DEFAULT_STT_BACKEND;
-  //enum Test_I_STTBackend STT_backend_e = STT_DEEPSPEECH;
   bool print_version_and_exit = false;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #else

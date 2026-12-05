@@ -87,6 +87,7 @@ enum Test_I_STTBackend
   STT_SAPI,
 #endif // ACE_WIN32 || ACE_WIN64
   STT_WHISPERCPP,
+  STT_TRANSCRIBECPP,
   //
   STT_MAX,
   STT_INVALID = -1

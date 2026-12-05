@@ -27,6 +27,7 @@ endif (WIN32)
 include (opencv)
 include (opus)
 include (theora)
+include (transcribe_cpp)
 include (vorbis)
 include (webm)
 include (whisper_cpp)
@@ -130,6 +131,11 @@ if (THEORA_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
                              "$<BUILD_INTERFACE:${THEORA_INCLUDE_DIRS}>")
 endif (THEORA_SUPPORT)
+
+if (TRANSCRIBECPP_SUPPORT)
+ target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
+                             "$<BUILD_INTERFACE:${TRANSCRIBECPP_INCLUDE_DIRS}>")
+endif (TRANSCRIBECPP_SUPPORT)
 
 if (VORBIS_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
@@ -411,6 +417,14 @@ if (VORBIS_SUPPORT)
       stream_dec_vorbis_decoder.inl)
 endif (VORBIS_SUPPORT)
 
+if (TRANSCRIBECPP_SUPPORT)
+ set (source_files
+      ${source_files}
+      stream_dec_transcribe_decoder.cpp
+      stream_dec_transcribe_decoder.h
+      stream_dec_transcribe_decoder.inl)
+endif (TRANSCRIBECPP_SUPPORT)
+
 if (WEBM_SUPPORT)
  set (source_files
       ${source_files}
@@ -532,6 +546,10 @@ endif (THEORA_SUPPORT)
 if (VORBIS_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${VORBIS_LIBRARIES})
 endif (VORBIS_SUPPORT)
+
+if (TRANSCRIBECPP_SUPPORT)
+# target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${TRANSCRIBECPP_LIBRARIES})
+endif (TRANSCRIBECPP_SUPPORT)
 
 if (WEBM_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${WEBM_LIBRARIES})
@@ -736,6 +754,13 @@ if (VORBIS_SUPPORT)
       stream_dec_vorbis_decoder.h
       stream_dec_vorbis_decoder.inl)
 endif (VORBIS_SUPPORT)
+
+if (TRANSCRIBECPP_SUPPORT)
+ set (${PROJECT_NAME}_Decoder_LIB_HDRS
+      ${${PROJECT_NAME}_Decoder_LIB_HDRS}
+      stream_dec_transcribe_decoder.h
+      stream_dec_transcribe_decoder.inl)
+endif (TRANSCRIBECPP_SUPPORT)
 
 if (WEBM_SUPPORT)
  set (${PROJECT_NAME}_Decoder_LIB_HDRS
