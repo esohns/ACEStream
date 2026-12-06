@@ -202,12 +202,13 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
       transcribe_session_free (session_); session_ = NULL;
       return false;
     } // end IF
-    //else
-    //  runParameters_.task = TRANSCRIBE_TASK_TRANSLATE;
 
     if (!caps.supports_language_detect)
       runParameters_.language = configuration_in.language.c_str ();
     runParameters_.target_language = configuration_in.language.c_str ();
+    runParameters_.task =
+      (runParameters_.language && (runParameters_.language != runParameters_.target_language)) ? TRANSCRIBE_TASK_TRANSLATE
+                                                                                               : TRANSCRIBE_TASK_TRANSCRIBE;
   } // end IF
 
   return inherited::initialize (configuration_in,
