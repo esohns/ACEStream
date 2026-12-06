@@ -9,7 +9,7 @@ if (UNIX)
  else ()
   set (TRANSCRIBECPP_LIB_FILE "libtranscribe.so")
   find_library (TRANSCRIBECPP_LIBRARY ${TRANSCRIBECPP_LIB_FILE}
-                PATHS $ENV{LIB_ROOT}/transcribe.cpp/build/gcc/src
+                PATHS $ENV{LIB_ROOT}/transcribe.cpp/build/linux/src
                 PATH_SUFFIXES ${CMAKE_BUILD_TYPE}
                 DOC "searching for ${TRANSCRIBECPP_LIB_FILE}")
   if (NOT TRANSCRIBECPP_LIBRARY)

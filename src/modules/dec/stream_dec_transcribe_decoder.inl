@@ -360,6 +360,8 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
         inherited::sessionData_->getR ();
       ACE_ASSERT (!session_data_r.formats.empty ());
       ACE_ASSERT (session_);
+      transcribe_status status;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
       struct _AMMediaType media_type_s;
       ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
@@ -448,9 +450,9 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
       sampleSize_ = snd_pcm_format_width (media_type_s.format) / 8;
 #endif // ACE_WIN32 || ACE_WIN64
 
-      transcribe_status status = transcribe_stream_begin (session_,
-                                                          &runParameters_,
-                                                          &streamParameters_);
+      status = transcribe_stream_begin (session_,
+                                        &runParameters_,
+                                        &streamParameters_);
       if (unlikely (status != TRANSCRIBE_OK))
       {
         ACE_DEBUG ((LM_ERROR,

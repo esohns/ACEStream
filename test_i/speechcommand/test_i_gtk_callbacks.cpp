@@ -2884,6 +2884,56 @@ combobox_backend_changed_cb (GtkWidget* widget_in,
 
       break;
     }
+    case STT_TRANSCRIBECPP:
+    {
+      if (!is_first_b || model_file_string.empty ())
+      {
+        model_file_string =
+          ACE_OS::getenv (ACE_TEXT_ALWAYS_CHAR ("LIB_ROOT"));
+        model_file_string += ACE_DIRECTORY_SEPARATOR_STR_A;
+        model_file_string += COMMON_LOCATION_PARENT_SUBDIRECTORY;
+        model_file_string += ACE_DIRECTORY_SEPARATOR_STR_A;
+        model_file_string += ACE_TEXT_ALWAYS_CHAR ("models");
+        model_file_string += ACE_DIRECTORY_SEPARATOR_STR_A;
+        model_file_string +=
+          ACE_TEXT_ALWAYS_CHAR (TEST_I_DEFAULT_TRANSCRIBECPP_MODEL_FILE);
+      } // end IF
+
+      // adjust resampler output format
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+      switch (ui_cb_data_base_p->mediaFramework)
+      {
+        case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
+        {
+          Stream_MediaFramework_DirectShow_Tools::setFormat (MEDIASUBTYPE_IEEE_FLOAT,
+                                                             (*directshow_modulehandler_configuration_iterator).second.second->outputFormat);
+
+          break;
+        }
+        case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
+        {
+          //(*mediafoundation_modulehandler_configuration_iterator).second.second->outputFormat.format =
+          //  SND_PCM_FORMAT_FLOAT_LE;
+
+          break;
+        }
+        default:
+        {
+          ACE_DEBUG ((LM_ERROR,
+                      ACE_TEXT ("invalid/unknown media framework (was: %d), returning\n"),
+                      ui_cb_data_base_p->mediaFramework));
+          return;
+        }
+      } // end SWITCH
+#else
+      (*modulehandler_configuration_iterator).second.second->outputFormat.format =
+        SND_PCM_FORMAT_FLOAT_LE;
+#endif // ACE_WIN32 || ACE_WIN64
+
+      scorer_file_string.clear ();
+
+      break;
+    }
     default:
     {
       ACE_DEBUG ((LM_ERROR,

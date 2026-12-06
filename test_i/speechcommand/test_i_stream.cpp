@@ -2059,6 +2059,16 @@ Test_I_ALSA_Stream::load (Stream_ILayout* layout_in,
 #endif // WHISPERCPP_SUPPORT
       break;
     }
+    case STT_TRANSCRIBECPP:
+    {
+#if defined (TRANSCRIBECPP_SUPPORT)
+      ACE_NEW_RETURN (module_p,
+                      Test_I_ALSA_TranscribeCppDecoder_Module (this,
+                                                               ACE_TEXT_ALWAYS_CHAR (STREAM_DEC_DECODER_TRANSCRIBECPP_DEFAULT_NAME_STRING)),
+                      false);
+#endif // TRANSCRIBECPP_SUPPORT
+      break;
+    }
     default:
     {
       ACE_DEBUG ((LM_ERROR,
