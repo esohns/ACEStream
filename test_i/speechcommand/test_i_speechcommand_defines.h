@@ -35,7 +35,7 @@
 #define TEST_I_DEFAULT_MODEL_FILE                      ""
 #endif // WHISPERCPP_SUPPORT || DEEPSPEECH_SUPPORT
 
-#define TEST_I_DEFAULT_TRANSCRIBECPP_MODEL_FILE        "canary-qwen-2.5b-F16.gguf"
+#define TEST_I_DEFAULT_TRANSCRIBECPP_MODEL_FILE        "Voxtral-mini-4b-realtime-2602-Q8_0.gguf"
 
 #define TEST_I_DEFAULT_WHISPERCPP_MODEL_FILE           "ggml-medium.en.bin"
 

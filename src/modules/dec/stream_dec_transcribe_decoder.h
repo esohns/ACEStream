@@ -93,12 +93,15 @@ class Stream_Decoder_TranscribeCppDecoder_T
   ACE_UNIMPLEMENTED_FUNC (Stream_Decoder_TranscribeCppDecoder_T& operator= (const Stream_Decoder_TranscribeCppDecoder_T&))
 
   // helper methods
-  void decode_partial (struct transcribe_session*);
+  void decode_partial ();
     
-  DataMessageType*           buffer_;
-  unsigned int               sampleSize_;
-  struct transcribe_session* session_;
-  Stream_SessionId_t         sessionId_;
+  DataMessageType*                 buffer_;
+  struct transcribe_run_params     runParameters_;
+  unsigned int                     sampleSize_;
+  struct transcribe_session*       session_;
+  Stream_SessionId_t               sessionId_;
+  struct transcribe_session_params sessionParameters_;
+  struct transcribe_stream_params  streamParameters_;
 };
 
 // include template definition

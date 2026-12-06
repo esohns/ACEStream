@@ -817,7 +817,7 @@ stream_processing_function (void* arg_in)
   if (unlikely (!result_2))
   {
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to initialize processing stream: \"%m\", aborting\n")));
+                ACE_TEXT ("failed to initialize processing stream, aborting\n")));
     goto error;
   } // end IF
   ACE_ASSERT (istream_p);

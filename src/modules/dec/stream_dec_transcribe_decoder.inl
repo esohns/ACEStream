@@ -53,12 +53,18 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                                       MediaType>::Stream_Decoder_TranscribeCppDecoder_T (typename inherited::ISTREAM_T* stream_in)
  : inherited (stream_in)
  , buffer_ (NULL)
+ , runParameters_ ()
  , sampleSize_ (0)
  , session_ (NULL)
  , sessionId_ (0)
+ , sessionParameters_ ()
+ , streamParameters_ ()
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Decoder_TranscribeCppDecoder_T::Stream_Decoder_TranscribeCppDecoder_T"));
 
+  transcribe_run_params_init (&runParameters_);
+  transcribe_session_params_init (&sessionParameters_);
+  transcribe_stream_params_init (&streamParameters_);
 }
 
 template <ACE_SYNCH_DECL,
@@ -133,10 +139,13 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
     transcribe_log_set (acestream_dec_transcribecpp_on_log_cb, NULL);
   } // end IF
 
+  struct transcribe_model_load_params load_params;
+  transcribe_model_load_params_init (&load_params);
+
   transcribe_status status =
     transcribe_open (configuration_in.modelFile.c_str (),
-                     NULL,
-                     NULL,
+                     &load_params,
+                     &sessionParameters_,
                      &session_);
   if (unlikely ((status != TRANSCRIBE_OK) || !session_))
   {
@@ -192,7 +201,13 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                   ACE_TEXT (configuration_in.language.c_str ())));
       transcribe_session_free (session_); session_ = NULL;
       return false;
-    }
+    } // end IF
+    else
+      runParameters_.task = TRANSCRIBE_TASK_TRANSLATE;
+
+    if (!caps.supports_language_detect)
+      runParameters_.language = configuration_in.language.c_str ();
+    runParameters_.target_language = configuration_in.language.c_str ();
   } // end IF
 
   return inherited::initialize (configuration_in,
@@ -275,12 +290,12 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
     goto error;
   } // end IF
   ++feed_idx;
-  ACE_DEBUG ((LM_DEBUG,
-              ACE_TEXT ("%s: feed[%d]: input=%q ms buffered=%q ms%s\n"),
-              inherited::mod_->name (),
-              feed_idx,
-              (long long)upd.input_received_ms, (long long)upd.buffered_ms,
-              (upd.result_changed ? ACE_TEXT (" (result changed)") : ACE_TEXT (""))));
+  //ACE_DEBUG ((LM_DEBUG,
+  //            ACE_TEXT ("%s: feed[%d]: input=%q ms buffered=%q ms%s\n"),
+  //            inherited::mod_->name (),
+  //            feed_idx,
+  //            (long long)upd.input_received_ms, (long long)upd.buffered_ms,
+  //            (upd.result_changed ? ACE_TEXT (" (result changed)") : ACE_TEXT (""))));
   if (!upd.result_changed)
   {
     // nothing significant recognized; reset buffer and return
@@ -288,7 +303,9 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
     return;
   } // end IF
 
-  decode_partial (session_);
+  decode_partial ();
+
+  buffer_->release (); buffer_ = NULL;
 
   return;
 
@@ -433,8 +450,8 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
 #endif // ACE_WIN32 || ACE_WIN64
 
       transcribe_status status = transcribe_stream_begin (session_,
-                                                          NULL,
-                                                          NULL);
+                                                          &runParameters_,
+                                                          &streamParameters_);
       if (unlikely (status != TRANSCRIBE_OK))
       {
         ACE_DEBUG ((LM_ERROR,
@@ -481,10 +498,15 @@ end:
                     fin.revision,
                     (long long)fin.input_received_ms, (long long)fin.audio_committed_ms));
 
-        decode_partial (session_);
+        decode_partial ();
 
 continue_:
         transcribe_session_free (session_); session_ = NULL;
+      } // end IF
+
+      if (buffer_)
+      {
+        buffer_->release (); buffer_ = NULL;
       } // end IF
 
       break;
@@ -510,13 +532,13 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                                       DataMessageType,
                                       SessionMessageType,
                                       SessionDataContainerType,
-                                      MediaType>::decode_partial (struct transcribe_session* session_in)
+                                      MediaType>::decode_partial ()
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Decoder_TranscribeCppDecoder_T::decode_partial"));
 
   // sanity check(s)
+  ACE_ASSERT (session_);
   ACE_ASSERT (sessionId_);
-  ACE_ASSERT (session_in);
 
   transcribe_status status;
   typename DataMessageType::DATA_T* message_data_container_p = NULL;
@@ -527,17 +549,17 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
   int result;
 
   transcribe_stream_text_init (&text);
-  status = transcribe_stream_get_text (session_in, &text);
+  status = transcribe_stream_get_text (session_, &text);
   if (unlikely (status != TRANSCRIBE_OK))
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("%s: failed to transcribe_stream_get_text(): \"%s\", returning\n"),
                 inherited::mod_->name (),
                 ACE_TEXT (transcribe_status_string (status))));
-    goto clean;
+    return;
   } // end IF
   if (unlikely (text.full_text == NULL || *text.full_text == '\0'))
-    goto clean;
+    return;
 
   ACE_NEW_NORETURN (message_data_p,
                     typename DataMessageType::DATA_T::DATA_T ());
@@ -546,7 +568,7 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
     ACE_DEBUG ((LM_CRITICAL,
                 ACE_TEXT ("%s: failed to allocate message data, returning\n"),
                 inherited::mod_->name ()));
-    goto clean;
+    return;
   } // end IF
   message_data_p_ = message_data_p;
   ACE_NEW_NORETURN (message_data_container_p,
@@ -557,7 +579,7 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                 ACE_TEXT ("%s: failed to allocate message data, returning\n"),
                 inherited::mod_->name ()));
     delete message_data_p; message_data_p = NULL;
-    goto clean;
+    return;
   } // end IF
 
   message_data_p->STTResult.push_back (std::make_pair (text.full_text,
@@ -577,7 +599,7 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                 inherited::mod_->name (),
                 inherited::configuration_->allocatorConfiguration->defaultBufferSize));
     message_data_container_p->decrease (); message_data_container_p = NULL;
-    goto clean;
+    return;
   } // end IF
   ACE_ASSERT (message_p->space () >= buffer_string.size () + 1);
   result = message_p->copy (buffer_string.c_str ());
@@ -594,9 +616,6 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                 ACE_TEXT ("%s: failed to ACE_Task::put_next(), returning\n"),
                 inherited::mod_->name ()));
     message_p->release ();
-    goto clean;
+    return;
   } // end IF
-
-clean:
-  buffer_->release (); buffer_ = NULL;
 }

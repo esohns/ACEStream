@@ -271,7 +271,7 @@ set (ds_german_model_file "model.pbmm")
 set (ds_german_scorer_file "de-aashishag-1-prune-kenlm.scorer")
 set (ds_model_file "etc/${ds_german_model_file}")
 set (ds_scorer_file "etc/${ds_german_scorer_file}")
-set (tr_model_file "$ENV{LIB_ROOT}/../models/Qwen3-8B-Q4_K_M.gguf")
+set (tr_model_file "$ENV{LIB_ROOT}/../models/Voxtral-mini-4b-realtime-2602-Q8_0.gguf")
 set (wh_model_file "$ENV{LIB_ROOT}/../models/ggml-medium.en.bin")
 
 install (TARGETS ${EXECUTABLE}

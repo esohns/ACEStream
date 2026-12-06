@@ -69,7 +69,7 @@ acestream_dec_transcribecpp_on_log_cb (transcribe_log_level level_in,
   } // end SWITCH
 
   ACE_DEBUG ((priority_e,
-              ACE_TEXT ("%s: %s"),
+              ACE_TEXT ("%s: %s\n"),
               ACE_TEXT (libacestream_default_dec_transcribe_decoder_module_name_string),
               ACE_TEXT (text_in)));
 }
