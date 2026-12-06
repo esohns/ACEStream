@@ -18,9 +18,6 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
-#include <algorithm>
-#include <numeric>
-
 #include "ace/Log_Msg.h"
 #include "ace/OS.h"
 
@@ -546,7 +543,6 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
   typename DataMessageType::DATA_T::DATA_T* message_data_p = NULL, *message_data_p_ = NULL;
   DataMessageType* message_p = NULL;
   struct transcribe_stream_text text;
-  std::string buffer_string;
   int result;
 
   transcribe_stream_text_init (&text);
@@ -579,17 +575,12 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
     ACE_DEBUG ((LM_CRITICAL,
                 ACE_TEXT ("%s: failed to allocate message data, returning\n"),
                 inherited::mod_->name ()));
-    delete message_data_p; message_data_p = NULL;
+    delete message_data_p;
     return;
   } // end IF
 
   message_data_p->STTResult.push_back (std::make_pair (text.full_text,
                                                        1.0f));
-
-  // concatenate words
-  buffer_string =
-    std::accumulate (message_data_p->STTResult.begin (), message_data_p->STTResult.end (), std::string (),
-                     [] (std::string& acc, const std::pair<std::string, float>& val) { return acc + val.first; });
 
   message_p =
     inherited::allocateMessage (inherited::configuration_->allocatorConfiguration->defaultBufferSize);
@@ -599,18 +590,27 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
                 ACE_TEXT ("%s: allocateMessage(%u) failed: \"%m\", returning\n"),
                 inherited::mod_->name (),
                 inherited::configuration_->allocatorConfiguration->defaultBufferSize));
-    message_data_container_p->decrease (); message_data_container_p = NULL;
+    message_data_container_p->decrease ();
     return;
   } // end IF
-  ACE_ASSERT (message_p->space () >= buffer_string.size () + 1);
-  result = message_p->copy (buffer_string.c_str ());
-  ACE_ASSERT (result == 0);
+  ACE_ASSERT (message_p->space () >= ACE_OS::strlen (text.full_text) + 1);
+  result = message_p->copy (text.full_text);
+  if (unlikely (result == -1))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to copy message data, returning\n"),
+                inherited::mod_->name ()));
+    message_p->release ();
+    message_data_container_p->decrease ();
+    return;
+  } // end IF
 
   message_p->initialize (message_data_container_p,
                          sessionId_,
                          NULL);
 
-  result = inherited::put_next (message_p, NULL);
+  result = inherited::put_next (message_p,
+                                NULL);
   if (unlikely (result == -1))
   {
     ACE_DEBUG ((LM_ERROR,
