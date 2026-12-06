@@ -60,6 +60,7 @@ Stream_Decoder_TranscribeCppDecoder_T<ACE_SYNCH_USE,
   STREAM_TRACE (ACE_TEXT ("Stream_Decoder_TranscribeCppDecoder_T::Stream_Decoder_TranscribeCppDecoder_T"));
 
   transcribe_run_params_init (&runParameters_);
+  runParameters_.timestamps = TRANSCRIBE_TIMESTAMPS_NONE;
   transcribe_session_params_init (&sessionParameters_);
   transcribe_stream_params_init (&streamParameters_);
 }
