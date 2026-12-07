@@ -105,6 +105,9 @@ Stream_Decoder_WhisperCppDecoder_T<ACE_SYNCH_USE,
   parameters2_.length_penalty =
     STREAM_DEC_DECODER_WHISPERCPP_DEFAULT_LENGTH_PENALTY_F; // default: -1.0f
 
+  parameters2_.temperature_inc =
+    STREAM_DEC_DECODER_WHISPERCPP_DEFAULT_TEMPERATURE_INCREMENT_F;
+
   // *NOTE*: (hopefully) reduces repetitions
   parameters2_.entropy_thold =
     STREAM_DEC_DECODER_WHISPERCPP_DEFAULT_ENTROPY_THRESHOLD_F; // default: 2.4f
@@ -112,7 +115,8 @@ Stream_Decoder_WhisperCppDecoder_T<ACE_SYNCH_USE,
   //parameters2_.no_speech_thold = 0.6f; // default: 0.55f
 
   parameters2_.greedy.best_of =
-  //parameters2_.beam_search.beam_size =
+    STREAM_DEC_DECODER_WHISPERCPP_DEFAULT_GREEDY_BEST_OF;
+  parameters2_.beam_search.beam_size =
     STREAM_DEC_DECODER_WHISPERCPP_DEFAULT_BEAM_SIZE;
 
   parameters2_.progress_callback = acestream_dec_whispercpp_on_progress_cb;
