@@ -54,10 +54,11 @@ jobs:
      with:
       os: ${{matrix.os}}
 
-   - name: Bootstrap vcpkg [Win32]
+   - name: Setup vcpkg [Win32]
      if: ${{ matrix.os=='windows-latest' }}
-     shell: pwsh
-     run: ${{ env.VCPKG_ROOT }}/bootstrap-vcpkg.bat
+     uses: lukka/run-vcpkg@v11
+     with:
+      vcpkgGitCommitId: '504152f3f2a9fc3290c4214d05ff641be2c9b4c1'
 
    - name: Add NuGet sources [Win32]
      if: ${{ matrix.os=='windows-latest' }}
