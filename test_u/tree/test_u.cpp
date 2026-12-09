@@ -44,11 +44,15 @@ typedef tree<std::string> tree_t;
 void
 do_print_usage (const std::string& programName_in)
 {
+  STREAM_TRACE (ACE_TEXT ("::do_print_usage"));
+
   // enable verbatim boolean output
   std::cout.setf (std::ios::boolalpha);
 
-  std::string path_root =
-    Common_File_Tools::getWorkingDirectory ();
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   std::cout << ACE_TEXT_ALWAYS_CHAR ("usage: ")
             << programName_in
@@ -62,10 +66,14 @@ do_print_usage (const std::string& programName_in)
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-m          : program mode [")
-            << 0
+            << TEST_U_MODE_DEFAULT
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-t          : trace information [")
+            << false
+            << ACE_TEXT_ALWAYS_CHAR ("]")
+            << std::endl;
+  std::cout << ACE_TEXT_ALWAYS_CHAR ("-v          : print version information and exit [")
             << false
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
@@ -76,18 +84,25 @@ do_process_arguments (int argc_in,
                       ACE_TCHAR** argv_in, // cannot be const...
                       bool& logToFile_out,
                       enum Test_U_ModeType& mode_out,
-                      bool& traceInformation_out)
+                      bool& traceInformation_out,
+                      bool& printVersionAndExit_out)
 {
-  std::string path_root =
-    Common_File_Tools::getWorkingDirectory ();
+  STREAM_TRACE (ACE_TEXT ("::do_process_arguments"));
+
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   // initialize results
   logToFile_out = false;
+  mode_out = TEST_U_MODE_DEFAULT;
   traceInformation_out = false;
+  printVersionAndExit_out = false;
 
   ACE_Get_Opt argument_parser (argc_in,
                                argv_in,
-                               ACE_TEXT ("lm:t"),
+                               ACE_TEXT ("lm:tv"),
                                1,                         // skip command name
                                1,                         // report parsing errors
                                ACE_Get_Opt::PERMUTE_ARGS, // ordering
@@ -116,6 +131,11 @@ do_process_arguments (int argc_in,
       case 't':
       {
         traceInformation_out = true;
+        break;
+      }
+      case 'v':
+      {
+        printVersionAndExit_out = true;
         break;
       }
       // error handling
@@ -157,6 +177,8 @@ do_work (int argc_in,
          ACE_TCHAR* argv_in[],
          enum Test_U_ModeType mode_in)
 {
+  STREAM_TRACE (ACE_TEXT ("::do_work"));
+
   switch (mode_in)
   {
     case TEST_U_MODE_DEFAULT:
@@ -217,10 +239,14 @@ do_work (int argc_in,
   } // end SWITCH
 }
 
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+
 int
 ACE_TMAIN (int argc_in,
            ACE_TCHAR* argv_in[])
 {
+  STREAM_TRACE (ACE_TEXT ("::main"));
+
   int result = EXIT_FAILURE, result_2 = -1;
 
   // step0: initialize
@@ -243,6 +269,7 @@ ACE_TMAIN (int argc_in,
 #else
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
 
   ACE_High_Res_Timer timer;
   ACE_Time_Value working_time;
@@ -253,17 +280,21 @@ ACE_TMAIN (int argc_in,
   // step1a set defaults
   bool log_to_file = false;
   std::string log_file_name;
-  enum Test_U_ModeType program_mode_e = TEST_U_MODE_INVALID;
+  enum Test_U_ModeType program_mode_e = TEST_U_MODE_DEFAULT;
   bool trace_information = false;
+  bool print_version_and_exit = false;
 
   // step1b: parse/process/validate configuration
   if (!do_process_arguments (argc_in,
                              argv_in,
                              log_to_file,
                              program_mode_e,
-                             trace_information))
+                             trace_information,
+                             print_version_and_exit))
   {
-    do_print_usage (ACE::basename (argv_in[0]));
+    // make 'em learn
+    do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 
@@ -280,6 +311,14 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+
+    goto clean;
+  } // end IF
+
+  if (print_version_and_exit)
+  {
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 

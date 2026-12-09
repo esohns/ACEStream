@@ -58,11 +58,15 @@ const char stream_name_string_[] = ACE_TEXT_ALWAYS_CHAR ("Test_U_Stream");
 void
 do_print_usage (const std::string& programName_in)
 {
+  STREAM_TRACE (ACE_TEXT ("::do_print_usage"));
+
   // enable verbatim boolean output
   std::cout.setf (std::ios::boolalpha);
 
-  std::string path_root =
-    Common_File_Tools::getWorkingDirectory ();
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   std::cout << ACE_TEXT_ALWAYS_CHAR ("usage: ")
             << programName_in
@@ -132,6 +136,10 @@ do_print_usage (const std::string& programName_in)
             << false
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
+  std::cout << ACE_TEXT_ALWAYS_CHAR ("-v         : print version information and exit [")
+            << false
+            << ACE_TEXT_ALWAYS_CHAR ("]")
+            << std::endl;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-w         : use Video for Windows API [")
             << false
@@ -146,10 +154,15 @@ do_process_arguments (int argc_in,
                       enum Stream_Device_Capturer& capturer_out,
                       struct Stream_Device_Identifier& deviceIdentifier_out,
                       bool& logToFile_out,
-                      bool& traceInformation_out)
+                      bool& traceInformation_out,
+                      bool& printVersionInformation_out)
 {
-  std::string path_root =
-    Common_File_Tools::getWorkingDirectory ();
+  STREAM_TRACE (ACE_TEXT ("::do_process_arguments"));
+
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   // initialize results
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -165,8 +178,9 @@ do_process_arguments (int argc_in,
 #endif // ACE_WIN32 || ACE_WIN64
   logToFile_out = false;
   traceInformation_out = false;
+  printVersionInformation_out = false;
 
-  std::string options_string = ACE_TEXT_ALWAYS_CHAR ("dlt");
+  std::string options_string = ACE_TEXT_ALWAYS_CHAR ("dltv");
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   options_string += ACE_TEXT_ALWAYS_CHAR ("mw");
 #else
@@ -222,6 +236,11 @@ do_process_arguments (int argc_in,
       case 't':
       {
         traceInformation_out = true;
+        break;
+      }
+      case 'v':
+      {
+        printVersionInformation_out = true;
         break;
       }
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -984,7 +1003,8 @@ do_work (int argc_in,
          enum Stream_Device_Capturer capturer_in,
          const struct Stream_Device_Identifier& deviceIdentifier_in)
 {
-//  int result = -1;
+  STREAM_TRACE (ACE_TEXT ("::do_work"));
+
   struct QRDecode_ModuleHandlerConfiguration modulehandler_configuration;
   struct Common_AllocatorConfiguration allocator_configuration;
   struct Stream_ModuleConfiguration module_configuration;
@@ -1105,7 +1125,7 @@ do_work (int argc_in,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #else
   codec_configuration.codecId =
-      Stream_MediaFramework_Tools::v4lFormatToffmpegCodecId (stream_configuration.format.format.pixelformat);
+    Stream_MediaFramework_Tools::v4lFormatToffmpegCodecId (stream_configuration.format.format.pixelformat);
 #endif // ACE_WIN32 || ACE_WIN64
   modulehandler_configuration.codecConfiguration = &codec_configuration;
 #endif // FFMPEG_SUPPORT
@@ -1153,10 +1173,14 @@ do_work (int argc_in,
                  false);
 }
 
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+
 int
 ACE_TMAIN (int argc_in,
            ACE_TCHAR* argv_in[])
 {
+  STREAM_TRACE (ACE_TEXT ("::main"));
+
   int result = EXIT_FAILURE, result_2 = -1;
 
   // step0: initialize
@@ -1179,6 +1203,12 @@ ACE_TMAIN (int argc_in,
 #else
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
+
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   ACE_High_Res_Timer timer;
   ACE_Time_Value working_time;
@@ -1190,6 +1220,7 @@ ACE_TMAIN (int argc_in,
   bool log_to_file = false;
   std::string log_file_name;
   bool trace_information = false;
+  bool print_version_information_b = false;
   enum Stream_Device_Capturer capturer_e;
 #if defined(ACE_WIN32) || defined(ACE_WIN64)
   capturer_e = STREAM_DEVICE_CAPTURER_DIRECTSHOW;
@@ -1202,20 +1233,19 @@ ACE_TMAIN (int argc_in,
                              capturer_e,
                              device_identifier,
                              log_to_file,
-                             trace_information))
+                             trace_information,
+                             print_version_information_b))
   {
-    do_print_usage (ACE::basename (argv_in[0]));
+    do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 
   // step1c: initialize logging and/or tracing
   if (log_to_file)
-    log_file_name =
-      Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
-                                        ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0],
-                                                                             ACE_DIRECTORY_SEPARATOR_CHAR)));
-  if (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0],
-                                                                          ACE_DIRECTORY_SEPARATOR_CHAR)), // program name
+    log_file_name = Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+  if (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)), // program name
                                      log_file_name,                                                       // log file name
                                      false,                                                               // log to syslog ?
                                      false,                                                               // trace messages ?
@@ -1224,6 +1254,13 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+    goto clean;
+  } // end IF
+
+  if (print_version_information_b)
+  {
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (ACE_TEXT_ALWAYS_CHAR (argv_in[0]), ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 
@@ -1252,6 +1289,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE_Profile_Timer::elapsed_time: \"%m\", aborting\n")));
+
     goto clean;
   } // end IF
   ACE_OS::memset (&elapsed_rusage, 0, sizeof (elapsed_rusage));

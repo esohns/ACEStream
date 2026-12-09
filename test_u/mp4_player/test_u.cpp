@@ -97,8 +97,10 @@ do_print_usage (const std::string& programName_in)
   // enable verbatim boolean output
   std::cout.setf (std::ios::boolalpha);
 
-  std::string configuration_path =
-    Common_File_Tools::getWorkingDirectory ();
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true); // configuration-
 
   std::cout << ACE_TEXT_ALWAYS_CHAR ("usage: ")
             << programName_in
@@ -136,8 +138,7 @@ do_print_usage (const std::string& programName_in)
             << ACE_TEXT_ALWAYS_CHAR ("])")
             << std::endl;
 #endif // ACE_WIN32 || ACE_WIN64
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("-f [STRING] : input file [\"")
-            << ACE_TEXT_ALWAYS_CHAR ("\"]")
+  std::cout << ACE_TEXT_ALWAYS_CHAR ("-f [STRING] : input file")
             << std::endl;
   //std::cout << ACE_TEXT_ALWAYS_CHAR ("-g          : OpenGL mode [")
   //          << false
@@ -204,8 +205,10 @@ do_process_arguments (int argc_in,
 {
   STREAM_TRACE (ACE_TEXT ("::do_process_arguments"));
 
-  std::string configuration_path =
-    Common_File_Tools::getWorkingDirectory ();
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true); // configuration-
 
   // initialize results
   debug_out = false;
@@ -1559,9 +1562,14 @@ ACE_TMAIN (int argc_in,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Stream_MediaFramework_Tools::initialize (STREAM_LIB_DEFAULT_MEDIAFRAMEWORK);
 #endif // ACE_WIN32 || ACE_WIN64
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
+
+  // std::string configuration_path =
+  //   Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+  //                                                     ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+  //                                                     true);
 
   // step1a set defaults
-  std::string configuration_path = Common_File_Tools::getWorkingDirectory ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   bool show_console = false;
 #endif // ACE_WIN32 || ACE_WIN64
@@ -1667,7 +1675,7 @@ ACE_TMAIN (int argc_in,
   {
     case TEST_U_PROGRAMMODE_PRINT_VERSION:
     {
-      do_print_version (ACE::basename (argv_in[0]));
+      do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (ACE_TEXT_ALWAYS_CHAR (argv_in[0]), ACE_DIRECTORY_SEPARATOR_CHAR)));
 
       Common_Log_Tools::finalize ();
       Common_Tools::finalize ();

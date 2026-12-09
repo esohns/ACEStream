@@ -165,6 +165,10 @@ do_print_usage (const std::string& programName_in)
             << false
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
+  std::cout << ACE_TEXT_ALWAYS_CHAR ("-v          : print version information and exit [")
+            << false
+            << ACE_TEXT_ALWAYS_CHAR ("]")
+            << std::endl;
 }
 
 bool
@@ -174,7 +178,8 @@ do_process_arguments (int argc_in,
                       std::string& imageFilePath_out,
                       bool& logToFile_out,
                       bool& traceInformation_out,
-                      std::string& UIDefinitionFilePath_out)
+                      std::string& UIDefinitionFilePath_out,
+                      bool& printVersionAndExit_out)
 {
   STREAM_TRACE (ACE_TEXT ("::do_process_arguments"));
 
@@ -195,10 +200,11 @@ do_process_arguments (int argc_in,
   UIDefinitionFilePath_out = configuration_path;
   UIDefinitionFilePath_out += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   UIDefinitionFilePath_out += ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_DEFINITION_FILE);
+  printVersionAndExit_out = false;
 
   ACE_Get_Opt argument_parser (argc_in,
                                argv_in,
-                               ACE_TEXT ("d:f:g::lt"),
+                               ACE_TEXT ("d:f:g::ltv"),
                                1,                         // skip command name
                                1,                         // report parsing errors
                                ACE_Get_Opt::PERMUTE_ARGS, // ordering
@@ -241,6 +247,11 @@ do_process_arguments (int argc_in,
       case 't':
       {
         traceInformation_out = true;
+        break;
+      }
+      case 'v':
+      {
+        printVersionAndExit_out = true;
         break;
       }
       // error handling
@@ -582,7 +593,7 @@ do_work (int argc_in,
                  true);
 }
 
-COMMON_DEFINE_PRINTVERSION_FUNCTION (do_printVersion, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -651,6 +662,7 @@ ACE_TMAIN (int argc_in,
   bool log_to_file = false;
   std::string log_file_name;
   bool trace_information = false;
+  bool print_version_and_exit = false;
 
   // step1b: parse/process/validate configuration
   if (!do_process_arguments (argc_in,
@@ -659,9 +671,11 @@ ACE_TMAIN (int argc_in,
                              image_file_path,
                              log_to_file,
                              trace_information,
-                             ui_definition_file_path))
+                             ui_definition_file_path,
+                             print_version_and_exit))
   {
     do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 
@@ -688,6 +702,14 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+
+    goto clean;
+  } // end IF
+
+  if (print_version_and_exit)
+  {
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto clean;
   } // end IF
 
