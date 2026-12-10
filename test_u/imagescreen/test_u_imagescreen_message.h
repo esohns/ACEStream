@@ -60,12 +60,28 @@ struct Stream_ImageScreen_MessageData
     ACE_OS::memset (&format, 0, sizeof (struct _AMMediaType));
 #endif // ACE_WIN32 || ACE_WIN64
   }
+  Stream_ImageScreen_MessageData (struct Stream_ImageScreen_MessageData& rhs_in)
+   : format (rhs_in.format)
+#if defined (IMAGEMAGICK_SUPPORT)
+   , relinquishMemory (rhs_in.relinquishMemory)
+#endif // IMAGEMAGICK_SUPPORT
+  {
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+    ACE_OS::memset (&format, 0, sizeof (struct _AMMediaType));
+    Stream_MediaFramework_DirectShow_Tools::copy (rhs_in.format, format);
+#endif // ACE_WIN32 || ACE_WIN64
+  }
 
   ~Stream_ImageScreen_MessageData ()
   {
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
     Stream_MediaFramework_DirectShow_Tools::free (format);
 #endif // ACE_WIN32 || ACE_WIN64
+  }
+
+  struct Stream_ImageScreen_MessageData& operator= (const struct Stream_ImageScreen_MessageData& rhs_in)
+  { ACE_ASSERT (false);
+    return *this;
   }
 
   // *NOTE*: the idea is to 'merge' the data

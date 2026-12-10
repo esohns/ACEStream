@@ -141,11 +141,11 @@ do_print_usage (const std::string& programName_in)
             << std::endl;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("currently available options:")
             << std::endl;
-  std::string image_file_path = data_path;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-d [SECONDS]: delay [")
             << TEST_U_DEFAULT_DELAY_S
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
+  std::string image_file_path = data_path;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-f [PATH]   : images directory [")
             << image_file_path
             << ACE_TEXT_ALWAYS_CHAR ("]")

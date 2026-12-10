@@ -166,6 +166,7 @@ Stream_DataMessageBase_T<DataType,
     data_ = *data_inout;
 
     // clean up
+    ACE_ASSERT (data_inout->refcount () == 1);
     data_inout->decrease (); data_inout = NULL;
   } // end IF
 
