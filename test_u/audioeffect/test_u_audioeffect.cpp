@@ -2146,52 +2146,7 @@ error:
     timer_manager_p->stop ();
 }
 
-void
-do_printVersion (const std::string& programName_in)
-{
-  STREAM_TRACE (ACE_TEXT ("::do_printVersion"));
-
-  std::ostringstream converter;
-
-  // compiler version string...
-  converter << ACE::compiler_major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::compiler_beta_version ();
-
-  std::cout << programName_in
-            << ACE_TEXT_ALWAYS_CHAR (" compiled on ")
-            << ACE::compiler_name ()
-            << ACE_TEXT_ALWAYS_CHAR (" ")
-            << converter.str ()
-            << std::endl << std::endl;
-
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("libraries: ")
-            << std::endl
-#if defined (HAVE_CONFIG_H)
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME)
-            << ACE_TEXT_ALWAYS_CHAR (": ")
-            << ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION)
-            << std::endl
-#endif // HAVE_CONFIG_H
-            ;
-
-  converter.str ("");
-  // ACE version string...
-  converter << ACE::major_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::minor_version ();
-  converter << ACE_TEXT_ALWAYS_CHAR (".");
-  converter << ACE::beta_version ();
-  // *NOTE*: cannot use ACE_VERSION, as it doesn't contain the (potential) beta
-  // version number... Need this, as the library soname is compared to this
-  // string
-  std::cout << ACE_TEXT_ALWAYS_CHAR ("ACE: ")
-//             << ACE_VERSION
-            << converter.str ()
-            << std::endl;
-}
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -2259,10 +2214,10 @@ ACE_TMAIN (int argc_in,
   UI_definition_file += ACE_DIRECTORY_SEPARATOR_CHAR_A;
 #if defined (GTK_USE)
   UI_definition_file +=
-      ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_GLADE_FILE);
+    ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_GLADE_FILE);
 #elif defined (WXWIDGETS_USE)
   UI_definition_file +=
-      ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_WXWIDGETS_XRC_FILE);
+    ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_WXWIDGETS_XRC_FILE);
 #endif // GTK_USE || WXWIDGETS_USE
 #if defined (GTK_USE)
   std::string UI_CSS_file;
@@ -2339,6 +2294,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2372,6 +2328,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2472,6 +2429,7 @@ ACE_TMAIN (int argc_in,
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
       return EXIT_FAILURE;
     }
   } // end SWITCH
@@ -2538,6 +2496,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2557,6 +2516,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
+
     Common_Log_Tools::finalize ();
     Common_Tools::finalize ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -2566,6 +2526,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 //  ACE_SYNCH_RECURSIVE_MUTEX* lock_2 = NULL;
@@ -2577,7 +2538,7 @@ ACE_TMAIN (int argc_in,
   // step1f: handle specific program modes
   if (print_version_and_exit)
   {
-    do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0])));
+    do_print_version (Common_File_Tools::executable);
 
     Common_Signal_Tools::finalize (COMMON_SIGNAL_DEFAULT_DISPATCH_MODE,
                                    previous_signal_actions,
@@ -2591,6 +2552,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_SUCCESS;
   } // end IF
 
@@ -2615,6 +2577,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2701,6 +2664,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
   ACE_Profile_Timer::Rusage elapsed_rusage;

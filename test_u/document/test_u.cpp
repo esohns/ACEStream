@@ -93,7 +93,8 @@ do_process_arguments (int argc_in,
                       std::string& rcFileName_out,
                       bool& logToFile_out,
                       bool& exportAsPDF_out,
-                      bool& traceInformation_out)
+                      bool& traceInformation_out,
+                      bool& printVersionAndExit_out)
 {
   std::string path_root =
     Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
@@ -110,10 +111,11 @@ do_process_arguments (int argc_in,
   logToFile_out = false;
   exportAsPDF_out = false;
   traceInformation_out = false;
+  printVersionAndExit_out = false;
 
   ACE_Get_Opt argument_parser (argc_in,
                                argv_in,
-                               ACE_TEXT ("f:lr:pt"),
+                               ACE_TEXT ("f:lr:ptv"),
                                1,                         // skip command name
                                1,                         // report parsing errors
                                ACE_Get_Opt::PERMUTE_ARGS, // ordering
@@ -150,6 +152,11 @@ do_process_arguments (int argc_in,
       case 't':
       {
         traceInformation_out = true;
+        break;
+      }
+      case 'v':
+      {
+        printVersionAndExit_out = true;
         break;
       }
       // error handling
@@ -211,9 +218,9 @@ do_initialize_signals (bool allowUserRuntimeConnect_in,
     return;
   } // end IF
 
-       // *PORTABILITY*: on Windows(TM) platforms most signals are not defined, and
-       //                ACE_Sig_Set::fill_set() doesn't really work as specified
-       // --> add valid signals (see <signal.h>)...
+  // *PORTABILITY*: on Windows(TM) platforms most signals are not defined, and
+  //                ACE_Sig_Set::fill_set() doesn't really work as specified
+  // --> add valid signals (see <signal.h>)...
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   signals_out.sig_add (SIGINT);            // 2       /* interrupt */
   signals_out.sig_add (SIGILL);            // 4       /* illegal instruction - invalid function image */
@@ -375,6 +382,8 @@ clean:
   } // end IF
 }
 
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+
 int
 ACE_TMAIN (int argc_in,
            ACE_TCHAR* argv_in[])
@@ -425,6 +434,7 @@ ACE_TMAIN (int argc_in,
   std::string log_file_name;
   bool export_as_pdf_b = false;
   bool trace_information = false;
+  bool print_version_and_exit = false;
   std::string template_filename;
   template_filename = configuration_path;
   template_filename += ACE_DIRECTORY_SEPARATOR_CHAR_A;
@@ -440,12 +450,12 @@ ACE_TMAIN (int argc_in,
                              rc_filename,
                              log_to_file,
                              export_as_pdf_b,
-                             trace_information))
+                             trace_information,
+                             print_version_and_exit))
   {
     do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
     goto clean;
   } // end IF
-
 //  if (!Common_File_Tools::isReadable (source_file_path))
 //  {
 //    ACE_DEBUG ((LM_ERROR,
@@ -470,6 +480,13 @@ ACE_TMAIN (int argc_in,
     goto clean;
   } // end IF
 
+  if (print_version_and_exit)
+  {
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
+    goto clean;
+  } // end IF
+    
   // step1d: pre-initialize signal handling
   do_initialize_signals (true, // allow SIGUSR1/SIGBREAK
                          signal_set,
@@ -564,8 +581,8 @@ clean:
 
   // *PORTABILITY*: on Windows, finalize ACE
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-  result = ACE::fini ();
-  if (result == -1)
+  result_2 = ACE::fini ();
+  if (result_2 == -1)
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64

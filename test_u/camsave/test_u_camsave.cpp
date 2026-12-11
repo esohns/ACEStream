@@ -2312,8 +2312,6 @@ clean:
               ACE_TEXT ("finished working...\n")));
 }
 
-COMMON_DEFINE_PRINTVERSION_FUNCTION (do_printVersion, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in,ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL),version_string),version_string)
-
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #else
 void
@@ -2429,6 +2427,8 @@ error:
 }
 #endif // ACE_WIN32 || ACE_WIN64
 
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_printVersion, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+
 int
 ACE_TMAIN (int argc_in,
            ACE_TCHAR* argv_in[])
@@ -2453,6 +2453,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE::init(): \"%m\", aborting\n")));
+
     return EXIT_FAILURE;
   } // end IF
 #endif // ACE_WIN32 || ACE_WIN64
@@ -2485,6 +2486,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 #endif // WXWIDGETS_USE
@@ -2533,7 +2535,7 @@ ACE_TMAIN (int argc_in,
     STREAM_DEFAULT_STATISTIC_REPORTING_INTERVAL_S;
   bool trace_information = false;
   enum Stream_Camsave_ProgramMode program_mode_e =
-      STREAM_CAMSAVE_PROGRAMMODE_NORMAL;
+    STREAM_CAMSAVE_PROGRAMMODE_NORMAL;
   //bool run_stress_test = false;
 #if defined (GTK_USE)
   bool result_2 = false;
@@ -2557,6 +2559,7 @@ ACE_TMAIN (int argc_in,
                             program_mode_e))
   {
     do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     Common_Tools::finalize ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
     // *PORTABILITY*: on Windows, finalize ACE...
@@ -2565,6 +2568,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2609,6 +2613,7 @@ ACE_TMAIN (int argc_in,
         if (result == -1)
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
+
         return EXIT_FAILURE;
       }
     } // end SWITCH
@@ -2634,7 +2639,8 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("invalid arguments, aborting\n")));
 
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     Common_Tools::finalize ();
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
     // *PORTABILITY*: on Windows, finalize ACE...
@@ -2643,6 +2649,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2691,6 +2698,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -2699,7 +2707,7 @@ ACE_TMAIN (int argc_in,
   {
     case STREAM_CAMSAVE_PROGRAMMODE_PRINT_VERSION:
     {
-      do_printVersion (ACE::basename (argv_in[0]));
+      do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
       Common_Log_Tools::finalize ();
       Common_Tools::finalize ();
@@ -2710,6 +2718,7 @@ ACE_TMAIN (int argc_in,
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
       return EXIT_SUCCESS;
     }
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -2740,6 +2749,7 @@ ACE_TMAIN (int argc_in,
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
       return EXIT_FAILURE;
     }
   } // end SWITCH
@@ -2767,9 +2777,9 @@ ACE_TMAIN (int argc_in,
       directshow_ui_cb_data.configuration->GTKConfiguration.argv = argv_in;
       directshow_ui_cb_data.configuration->GTKConfiguration.CBData = &directshow_ui_cb_data;
       directshow_ui_cb_data.configuration->GTKConfiguration.eventHooks.finiHook =
-          idle_finalize_UI_cb;
+        idle_finalize_UI_cb;
       directshow_ui_cb_data.configuration->GTKConfiguration.eventHooks.initHook =
-          idle_initialize_UI_cb;
+        idle_initialize_UI_cb;
       directshow_ui_cb_data.configuration->GTKConfiguration.definition = &gtk_ui_definition;
 
       break;
@@ -2784,9 +2794,9 @@ ACE_TMAIN (int argc_in,
       mediafoundation_ui_cb_data.configuration->GTKConfiguration.argv = argv_in;
       mediafoundation_ui_cb_data.configuration->GTKConfiguration.CBData = &mediafoundation_ui_cb_data;
       mediafoundation_ui_cb_data.configuration->GTKConfiguration.eventHooks.finiHook =
-          idle_finalize_UI_cb;
+        idle_finalize_UI_cb;
       mediafoundation_ui_cb_data.configuration->GTKConfiguration.eventHooks.initHook =
-          idle_initialize_UI_cb;
+        idle_initialize_UI_cb;
       mediafoundation_ui_cb_data.configuration->GTKConfiguration.definition = &gtk_ui_definition;
 
       break;
@@ -2804,6 +2814,7 @@ ACE_TMAIN (int argc_in,
       if (result == -1)
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
+
       return EXIT_FAILURE;
     }
   } // end SWITCH
@@ -2834,12 +2845,13 @@ ACE_TMAIN (int argc_in,
     libcamera_ui_cb_data.configuration->GTKConfiguration.argc = argc_in;
     libcamera_ui_cb_data.configuration->GTKConfiguration.argv = argv_in;
     libcamera_ui_cb_data.configuration->GTKConfiguration.CBData =
-        &libcamera_ui_cb_data;
+      &libcamera_ui_cb_data;
     libcamera_ui_cb_data.configuration->GTKConfiguration.eventHooks.finiHook =
-        idle_finalize_UI_cb;
+      idle_finalize_UI_cb;
     libcamera_ui_cb_data.configuration->GTKConfiguration.eventHooks.initHook =
-        idle_initialize_UI_cb;
-    libcamera_ui_cb_data.configuration->GTKConfiguration.definition = &gtk_ui_definition;
+      idle_initialize_UI_cb;
+    libcamera_ui_cb_data.configuration->GTKConfiguration.definition =
+      &gtk_ui_definition;
 #else
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("use_libcamera specified, but LIBCAMERA_SUPPORT not set, continuing\n")));
@@ -2851,10 +2863,11 @@ ACE_TMAIN (int argc_in,
     v4l_ui_cb_data.configuration->GTKConfiguration.argv = argv_in;
     v4l_ui_cb_data.configuration->GTKConfiguration.CBData = &v4l_ui_cb_data;
     v4l_ui_cb_data.configuration->GTKConfiguration.eventHooks.finiHook =
-        idle_finalize_UI_cb;
+      idle_finalize_UI_cb;
     v4l_ui_cb_data.configuration->GTKConfiguration.eventHooks.initHook =
-        idle_initialize_UI_cb;
-    v4l_ui_cb_data.configuration->GTKConfiguration.definition = &gtk_ui_definition;
+      idle_initialize_UI_cb;
+    v4l_ui_cb_data.configuration->GTKConfiguration.definition =
+      &gtk_ui_definition;
   } // end ELSE
 #endif // GTK_USE
 #endif // ACE_WIN32 || ACE_WIN64
@@ -2926,6 +2939,7 @@ ACE_TMAIN (int argc_in,
       if (result == -1)
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
+
       return EXIT_FAILURE;
     }
   } // end SWITCH
@@ -2948,12 +2962,9 @@ ACE_TMAIN (int argc_in,
 //    return EXIT_FAILURE;
 //  } // end IF
 //  GError* error_p = NULL;
-  std::string css_profile_path = Common_File_Tools::getWorkingDirectory ();
-  css_profile_path += ACE_DIRECTORY_SEPARATOR_STR;
-  css_profile_path +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
-  css_profile_path += ACE_DIRECTORY_SEPARATOR_STR;
-  css_profile_path +=ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_CAMSAVE_UI_CSS_FILE);
+  std::string css_profile_path = configuration_path;
+  css_profile_path += ACE_DIRECTORY_SEPARATOR_STR_A;
+  css_profile_path += ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_CAMSAVE_UI_CSS_FILE);
 //  if (!gtk_css_provider_load_from_path (css_provider_p,
 //                                        css_profile_path.c_str (),
 //                                        &error_p))
@@ -3017,6 +3028,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 #endif // GTK_USE || WXWIDGETS_USE
@@ -3051,6 +3063,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 //  ACE_SYNCH_RECURSIVE_MUTEX* lock_2 = NULL;
@@ -3080,6 +3093,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
 
@@ -3121,6 +3135,7 @@ ACE_TMAIN (int argc_in,
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
         return EXIT_FAILURE;
       }
     } // end SWITCH
@@ -3157,6 +3172,7 @@ ACE_TMAIN (int argc_in,
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
       return EXIT_FAILURE;
     } // end IF
 #endif // GTK_USE
@@ -3233,6 +3249,7 @@ ACE_TMAIN (int argc_in,
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
+
     return EXIT_FAILURE;
   } // end IF
   ACE_Profile_Timer::Rusage elapsed_rusage;
