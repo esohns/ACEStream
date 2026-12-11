@@ -96,10 +96,10 @@ do_printUsage (const std::string& programName_in)
   std::string working_directory =
     Common_File_Tools::getWorkingDirectory ();
   std::string temp_directory = Common_File_Tools::getTempDirectory ();
-  std::string configuration_directory = working_directory;
-  configuration_directory += ACE_DIRECTORY_SEPARATOR_STR_A;
-  configuration_directory +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
+  std::string configuration_path =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+                                                      true); // configuration-
 
   std::cout << ACE_TEXT_ALWAYS_CHAR ("usage: ")
             << programName_in
@@ -129,7 +129,7 @@ do_printUsage (const std::string& programName_in)
             << output_file_path
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
-  std::string UI_file_path = configuration_directory;
+  std::string UI_file_path = configuration_path;
   UI_file_path += ACE_DIRECTORY_SEPARATOR_STR_A;
   UI_file_path += ACE_TEXT_ALWAYS_CHAR (HTTPGET_UI_DEFINITION_FILE_NAME);
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-g[[STRING]]: interface definition file [\"")
@@ -195,10 +195,10 @@ do_processArguments (int argc_in,
   std::string working_directory =
     Common_File_Tools::getWorkingDirectory ();
   std::string temp_directory = Common_File_Tools::getTempDirectory ();
-  std::string configuration_directory = working_directory;
-  configuration_directory += ACE_DIRECTORY_SEPARATOR_STR_A;
-  configuration_directory +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
+  std::string configuration_path =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+                                                      true); // configuration-
 
   // initialize results
   bufferSize_out = NET_STREAM_DEFAULT_MESSAGE_DATA_BUFFER_SIZE;
@@ -209,7 +209,7 @@ do_processArguments (int argc_in,
   outputFileName_out = temp_directory;
   outputFileName_out += ACE_DIRECTORY_SEPARATOR_STR_A;
   outputFileName_out += ACE_TEXT_ALWAYS_CHAR (HTTP_GET_DEFAULT_OUTPUT_FILE);
-  interfaceDefinitionFile_out = configuration_directory;
+  interfaceDefinitionFile_out = configuration_path;
   interfaceDefinitionFile_out += ACE_DIRECTORY_SEPARATOR_STR_A;
   interfaceDefinitionFile_out +=
     ACE_TEXT_ALWAYS_CHAR (HTTPGET_UI_DEFINITION_FILE_NAME);
@@ -217,7 +217,7 @@ do_processArguments (int argc_in,
   logToFile_out = false;
   port_out = 0;
   useReactor_out =
-      (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
+    (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
   statisticReportingInterval_out =
     STREAM_DEFAULT_STATISTIC_REPORTING_INTERVAL_S;
   traceInformation_out = false;
@@ -855,7 +855,7 @@ clean:
 #endif // GTK_USE
 }
 
-COMMON_DEFINE_PRINTVERSION_FUNCTION(do_printVersion,STREAM_MAKE_VERSION_STRING_VARIABLE(programName_in,ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL),version_string),version_string)
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_printVersion, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -943,6 +943,7 @@ ACE_TMAIN (int argc_in,
 #else
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
 
 #if defined (GTK_USE)
   gtk_manager_p =
@@ -954,10 +955,10 @@ ACE_TMAIN (int argc_in,
   ui_cb_data.configuration = &configuration;
   working_directory = Common_File_Tools::getWorkingDirectory ();
   temp_directory = Common_File_Tools::getTempDirectory ();
-  configuration_directory = working_directory;
-  configuration_directory += ACE_DIRECTORY_SEPARATOR_STR_A;
-  configuration_directory +=
-    ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY);
+  configuration_directory =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+                                                      true); // configuration-
 
   // step1a: set defaults
   buffer_size = NET_STREAM_DEFAULT_MESSAGE_DATA_BUFFER_SIZE;
@@ -1003,7 +1004,8 @@ ACE_TMAIN (int argc_in,
                             use_SSL))
   {
     // help the user: print usage instructions
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
 
@@ -1023,7 +1025,8 @@ ACE_TMAIN (int argc_in,
                 ACE_TEXT ("invalid arguments, aborting\n")));
 
     // help the user: print usage instructions
-    do_printUsage (ACE::basename (argv_in[0]));
+    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto error;
   } // end IF
   if (number_of_dispatch_threads == 0)
@@ -1032,18 +1035,16 @@ ACE_TMAIN (int argc_in,
   // step2: run program ?
   if (print_version_and_exit)
   {
-    do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0],
-                                                          ACE_DIRECTORY_SEPARATOR_CHAR)));
+    do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
     goto done;
   } // end IF
 
   // step3: initialize logging and/or tracing
   if (log_to_file)
-    log_file_name =
-      Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
-                                        ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0],
-                                                                             ACE_DIRECTORY_SEPARATOR_CHAR)));
-  if (!Common_Log_Tools::initialize (ACE::basename (argv_in[0]),           // program name
+    log_file_name = Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+  if (!Common_Log_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)), // program name
                                      log_file_name,                        // log file name
                                      false,                                // log to syslog ?
                                      false,                                // trace messages ?
@@ -1052,6 +1053,7 @@ ACE_TMAIN (int argc_in,
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
+
     goto error;
   } // end IF
 
@@ -1072,6 +1074,7 @@ ACE_TMAIN (int argc_in,
                 ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
 
     Common_Log_Tools::finalize ();
+
     goto error;
   } // end IF
 
@@ -1089,6 +1092,7 @@ ACE_TMAIN (int argc_in,
                                    previous_signal_actions,
                                    previous_signal_mask);
     Common_Log_Tools::finalize ();
+
     goto error;
   } // end IF
 
@@ -1164,6 +1168,7 @@ done:
                                    previous_signal_actions,
                                    previous_signal_mask);
     Common_Log_Tools::finalize ();
+
     goto error;
   } // end IF
   process_profile.elapsed_rusage (elapsed_rusage);
@@ -1201,7 +1206,7 @@ done:
               elapsed_rusage.ru_nsignals,
               elapsed_rusage.ru_nvcsw,
               elapsed_rusage.ru_nivcsw));
-#endif
+#endif // ACE_WIN32 || ACE_WIN64
 
   // step9: clean up
   Common_Signal_Tools::finalize ((use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
@@ -1232,5 +1237,6 @@ error:
     return EXIT_FAILURE;
   } // end IF
 #endif // ACE_WIN32 || ACE_WIN64
+
   return EXIT_FAILURE;
 } // end main
