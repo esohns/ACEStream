@@ -131,10 +131,10 @@ struct Test_U_StreamState
 {
   Test_U_StreamState ()
    : Stream_State ()
-   , sessionData (NULL)
+   //, sessionData (NULL)
   {}
 
-  Test_U_AnimatedGIF_SessionData* sessionData;
+  //Test_U_AnimatedGIF_SessionData* sessionData;
 };
 
 struct Test_U_AnimatedGIF_Configuration

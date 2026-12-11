@@ -58,7 +58,17 @@ struct Test_U_MessageData
     ACE_OS::memset (&format, 0, sizeof (struct _AMMediaType));
 #endif // ACE_WIN32 || ACE_WIN64
   }
-
+  Test_U_MessageData (struct Test_U_MessageData& rhs_in)
+   : format (rhs_in.format)
+#if defined (IMAGEMAGICK_SUPPORT)
+   , relinquishMemory (rhs_in.relinquishMemory)
+#endif // IMAGEMAGICK_SUPPORT
+  {
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+    ACE_OS::memset (&format, 0, sizeof (struct _AMMediaType));
+    Stream_MediaFramework_DirectShow_Tools::copy (rhs_in.format, format);
+#endif // ACE_WIN32 || ACE_WIN64
+  }
   ~Test_U_MessageData ()
   {
 #if defined (ACE_WIN32) || defined (ACE_WIN64)

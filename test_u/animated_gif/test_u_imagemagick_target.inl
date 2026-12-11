@@ -299,6 +299,10 @@ Test_U_ImageMagick_Target_T<ACE_SYNCH_USE,
                            inherited::configuration_->fileIdentifier.identifier.c_str (),
                            MagickTrue);
       ACE_ASSERT (result == MagickTrue);
+      ACE_DEBUG ((LM_DEBUG,
+                  ACE_TEXT ("%s: wrote \"%s\"\n"),
+                  inherited::mod_->name (),
+                  ACE_TEXT (inherited::configuration_->fileIdentifier.identifier.c_str ())));
 
       break;
     }

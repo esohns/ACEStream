@@ -141,7 +141,7 @@ if (UNIX)
  file (TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_BUILD_TYPE}/${EXECUTABLE}" COMMAND)
  create_target_launcher (${EXECUTABLE}
                          COMMAND ${COMMAND}
-                         ARGS "-f/home/esohns/Desktop/Temp -l -o./output.gif -t"
+                         ARGS "-f $ENV{HOME}/Desktop/Temp -l -o /var/tmp/output.gif -t"
 #                         FORWARD_ARGS
                          RUNTIME_LIBRARY_DIRS ${PROJECT_SOURCE_DIR}/modules/ATCD/ACE/lib
                                               ${PROJECT_SOURCE_DIR}/../gtk/gtk/Win32/debug/bin
@@ -177,7 +177,7 @@ elseif (WIN32)
  endif (IMAGEMAGICK_SUPPORT)
  create_target_launcher (${EXECUTABLE}
                          COMMAND ${COMMAND}
-                         ARGS "-f C:\\\\Users\\\\eriks\\\\AppData\\\\Local\\\\Temp -l -o .\\\\output.gif -t"
+                         ARGS "-f C:\\\\Users\\\\eriks\\\\AppData\\\\Local\\\\Temp -l -o C:\\\\Users\\\\eriks\\\\AppData\\\\Local\\\\Temp\\\\output.gif -t"
 #                        FORWARD_ARGS
                          RUNTIME_LIBRARY_DIRS ${RUNTIME_LIBRARY_DIRS}
                          WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test_u/${EXECUTABLE}
