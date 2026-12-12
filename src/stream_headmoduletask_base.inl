@@ -2622,6 +2622,7 @@ Stream_HeadModuleTaskBase_T<ACE_SYNCH_USE,
           //                   driving this module (neither in-line, nor
           //                   dedicated: svc() is not used); data is processed
           //                   in-line in put() by dispatching threads
+          bool aborted_b = false;
 
           bool release_lock = false;
           ACE_ASSERT (streamLock_);
@@ -2640,15 +2641,16 @@ Stream_HeadModuleTaskBase_T<ACE_SYNCH_USE,
           // *NOTE*: this works only as long as the stream is fully synchronous,
           //         i.e. has no asynchronous sub-downstream; otherwise there is
           //         a race condition
-          ACE_ASSERT (inherited::sessionData_);
-          typename SessionMessageType::DATA_T::DATA_T& session_data_r =
-              const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
-          // *TODO*: remove type inferences
-          ACE_ASSERT (session_data_r.lock);
-          bool aborted_b = false;
-          { ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, *session_data_r.lock, false);
-            aborted_b = session_data_r.aborted;
-          } // end lock scope
+          if (likely (inherited::sessionData_))
+          {
+            typename SessionMessageType::DATA_T::DATA_T& session_data_r =
+                const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
+            // *TODO*: remove type inferences
+            ACE_ASSERT (session_data_r.lock);
+            { ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, *session_data_r.lock, false);
+              aborted_b = session_data_r.aborted;
+            } // end lock scope
+          } // end IF
 
           if (release_lock)
           { ACE_ASSERT (streamLock_);
