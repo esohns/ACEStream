@@ -701,58 +701,58 @@ error:
       // sanity check(s)
       ACE_ASSERT (inherited::configuration_);
       ACE_ASSERT (inherited::configuration_->spectrumAnalyzerConfiguration);
-      ACE_ASSERT (inherited::sessionData_);
-      typename SessionDataContainerType::DATA_T& session_data_r =
-        const_cast<typename SessionDataContainerType::DATA_T&> (inherited::sessionData_->getR ());
-      // *TODO*: remove type inference
-      ACE_ASSERT (!session_data_r.formats.empty ());
-      ACE_ASSERT (session_data_r.lock);
+      // ACE_ASSERT (inherited::sessionData_);
+      // typename SessionDataContainerType::DATA_T& session_data_r =
+      //   const_cast<typename SessionDataContainerType::DATA_T&> (inherited::sessionData_->getR ());
+      // // *TODO*: remove type inference
+      // ACE_ASSERT (!session_data_r.formats.empty ());
+      // ACE_ASSERT (session_data_r.lock);
 
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-      struct _AMMediaType media_type_s;
-      ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
-      inherited::getMediaType (session_data_r.formats.back (),
-                               STREAM_MEDIATYPE_AUDIO,
-                               media_type_s);
-      ACE_ASSERT (InlineIsEqualGUID (media_type_s.formattype, FORMAT_WaveFormatEx));
-      struct tWAVEFORMATEX* waveformatex_p =
-        reinterpret_cast<struct tWAVEFORMATEX*> (media_type_s.pbFormat);
-      ACE_ASSERT (waveformatex_p);
-      sound_sample_size = (waveformatex_p->wBitsPerSample / 8);
-      //data_sample_size = waveformatex_p->nBlockAlign;
-      data_sample_size = waveformatex_p->nChannels * sound_sample_size;
-      // *NOTE*: apparently, all Win32 sound data is little endian only
-      sample_byte_order = 0x0123;
-      // *NOTE*: "...If the audio contains 8 bits per sample, the audio samples
-      //         are unsigned values. (Each audio sample has the range 0255.)
-      //         If the audio contains 16 bits per sample or higher, the audio
-      //         samples are signed values. ..."
-      is_signed_format = !(sound_sample_size == 1);
-      is_floating_point_format =
-        Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
+// #if defined (ACE_WIN32) || defined (ACE_WIN64)
+//       struct _AMMediaType media_type_s;
+//       ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
+//       inherited::getMediaType (session_data_r.formats.back (),
+//                                STREAM_MEDIATYPE_AUDIO,
+//                                media_type_s);
+//       ACE_ASSERT (InlineIsEqualGUID (media_type_s.formattype, FORMAT_WaveFormatEx));
+//       struct tWAVEFORMATEX* waveformatex_p =
+//         reinterpret_cast<struct tWAVEFORMATEX*> (media_type_s.pbFormat);
+//       ACE_ASSERT (waveformatex_p);
+//       sound_sample_size = (waveformatex_p->wBitsPerSample / 8);
+//       //data_sample_size = waveformatex_p->nBlockAlign;
+//       data_sample_size = waveformatex_p->nChannels * sound_sample_size;
+//       // *NOTE*: apparently, all Win32 sound data is little endian only
+//       sample_byte_order = 0x0123;
+//       // *NOTE*: "...If the audio contains 8 bits per sample, the audio samples
+//       //         are unsigned values. (Each audio sample has the range 0255.)
+//       //         If the audio contains 16 bits per sample or higher, the audio
+//       //         samples are signed values. ..."
+//       is_signed_format = !(sound_sample_size == 1);
+//       is_floating_point_format =
+//         Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
 
-      channels = waveformatex_p->nChannels;
-      sample_rate = waveformatex_p->nSamplesPerSec;
+//       channels = waveformatex_p->nChannels;
+//       sample_rate = waveformatex_p->nSamplesPerSec;
 
-      Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
-#else
-      struct Stream_MediaFramework_ALSA_MediaType media_type_s;
-      inherited::getMediaType (session_data_r.formats.back (),
-                               STREAM_MEDIATYPE_AUDIO,
-                               media_type_s);
-      sound_sample_size = (snd_pcm_format_width (media_type_s.format) / 8);
-      data_sample_size = sound_sample_size * media_type_s.channels;
-      sample_byte_order =
-        ((snd_pcm_format_little_endian (media_type_s.format) == 1) ? 0x0123
-                                                                   : -1);
-      is_signed_format = (snd_pcm_format_signed (media_type_s.format) == 1);
-      is_floating_point_format =
-        (snd_pcm_format_linear (media_type_s.format) == 0);
-      if (is_floating_point_format)
-        is_signed_format = true;
-      channels = media_type_s.channels;
-      sample_rate = media_type_s.rate;
-#endif // ACE_WIN32 || ACE_WIN64
+//       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
+// #else
+//       struct Stream_MediaFramework_ALSA_MediaType media_type_s;
+//       inherited::getMediaType (session_data_r.formats.back (),
+//                                STREAM_MEDIATYPE_AUDIO,
+//                                media_type_s);
+//       sound_sample_size = (snd_pcm_format_width (media_type_s.format) / 8);
+//       data_sample_size = sound_sample_size * media_type_s.channels;
+//       sample_byte_order =
+//         ((snd_pcm_format_little_endian (media_type_s.format) == 1) ? 0x0123
+//                                                                    : -1);
+//       is_signed_format = (snd_pcm_format_signed (media_type_s.format) == 1);
+//       is_floating_point_format =
+//         (snd_pcm_format_linear (media_type_s.format) == 0);
+//       if (is_floating_point_format)
+//         is_signed_format = true;
+//       channels = media_type_s.channels;
+//       sample_rate = media_type_s.rate;
+// #endif // ACE_WIN32 || ACE_WIN64
 
 #if GTK_CHECK_VERSION (4,0,0)
       GdkSurface* window_h = NULL;
@@ -760,30 +760,30 @@ error:
       GdkWindow* window_h = NULL;
 #endif // GTK_CHECK_VERSION (4,0,0)
 
-      result_2 = sampleIterator_.initialize (data_sample_size,
-                                             sound_sample_size,
-                                             is_signed_format,
-                                             is_floating_point_format,
-                                             sample_byte_order);
-      if (unlikely (!result_2))
-      {
-        ACE_DEBUG ((LM_ERROR,
-                    ACE_TEXT ("%s: failed to initialize sample iterator, aborting\n"),
-                    inherited::mod_->name ()));
-        goto error_2;
-      } // end IF
+//       result_2 = sampleIterator_.initialize (data_sample_size,
+//                                              sound_sample_size,
+//                                              is_signed_format,
+//                                              is_floating_point_format,
+//                                              sample_byte_order);
+//       if (unlikely (!result_2))
+//       {
+//         ACE_DEBUG ((LM_ERROR,
+//                     ACE_TEXT ("%s: failed to initialize sample iterator, aborting\n"),
+//                     inherited::mod_->name ()));
+//         goto error_2;
+//       } // end IF
 
-      result_2 =
-        inherited2::Initialize (channels,
-                                inherited::configuration_->spectrumAnalyzerConfiguration->numberOfBins,
-                                sample_rate);
-      if (unlikely (!result_2))
-      {
-        ACE_DEBUG ((LM_ERROR,
-                    ACE_TEXT ("%s: failed to Common_Math_FFT(W)::initialize(), aborting\n"),
-                    inherited::mod_->name ()));
-        goto error_2;
-      } // end IF
+//       result_2 =
+//         inherited2::Initialize (channels,
+//                                 inherited::configuration_->spectrumAnalyzerConfiguration->numberOfBins,
+//                                 sample_rate);
+//       if (unlikely (!result_2))
+//       {
+//         ACE_DEBUG ((LM_ERROR,
+//                     ACE_TEXT ("%s: failed to Common_Math_FFT(W)::initialize(), aborting\n"),
+//                     inherited::mod_->name ()));
+//         goto error_2;
+//       } // end IF
 
       window_h =
         inherited3::convert (inherited::configuration_->spectrumAnalyzerConfiguration->window);

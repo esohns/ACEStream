@@ -666,14 +666,6 @@ Stream_Module_Vis_Wayland_Window_T<ACE_SYNCH_USE,
 
   unsigned int width_i = resolution_in.width;
   unsigned int height_i = resolution_in.height;
-
-  // const typename SessionDataContainerType::DATA_T& session_data_r =
-  //   inherited::sessionData_->getR ();
-  // ACE_ASSERT (!session_data_r.formats.empty ());
-  // struct Stream_MediaFramework_V4L_MediaType media_type_s;
-  // inherited2::getMediaType (session_data_r.formats.back (),
-  //                           STREAM_MEDIATYPE_VIDEO,
-  //                           media_type_s);
   unsigned int depth_i =
     Stream_MediaFramework_Tools::v4lFormatToBitDepth (format_in) / 8;
   int stride_i = width_i * depth_i; // true for RGB
@@ -690,8 +682,8 @@ Stream_Module_Vis_Wayland_Window_T<ACE_SYNCH_USE,
       default:
       {
         ACE_DEBUG ((LM_ERROR,
-                    ACE_TEXT ("%s: invalid/unknown format (was: %u), aborting\n"),
-                    format_in));
+                    ACE_TEXT ("%s: invalid/unknown format (was: %u/%s), aborting\n"),
+                    format_in, ACE_TEXT (Stream_MediaFramework_Tools::v4lFormatToString (format_in).c_str ())));
         return false;
       }
     } // end SWITCH
@@ -794,6 +786,12 @@ Stream_Module_Vis_Wayland_Window_T<ACE_SYNCH_USE,
                      0,
                      0);
   wl_surface_commit (cbData_.surface);
+
+  ACE_DEBUG ((LM_DEBUG,
+              ACE_TEXT ("%s: initialized frame buffer (format: %u/%s, resolution: %ux%u)\n"),
+              inherited::mod_->name (),
+              format_in, ACE_TEXT (Stream_MediaFramework_Tools::v4lFormatToString (format_in).c_str ()),
+              resolution_in.width, resolution_in.height));
 
   return true;
 }
