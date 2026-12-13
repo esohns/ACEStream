@@ -175,8 +175,8 @@ glarea_realize_cb (GtkWidget* widget_in,
   texture_id_p =
     &((*modulehandler_configuration_iterator).second.second->OpenGLTextureId);
 
-#if GTK_CHECK_VERSION(3,0,0)
-#if GTK_CHECK_VERSION(3,16,0)
+#if GTK_CHECK_VERSION (3,0,0)
+#if GTK_CHECK_VERSION (3,16,0)
 #else
 #if defined (GTKGLAREA_SUPPORT)
   // sanity check(s)
@@ -185,7 +185,7 @@ glarea_realize_cb (GtkWidget* widget_in,
   // sanity check(s)
   ACE_ASSERT (widget_in);
 #endif // GTKGLAREA_SUPPORT
-#endif // GTK_CHECK_VERSION(3,16,0)
+#endif // GTK_CHECK_VERSION (3,16,0)
 #else
 #if defined (GTKGLAREA_SUPPORT)
   // sanity check(s)
@@ -200,7 +200,7 @@ glarea_realize_cb (GtkWidget* widget_in,
   ACE_ASSERT (drawable_p);
   ACE_ASSERT (context_p);
 #endif // GTKGLAREA_SUPPORT
-#endif // GTK_CHECK_VERSION(3,0,0)
+#endif // GTK_CHECK_VERSION (3,0,0)
 #endif // ACE_WIN32 || ACE_WIN64
   ACE_ASSERT (texture_id_p);
 
