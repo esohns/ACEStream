@@ -51,10 +51,10 @@ if (WIN32)
  endif (CMAKE_BUILD_TYPE STREQUAL Debug)
 endif (WIN32)
 
-if (WIN32 AND DIRECTXSDK_SUPPORT)
+if (DIRECTXSDK_SUPPORT)
  target_include_directories (${PROJECT_NAME}_MediaFramework PUBLIC
                              $<BUILD_INTERFACE:${DIRECTXSDK_INCLUDE_DIR}>)
-endif (WIN32 AND DIRECTXSDK_SUPPORT)
+endif (DIRECTXSDK_SUPPORT)
 if (FFMPEG_SUPPORT)
  target_include_directories (${PROJECT_NAME}_MediaFramework PUBLIC
                              $<BUILD_INTERFACE:${ffmpeg_INCLUDE_DIRS}>)
@@ -294,18 +294,23 @@ endif (GSTREAMER_SUPPORT)
 add_dependencies (${PROJECT_NAME}_MediaFramework Common)
 add_dependencies (${PROJECT_NAME}_MediaFramework ${PROJECT_NAME})
 
-if (WIN32 AND DIRECTXSDK_SUPPORT)
+if (DIRECTXSDK_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${DIRECTXSDK_LIBRARIES})
-endif (WIN32 AND DIRECTXSDK_SUPPORT)
+endif (DIRECTXSDK_SUPPORT)
 if (FFMPEG_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${ffmpeg_LIBRARIES})
  target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${ffmpeg_2_LIBRARIES})
 endif (FFMPEG_SUPPORT)
 if (UNIX)
+ target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${PKG_ALSA_LIBRARIES})
+
  target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC X11)
+
+ target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${PKG_V4L_LIBRARIES})
  if (LIBCAMERA_SUPPORT)
   target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${LIBCAMERA_LIBRARIES})
  endif (LIBCAMERA_SUPPORT)
+
  if (LIBPIPEWIRE_SUPPORT)
   target_link_libraries (${PROJECT_NAME}_MediaFramework PUBLIC ${LIBPIPEWIRE_LIBRARIES})
  endif (LIBPIPEWIRE_SUPPORT)
