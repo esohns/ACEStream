@@ -17,8 +17,6 @@ env:
  VCPKG_EXE: ${{ github.workspace }}/vcpkg/vcpkg.exe
  FEED_URL: https://nuget.pkg.github.com/esohns/index.json
  VCPKG_BINARY_SOURCES: "clear;nuget,https://nuget.pkg.github.com/esohns/index.json,readwrite"
- OO_SDK_HOME: "C:/Program Files/LibreOffice/sdk"
- #UNO_PATH: "C:/Program Files/LibreOffice/program"
 
 jobs:
 
@@ -98,10 +96,10 @@ jobs:
      run: |
           echo "OO_SDK_HOME=/usr/lib/libreoffice/sdk" >> $GITHUB_ENV
 
-#   - name: Set environment variables [Win32]
-#     if: ${{ matrix.os=='windows-latest' }}
-#     run: |
-#          echo "VCPKG_ROOT=$Env:VCPKG_INSTALLATION_ROOT" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
+   - name: Set environment variables [Win32]
+     if: ${{ matrix.os=='windows-latest' }}
+     run: |
+          echo "OO_SDK_HOME=C:/Program Files/LibreOffice/sdk" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
 
    - name: Remove Common link [UNIX]
      if: ${{ matrix.os=='ubuntu-latest' }}
