@@ -49,20 +49,19 @@ if (LIBREOFFICE_SUPPORT)
 endif (LIBREOFFICE_SUPPORT)
 
 # Include dir for installed targets
-set (INCLUDE_DIR include/${PROJECT_NAME}-${upstream_version})
+#set (INCLUDE_DIR include/${PROJECT_NAME}-${upstream_version})
 
 unset (absolute_source_files)
 foreach (source_file ${source_files})
  get_filename_component (abs_source_file ${source_file} ABSOLUTE)
  list (APPEND absolute_source_files
-       PRIVATE ${abs_source_file}
-      )
-#       $<INSTALL_INTERFACE:${INCLUDE_DIR}/${source_file}>)
+       PRIVATE ${abs_source_file})
 endforeach ()
 target_sources (${PROJECT_NAME}_Document
 #               PRIVATE stdafx.cpp
                PRIVATE stdafx.h
                PRIVATE ${absolute_source_files})
+
 target_precompile_headers (${PROJECT_NAME}_Document
                            PUBLIC stdafx.h)
 
@@ -88,7 +87,7 @@ export (TARGETS ${PROJECT_NAME}_Document
 ############### install files ################
 install (FILES
          stream_document_defines.h
-#         stream_document_exports.h
+         stream_document_tools.h
          DESTINATION "${INSTALL_INCLUDE_DIR}/${PROJECT_NAME}"
          COMPONENT mod_include)
 if (LIBREOFFICE_SUPPORT)
