@@ -93,10 +93,10 @@ jobs:
 #     with:
 #      os: ${{matrix.os}}
 
-#   - name: Set environment variables [UNIX]
-#     if: ${{ matrix.os=='ubuntu-latest' }}
-#     run: |
-#          echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> $GITHUB_ENV
+   - name: Set environment variables [UNIX]
+     if: ${{ matrix.os=='ubuntu-latest' }}
+     run: |
+          echo "OO_SDK_HOME=/usr/lib/libreoffice/sdk" >> $GITHUB_ENV
 
 #   - name: Set environment variables [Win32]
 #     if: ${{ matrix.os=='windows-latest' }}
