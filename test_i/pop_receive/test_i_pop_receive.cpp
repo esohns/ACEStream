@@ -137,12 +137,10 @@ do_printUsage (const std::string& programName_in)
             << (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR)
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
-#if defined (_DEBUG)
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-t          : trace information [")
             << false
             << ACE_TEXT_ALWAYS_CHAR ("]")
             << std::endl;
-#endif // _DEBUG
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-u [STRING] : user name")
             << std::endl;
   std::cout << ACE_TEXT_ALWAYS_CHAR ("-v          : print version information and exit [")
