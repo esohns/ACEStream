@@ -9,7 +9,7 @@ add_library (${PROJECT_NAME}_Document STATIC "")
 
 if (LIBREOFFICE_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Document PUBLIC
-                             $<BUILD_INTERFACE:${LIBREOFFICE_INCLUDE_DIRS}>)
+                             "$<BUILD_INTERFACE:${LIBREOFFICE_INCLUDE_DIRS}>")
 endif (LIBREOFFICE_SUPPORT)
 if (UNIX)
  target_include_directories (${PROJECT_NAME}_Document PUBLIC
