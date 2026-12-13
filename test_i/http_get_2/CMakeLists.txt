@@ -1,21 +1,26 @@
 include (ffmpeg)
 include (ImageMagick)
+include (OS)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../../modules/Common/src/xml/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src/xml/scripts")
 include (PreXMLImplementation)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../src/modules/dec/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../src/modules/dec/scripts")
 include (zlib)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../src/modules/doc/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../src/modules/doc/scripts")
 include (Office)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../../modules/ACENetwork/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../../ACENetwork/scripts")
 include (SSLConfig)
 
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
 
-find_package (ACENetwork ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}
+find_package (ACENetwork
               REQUIRED
               CONFIG
-              PATHS ${CMAKE_CURRENT_SOURCE_DIR}/modules ${CMAKE_CURRENT_SOURCE_DIR}/../../..
+              PATHS ${CMAKE_CURRENT_SOURCE_DIR}/../../modules ${CMAKE_CURRENT_SOURCE_DIR}/../../..
               PATH_SUFFIXES ACENetwork/${BUILD_PATH_SUFFIX}
               NO_DEFAULT_PATH)
 if (NOT EXISTS ${ACENetwork_DIR})
@@ -125,7 +130,7 @@ add_executable (${EXECUTABLE}
 set_property (TARGET ${EXECUTABLE} PROPERTY FOLDER "test_i")
 if (WIN32 AND NOT BUILD_TEST_I)
  set_target_properties (${EXECUTABLE} PROPERTIES EXCLUDE_FROM_DEFAULT_BUILD TRUE)
-endif ()
+endif (WIN32 AND NOT BUILD_TEST_I)
 
 if (LIBREOFFICE_SUPPORT)
  target_link_libraries (${EXECUTABLE} PUBLIC ${LIBREOFFICE_LIBRARIES})
@@ -175,8 +180,6 @@ target_link_libraries (${EXECUTABLE} PUBLIC ACENetwork)
 target_link_libraries (${EXECUTABLE} PUBLIC ACENetwork_Protocol_HTTP)
 
 # add PCH
-#set_target_properties (${EXECUTABLE} PROPERTIES COTIRE_CXX_PREFIX_HEADER_INIT "stdafx.h")
-#cotire (${EXECUTABLE})
 target_precompile_headers (${EXECUTABLE}
                            PUBLIC stdafx.h)
 
@@ -201,7 +204,7 @@ if (WIN32)
                 ${OO_SDK_HOME}/../program/cppuhelper3MSC.dll
                 ${OO_SDK_HOME}/../program/sal3.dll
                 ${LIB_ROOT}/openssl/libssl-3-x64.dll
-          DESTINATION ${INSTALL_BIN_DIR} COMPONENT test_u)
+          DESTINATION ${INSTALL_BIN_DIR} COMPONENT test_i)
 endif (WIN32)
 
 if (UNIX)

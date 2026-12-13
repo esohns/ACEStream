@@ -1,3 +1,5 @@
+include (OS)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/scripts")
 include (Office)
 
@@ -47,9 +49,6 @@ if (LIBREOFFICE_SUPPORT)
       stream_module_libreoffice_document_writer.h
       stream_module_libreoffice_document_writer.inl)
 endif (LIBREOFFICE_SUPPORT)
-
-# Include dir for installed targets
-#set (INCLUDE_DIR include/${PROJECT_NAME}-${upstream_version})
 
 unset (absolute_source_files)
 foreach (source_file ${source_files})
