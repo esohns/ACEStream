@@ -17,6 +17,7 @@ env:
  VCPKG_EXE: ${{ github.workspace }}/vcpkg/vcpkg.exe
  FEED_URL: https://nuget.pkg.github.com/esohns/index.json
  VCPKG_BINARY_SOURCES: "clear;nuget,https://nuget.pkg.github.com/esohns/index.json,readwrite"
+ VCPKG_OVERLAY_PORTS: ${{ github.workspace }}/vcpkg_overlay_ports
 
 jobs:
 
@@ -40,6 +41,12 @@ jobs:
   continue-on-error: true
 
   steps:
+   - name: Get latest Cmake and Ninja
+#     if: ${{ matrix.os=='windows-latest' }}
+     uses: lukka/get-cmake@latest
+#     with:
+#      cmakeVersion: '3.31.6'
+
    - name: Checkout
      uses: actions/checkout@v4
 

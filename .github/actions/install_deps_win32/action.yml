@@ -10,9 +10,10 @@ runs:
   - uses: lukka/run-vcpkg@v11
     with:
      vcpkgDirectory: '${{ env.VCPKG_ROOT }}'
-     vcpkgGitCommitId: 'a0400024711b283056538ac19ced80b91a83c24c'
+     vcpkgGitCommitId: '504152f3f2a9fc3290c4214d05ff641be2c9b4c1'
      runVcpkgInstall: true
      vcpkgJsonGlob: '**/vcpkg.json'
+     vcpkgJsonIgnores: '["**/vcpkg/**","**/vcpkg_overlay_ports/**"]'
      doNotCache: false
 
   - run: choco install libreoffice-fresh
