@@ -10,7 +10,7 @@ runs:
   - uses: lukka/run-vcpkg@v11
     with:
      vcpkgDirectory: '${{ env.VCPKG_ROOT }}'
-     vcpkgGitCommitId: '504152f3f2a9fc3290c4214d05ff641be2c9b4c1'
+     vcpkgGitCommitId: '912a0edc0f3735364dbb855ee0eb6b69418fdf5f'
      runVcpkgInstall: true
      vcpkgJsonGlob: '**/vcpkg.json'
      vcpkgJsonIgnores: '["**/vcpkg/**","**/vcpkg_overlay_ports/**"]'
