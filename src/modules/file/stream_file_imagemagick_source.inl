@@ -357,7 +357,7 @@ next:
   else if (!Common_File_Tools::isValidFilename (inherited::configuration_->fileIdentifier.identifier)) // empty directory ?
     goto continue_;
   ACE_DEBUG ((LM_DEBUG,
-              ACE_TEXT ("%s: processing file \"%s\" (%u byte(s))\n"),
+              ACE_TEXT ("%s: processing file \"%s\" (%Q byte(s))\n"),
               inherited::mod_->name (),
               ACE_TEXT (file_path_string.c_str ()),
               Common_File_Tools::size (file_path_string)));
@@ -562,10 +562,10 @@ continue_:
     inherited::stop (false, false, false);
   } while (true);
 
+continue_2:
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Stream_MediaFramework_DirectShow_Tools::free (media_type_3);
 #endif // ACE_WIN32 || ACE_WIN64
 
-continue_2:
   return result_2;
 }

@@ -82,7 +82,7 @@ if (WXWIDGETS_SUPPORT)
 endif (WXWIDGETS_SUPPORT)
 
 target_include_directories (${PROJECT_NAME}_Test_U PUBLIC
-                            $<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>)
+                            "$<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>")
 
 if (UNIX)
  target_include_directories (${PROJECT_NAME}_Test_U PUBLIC

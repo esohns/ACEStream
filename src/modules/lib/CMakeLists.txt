@@ -85,7 +85,7 @@ elseif (WIN32)
 endif ()
 
 target_include_directories (${PROJECT_NAME}_MediaFramework PUBLIC
-                            $<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>)
+                            "$<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>")
 
 if (UNIX)
  target_include_directories (${PROJECT_NAME}_MediaFramework PUBLIC
@@ -146,7 +146,7 @@ if (GSTREAMER_SUPPORT)
                              "$<BUILD_INTERFACE:${GSTREAMER_INCLUDE_DIRS}>")
 
  target_include_directories (${PROJECT_NAME}_GStreamerSrc PUBLIC
-                             $<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>)
+                             "$<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>")
 
  target_include_directories (${PROJECT_NAME}_GStreamerSrc PUBLIC
                              $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}>)

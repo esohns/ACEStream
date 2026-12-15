@@ -8,6 +8,7 @@ include (tree)
 
 if (VCPKG_USE)
  include (ImageMagick)
+
  set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../modules/Common/src/gl/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../Common/src/gl/scripts")
  include (glew)
 endif (VCPKG_USE)
@@ -17,7 +18,8 @@ include (ACE)
 
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
-find_package (Common ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}
+
+find_package (Common
               REQUIRED
               CONFIG
               PATHS ${CMAKE_CURRENT_SOURCE_DIR}/../modules ${CMAKE_CURRENT_SOURCE_DIR}/../..
@@ -25,18 +27,11 @@ find_package (Common ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}
               NO_DEFAULT_PATH)
 if (NOT EXISTS ${Common_DIR})
  message (FATAL_ERROR "could not find package \"Common\", aborting")
-else ()
- message (STATUS "found package \"Common\": \"${Common_DIR}\"")
-endif ()
+endif (NOT EXISTS ${Common_DIR})
 
 # ........................................
 
 add_library (${PROJECT_NAME} STATIC "")
-
-if (UNIX)
-# target_link_options (${PROJECT_NAME} PUBLIC
-#                      "LINKER:--as-needed")
-endif (UNIX)
 
 if (TREE_HH_SUPPORT)
  target_include_directories (${PROJECT_NAME} PUBLIC
@@ -49,7 +44,7 @@ if (FFMPEG_SUPPORT)
 endif (FFMPEG_SUPPORT)
 
 target_include_directories (${PROJECT_NAME} PUBLIC
-                            $<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>)
+                            "$<BUILD_INTERFACE:${ACE_INCLUDE_DIR}>")
 
 if (UNIX)
  target_include_directories (${PROJECT_NAME} PUBLIC
@@ -217,9 +212,6 @@ if (WIN32)
       ${source_files})
 endif (WIN32)
 
-# Include dir for installed targets
-#set (INCLUDE_DIR include/${PROJECT_NAME}-${upstream_version})
-
 foreach (source_file ${source_files})
 get_filename_component (abs_source_file ${source_file} ABSOLUTE)
 list (APPEND absolute_source_files
@@ -231,6 +223,7 @@ target_sources (${PROJECT_NAME}
 #                PRIVATE stdafx.cpp
                 PRIVATE stdafx.h
                 PRIVATE ${absolute_source_files})
+
 target_precompile_headers (${PROJECT_NAME}
                            PUBLIC stdafx.h)
 
