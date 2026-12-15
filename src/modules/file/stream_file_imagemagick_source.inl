@@ -226,7 +226,7 @@ Stream_File_ImageMagick_Source_T<ACE_SYNCH_USE,
   } // end IF
 
   context_ = NewMagickWand ();
-  if (!context_)
+  if (unlikely (!context_))
   {
     ACE_DEBUG ((LM_CRITICAL,
                 ACE_TEXT ("%s: failed to allocate memory, aborting\n"),
@@ -234,14 +234,12 @@ Stream_File_ImageMagick_Source_T<ACE_SYNCH_USE,
     return false;
   } // end IF
 
-  MagickSetType (context_, TrueColorType);
-  MagickSetColorspace (context_, sRGBColorspace);
-
   if (configuration_in.fileIdentifier.identifierDiscriminator == Common_File_Identifier::DIRECTORY)
   {
-    result = directory_.open (ACE_TEXT (configuration_in.fileIdentifier.identifier.c_str ()),
-                              configuration_in.fileIdentifier.selector,
-                              configuration_in.fileIdentifier.comparator);
+    result =
+      directory_.open (ACE_TEXT (configuration_in.fileIdentifier.identifier.c_str ()),
+                       configuration_in.fileIdentifier.selector,
+                       configuration_in.fileIdentifier.comparator);
 //                              configuration_in.fileIdentifier.comparator ? configuration_in.fileIdentifier.comparator : ACE_OS::alphasort);
     if (unlikely (result == -1))
     {
@@ -353,7 +351,7 @@ next:
   file_path_string = inherited::configuration_->fileIdentifier.identifier;
   if (directory_.length ())
   {
-    file_path_string += ACE_DIRECTORY_SEPARATOR_STR;
+    file_path_string += ACE_DIRECTORY_SEPARATOR_STR_A;
     file_path_string += ACE_TEXT_ALWAYS_CHAR (directory_[file_index_i++]->d_name);
   } // end IF
   else if (!Common_File_Tools::isValidFilename (inherited::configuration_->fileIdentifier.identifier)) // empty directory ?
