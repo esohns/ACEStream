@@ -151,13 +151,13 @@ jobs:
      if: ${{ matrix.os=='ubuntu-latest' }}
      run: |
           cd modules/Common
-          cmake -B ${{github.workspace}}/modules/Common/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk
+          cmake -B build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk
 
    - name: Configure CMake (Common) [Win32]
      if: ${{ matrix.os=='windows-latest' }}
      run: |
-          cd modules/Common
-          cmake -B ${{github.workspace}}/modules/Common/build -DVCPKG_USE=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk
+          cd modules\\Common
+          cmake -B build -DVCPKG_USE=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk
      shell: cmd
 
    - name: Build (Common) [UNIX]
@@ -176,14 +176,14 @@ jobs:
    - name: Generate LibreOffice headers [UNIX]
      if: ${{ matrix.os=='ubuntu-latest' }}
      run: |
-          cd src/modules/doc/scripts
+          cd modules/Common/scripts
           chmod u+x make_oo_headers.sh
           sudo ./make_oo_headers.sh
 
    - name: Generate LibreOffice headers [Win32]
      if: ${{ matrix.os=='windows-latest' }}
      run: |
-          cd src\\modules\\doc\\scripts
+          cd modules\\Common\\scripts
           .\\make_oo_headers.cmd
      shell: cmd
 
@@ -198,15 +198,15 @@ jobs:
 
    - name: Configure CMake [UNIX]
      if: ${{ matrix.os=='ubuntu-latest' }}
-     run: cmake -B ${{github.workspace}}/build -DCommon_DIR=modules/Common/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk -DBUILD_TEST_U=ON -DBUILD_TEST_I=ON
+     run: cmake -B build -DCommon_DIR=modules/Common/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk -DBUILD_TEST_U=ON -DBUILD_TEST_I=ON
 
    - name: Configure CMake [Win32]
      if: ${{ matrix.os=='windows-latest' }}
-     run: cmake -B ${{github.workspace}}/build -DCommon_DIR=modules/Common/build -DVCPKG_USE=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk -DBUILD_TEST_U=ON -DBUILD_TEST_I=ON
+     run: cmake -B build -DCommon_DIR=modules/Common/build -DVCPKG_USE=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DUI_FRAMEWORK=gtk -DBUILD_TEST_U=ON -DBUILD_TEST_I=ON
      shell: cmd
 
    - name: Build
-     run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+     run: cmake --build build --config ${{env.BUILD_TYPE}}
 
    - name: Test
      working-directory: ${{github.workspace}}/build
