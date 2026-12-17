@@ -1,24 +1,24 @@
-set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../src/modules/doc/scripts;${CMAKE_CURRENT_SOURCE_DIR}/../../src/modules/doc/scripts")
+include (OS)
 include (Office)
 
-string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
-string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
+#string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
+#string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
 
-find_package (Common
-              REQUIRED COMPONENTS lib
-              CONFIG
-              PATHS ${CMAKE_CURRENT_SOURCE_DIR}/../modules ${CMAKE_CURRENT_SOURCE_DIR}/../..
-              PATH_SUFFIXES Common/${BUILD_PATH_SUFFIX}
-              NO_DEFAULT_PATH)
-if (NOT EXISTS ${Common_DIR})
- message (FATAL_ERROR "could not find package \"Common\", aborting")
-endif ()
+#find_package (Common
+#              REQUIRED
+#              CONFIG
+#              PATHS ${CMAKE_CURRENT_SOURCE_DIR}/../modules ${CMAKE_CURRENT_SOURCE_DIR}/../..
+#              PATH_SUFFIXES Common/${BUILD_PATH_SUFFIX}
+#              NO_DEFAULT_PATH)
+#if (NOT EXISTS ${Common_DIR})
+# message (FATAL_ERROR "could not find package \"Common\", aborting")
+#endif (NOT EXISTS ${Common_DIR})
 
 ############## definitions ###############
 
 ############## includes ###############
 if (LIBREOFFICE_SUPPORT)
- include_directories (${OO_SDK_DIRECTORY}/include>)
+ include_directories (${LIBREOFFICE_INCLUDE_DIRS})
 endif (LIBREOFFICE_SUPPORT)
 
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../../../Common/src)
@@ -37,7 +37,9 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/..)
 include_directories (${CMAKE_CURRENT_BINARY_DIR}/../..)
 
 ############## next target ###############
-set (document_EXE_SRCS
+set (EXECUTABLE document)
+
+set (${EXECUTABLE}_EXE_SRCS
      document_defines.h
      test_u_common_modules.h
      test_u_eventhandler.cpp
@@ -54,12 +56,12 @@ set (document_EXE_SRCS
      stdafx.h
      test_u.cpp)
 if (LIBREOFFICE_SUPPORT)
- set (document_EXE_SRCS
-      ${document_EXE_SRCS}
+ set (${EXECUTABLE}_EXE_SRCS
+      ${${EXECUTABLE}_EXE_SRCS}
       test_u_module_libreoffice_spreadsheetwriter.cpp
       test_u_module_libreoffice_spreadsheetwriter.h)
 endif (LIBREOFFICE_SUPPORT)
-set (document_EXE_SCRIPTS
+set (${EXECUTABLE}_EXE_SCRIPTS
      etc/soffice.ini
      etc/sofficerc
      scripts/start_soffice.bat
@@ -68,7 +70,6 @@ set (document_EXE_SCRIPTS
      scripts/stop_soffice.sh)
 
 #cmake_policy (SET CMP0065 OLD) # do not add flags to export symbols from executables without the ENABLE_EXPORTS target property
-set (EXECUTABLE document)
 add_executable (${EXECUTABLE}
                 EXCLUDE_FROM_ALL
                 ${${EXECUTABLE}_EXE_SRCS}

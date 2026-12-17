@@ -34,6 +34,7 @@ set_property (TARGET ${PROJECT_NAME}_Test_U PROPERTY FOLDER "test_u")
 
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
+
 find_package (Common
               REQUIRED
               CONFIG
@@ -42,7 +43,7 @@ find_package (Common
               NO_DEFAULT_PATH)
 if (NOT EXISTS ${Common_DIR})
  message (FATAL_ERROR "could not find package \"Common\", aborting")
-endif ()
+endif (NOT EXISTS ${Common_DIR})
 
 if (TREE_HH_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Test_U PUBLIC

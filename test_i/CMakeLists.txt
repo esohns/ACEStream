@@ -29,12 +29,12 @@ if (UNIX)
 # add_link_options ("LINKER:--as-needed")
 endif (UNIX)
 
-add_library (${PROJECT_NAME}_Test_I
-             STATIC "")
+add_library (${PROJECT_NAME}_Test_I STATIC "")
 set_property (TARGET ${PROJECT_NAME}_Test_I PROPERTY FOLDER "test_i")
 
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
+
 find_package (Common
               REQUIRED
               CONFIG
@@ -43,7 +43,7 @@ find_package (Common
               NO_DEFAULT_PATH)
 if (NOT EXISTS ${Common_DIR})
  message (FATAL_ERROR "could not find package \"Common\", aborting")
-endif ()
+endif (NOT EXISTS ${Common_DIR})
 
 if (TREE_HH_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Test_I PUBLIC
