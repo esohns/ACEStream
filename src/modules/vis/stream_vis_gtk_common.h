@@ -44,6 +44,7 @@ struct Stream_Visualization_GTKGL_Instruction
 #endif // GTK_CHECK_VERSION (3,0,0)
   };
 };
+
 typedef std::deque<struct Stream_Visualization_GTKGL_Instruction> Stream_Visualization_GTKGL_Instructions_t;
 typedef Stream_Visualization_GTKGL_Instructions_t::const_iterator Stream_Visualization_GTKGL_InstructionsIterator_t;
 #endif // GTKGL_SUPPORT

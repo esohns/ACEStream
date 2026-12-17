@@ -72,16 +72,12 @@ processInstructions (struct Test_U_AudioEffect_UI_CBDataBase* CBDataBase_in)
   ACE_ASSERT (CBDataBase_in->OpenGLInstructions);
   ACE_ASSERT (CBDataBase_in->OpenGLInstructionsLock);
 
-  struct Stream_Visualization_GTKGL_Instruction* instruction_p = NULL;
-
   { ACE_GUARD (ACE_SYNCH_MUTEX, aGuard, *CBDataBase_in->OpenGLInstructionsLock);
-    if (CBDataBase_in->OpenGLInstructions->empty ())
-      return;
-
-    do
+    while (!CBDataBase_in->OpenGLInstructions->empty ())
     {
-      instruction_p = &CBDataBase_in->OpenGLInstructions->front ();
-      switch (instruction_p->type)
+      struct Stream_Visualization_GTKGL_Instruction& instruction_r =
+        CBDataBase_in->OpenGLInstructions->front ();
+      switch (instruction_r.type)
       {
         case STREAM_VISUALIZATION_INSTRUCTION_CHANGE_ROTATION:
         {
@@ -90,38 +86,38 @@ processInstructions (struct Test_U_AudioEffect_UI_CBDataBase* CBDataBase_in)
         }
         case STREAM_VISUALIZATION_INSTRUCTION_ROTATE:
         {
-          CBDataBase_in->objectRotation += 0.0025f;
           CBDataBase_in->objectRotation =
-              std::fmod (CBDataBase_in->objectRotation, 360.0f);
+            std::fmod (CBDataBase_in->objectRotation, 360.0f);
+          CBDataBase_in->objectRotation += 0.001f;
           break;
         }
         case STREAM_VISUALIZATION_INSTRUCTION_SET_COLOR_BG:
         {
 #if GTK_CHECK_VERSION (3,0,0)
-          glClearColor ((float)instruction_p->color.red,
-                        (float)instruction_p->color.green,
-                        (float)instruction_p->color.blue,
-                        1.0F);
+          glClearColor ((GLclampf)instruction_r.color.red,
+                        (GLclampf)instruction_r.color.green,
+                        (GLclampf)instruction_r.color.blue,
+                        1.0f);
 #else
-          glClearColor ((float)instruction_p->color.red   / (float)std::numeric_limits<guint16>::max (),
-                        (float)instruction_p->color.green / (float)std::numeric_limits<guint16>::max (),
-                        (float)instruction_p->color.blue  / (float)std::numeric_limits<guint16>::max (),
-                        1.0F);
+          glClearColor ((GLclampf)instruction_r.color.red   / (GLclampf)std::numeric_limits<guint16>::max (),
+                        (GLclampf)instruction_r.color.green / (GLclampf)std::numeric_limits<guint16>::max (),
+                        (GLclampf)instruction_r.color.blue  / (GLclampf)std::numeric_limits<guint16>::max (),
+                        1.0f);
 #endif // GTK_CHECK_VERSION (3,0,0)
           break;
         }
         case STREAM_VISUALIZATION_INSTRUCTION_SET_COLOR_FG:
         {
 #if GTK_CHECK_VERSION (3,0,0)
-          glColor4f ((float)instruction_p->color.red,
-                     (float)instruction_p->color.green,
-                     (float)instruction_p->color.blue,
-                     1.0F);
+          glColor4f ((GLclampf)instruction_r.color.red,
+                     (GLclampf)instruction_r.color.green,
+                     (GLclampf)instruction_r.color.blue,
+                     1.0f);
 #else
-          glColor4f ((float)instruction_p->color.red   / (float)std::numeric_limits<guint16>::max (),
-                     (float)instruction_p->color.green / (float)std::numeric_limits<guint16>::max (),
-                     (float)instruction_p->color.blue  / (float)std::numeric_limits<guint16>::max (),
-                     1.0F);
+          glColor4f ((GLclampf)instruction_r.color.red   / (GLclampf)std::numeric_limits<guint16>::max (),
+                     (GLclampf)instruction_r.color.green / (GLclampf)std::numeric_limits<guint16>::max (),
+                     (GLclampf)instruction_r.color.blue  / (GLclampf)std::numeric_limits<guint16>::max (),
+                     1.0f);
 #endif // GTK_CHECK_VERSION (3,0,0)
           break;
         }
@@ -129,12 +125,12 @@ processInstructions (struct Test_U_AudioEffect_UI_CBDataBase* CBDataBase_in)
         {
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("invalid/unknown OpenGL effect (was: %d), continuing\n"),
-                      ACE_TEXT (instruction_p->type)));
+                      ACE_TEXT (instruction_r.type)));
           break;
         }
       } // end SWITCH
       CBDataBase_in->OpenGLInstructions->pop_front ();
-    } while (!CBDataBase_in->OpenGLInstructions->empty ());
+    } // end WHILE
   } // end lock scope
 }
 
@@ -416,19 +412,17 @@ glarea_realize_cb (GtkWidget* widget_in,
   glEnable (GL_BLEND);                                // Enable Semi-Transparency
   glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable (GL_DEPTH_TEST);                           // Enables Depth Testing
-  //glDepthFunc (GL_LESS);                              // The Type Of Depth Testing To Do
   //glDepthMask (GL_TRUE);
 
-  path_root = Common_File_Tools::getWorkingDirectory ();
+  path_root =
+    Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
+                                                      ACE_TEXT_ALWAYS_CHAR (COMMON_LOCATION_TEST_U_SUBDIRECTORY),
+                                                      true); // configuration
   vertex_shader_file_path = path_root;
-  vertex_shader_file_path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  vertex_shader_file_path += COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY;
   vertex_shader_file_path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   vertex_shader_file_path +=
     ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_OPENGL_DEFAULT_VS_FILE);
   fragment_shader_file_path = path_root;
-  fragment_shader_file_path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  fragment_shader_file_path += COMMON_LOCATION_CONFIGURATION_SUBDIRECTORY;
   fragment_shader_file_path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
   fragment_shader_file_path +=
     ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_AUDIOEFFECT_OPENGL_DEFAULT_FS_FILE);
@@ -456,35 +450,35 @@ glarea_realize_cb (GtkWidget* widget_in,
 
   static GLfloat cube_strip_color_texcoords[] = {
    // x       y      z         r    g     b     a         u    v
-    -0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-     0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-     0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+     0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+     0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-     0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-    -0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-     0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-    -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+     0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+    -0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+     0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+    -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-    -0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-    -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+    -0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+    -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f, -0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f,  0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f
+    -0.5f,  0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f
   };
   glBufferData (GL_ARRAY_BUFFER, sizeof (cube_strip_color_texcoords), cube_strip_color_texcoords, GL_STATIC_DRAW);
 
@@ -1340,15 +1334,19 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 
   glBindTexture (GL_TEXTURE_2D, *texture_id_p);
 
+  shader_p->use ();
+
 #if defined (GLM_SUPPORT)
+  static glm::vec3 rotation_s (0.0f, 0.0f, 1.0f);
+
   glm::mat4 model_matrix = glm::mat4 (1.0f); // make sure to initialize matrix to identity matrix first
-  model_matrix = glm::translate (model_matrix,
-                                 glm::vec3 (0.0f, 0.0f, -3.0f));
+  //model_matrix = glm::translate (model_matrix,
+  //                               glm::vec3 (0.0f, 0.0f, -3.0f));
   model_matrix = glm::rotate (model_matrix,
                               glm::radians (ui_cb_data_base_p->objectRotation),
-                              glm::vec3 (1.0f, 1.0f, 1.0f));
-  glm::mat4 view_matrix = glm::lookAt (glm::vec3 (0.0f, 0.0f, 0.0f),
-                                       glm::vec3 (0.0f, 0.0f, -1.0f),
+                              rotation_s);
+  glm::mat4 view_matrix = glm::lookAt (glm::vec3 (0.0f, 0.0f, 3.0f),
+                                       glm::vec3 (0.0f, 0.0f, 0.0f),
                                        glm::vec3 (0.0f, 1.0f, 0.0f));
   GtkAllocation allocation;
   gtk_widget_get_allocation (widget_in,
@@ -1361,20 +1359,42 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 #error this program requires glm, aborting compilation
 #endif // GLM_SUPPORT
 
-  shader_p->use ();
+  // compute elapsed time
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  std::chrono::steady_clock::time_point tp2 =
+    std::chrono::high_resolution_clock::now ();
+#elif defined (ACE_LINUX)
+  std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp2 =
+    std::chrono::high_resolution_clock::now ();
+#else
+#error missing implementation, aborting
+#endif // ACE_WIN32 || ACE_WIN64 || ACE_LINUX
+
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  static std::chrono::steady_clock::time_point tp_last = tp2;
+#elif defined (ACE_LINUX)
+  static std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp_last = tp2;
+#else
+#error missing implementation, aborting
+#endif // ACE_WIN32 || ACE_WIN64 || ACE_LINUX
+  std::chrono::duration<float> elapsed_time_2 = tp2 - tp_last;
+  static float duration_f = 0.0f;
+  duration_f += elapsed_time_2.count ();
+  tp_last = tp2;
+
 #if defined (GLM_SUPPORT)
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("model"), model_matrix);
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("view"), view_matrix);
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("projection"), projection_matrix);
 #endif // GLM_SUPPORT
   shader_p->setInt (ACE_TEXT_ALWAYS_CHAR ("texture1"), 0); // *IMPORTANT NOTE*: <-- texture unit (!) not -id
-  shader_p->setFloat (ACE_TEXT_ALWAYS_CHAR ("time"), 0.0f);
+  //shader_p->setFloat (ACE_TEXT_ALWAYS_CHAR ("time"), 0.0f);
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, *EBO_p);
 
-  //glDisable (GL_DEPTH_TEST);
+  glDepthMask (GL_FALSE);
   glDrawElements (GL_TRIANGLE_STRIP, 34, GL_UNSIGNED_BYTE, (void*)0); // see: cube_indices
-  //glEnable (GL_DEPTH_TEST);
+  glDepthMask (GL_TRUE);
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, 0);
 
@@ -1384,11 +1404,34 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 
   //ui_cb_data_base_p->objectRotation += ui_cb_data_base_p->objectRotationStep;
 
+  bool has_rotations_b = hasRotateInstruction (ui_cb_data_base_p);
   processInstructions (ui_cb_data_base_p);
 
-  ggla_area_swap_buffers (GGLA_AREA (widget_in));
+  // "smooth" (random-) rotation
+#if defined (GLM_SUPPORT)
+#define TRANSITION_DURATION_F 2.0f // second(s)
+  ACE_ASSERT (TRANSITION_DURATION_F != 0.0f); // would divide by 0 (see below)
+  static glm::vec3 rotation_from = rotation_s;
+  static glm::vec3 rotation_to (1.0f, 1.0f, 1.0f);
+  if (duration_f >= TRANSITION_DURATION_F)
+  {
+    duration_f -= TRANSITION_DURATION_F;
+
+    rotation_from = rotation_s;
+    if (has_rotations_b)
+    {
+      rotation_to.x = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to.y = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to.z = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to = glm::normalize (rotation_to);
+    } // end IF
+  } // end IF
+  rotation_s = glm::mix (rotation_from, rotation_to, duration_f / TRANSITION_DURATION_F);
+#endif // GLM_SUPPORT
 
   shader_p->unuse ();
+
+  ggla_area_swap_buffers (GGLA_AREA (widget_in));
 
   return TRUE;
 }

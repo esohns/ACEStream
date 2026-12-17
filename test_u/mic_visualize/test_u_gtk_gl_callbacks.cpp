@@ -77,13 +77,12 @@ processInstructions (struct Test_U_MicVisualize_UI_CBDataBase* CBDataBase_in)
   ACE_ASSERT (CBDataBase_in->OpenGLInstructions);
   ACE_ASSERT (CBDataBase_in->OpenGLInstructionsLock);
 
-  struct Stream_Visualization_GTKGL_Instruction* instruction_p = NULL;
-
   { ACE_GUARD (ACE_SYNCH_MUTEX, aGuard, *CBDataBase_in->OpenGLInstructionsLock);
     while (!CBDataBase_in->OpenGLInstructions->empty ())
     {
-      instruction_p = &CBDataBase_in->OpenGLInstructions->front ();
-      switch (instruction_p->type)
+      struct Stream_Visualization_GTKGL_Instruction& instruction_r =
+        CBDataBase_in->OpenGLInstructions->front ();
+      switch (instruction_r.type)
       {
         case STREAM_VISUALIZATION_INSTRUCTION_CHANGE_ROTATION:
         {
@@ -100,30 +99,30 @@ processInstructions (struct Test_U_MicVisualize_UI_CBDataBase* CBDataBase_in)
         case STREAM_VISUALIZATION_INSTRUCTION_SET_COLOR_BG:
         {
 #if GTK_CHECK_VERSION (3,0,0)
-          glClearColor ((float)instruction_p->color.red,
-                        (float)instruction_p->color.green,
-                        (float)instruction_p->color.blue,
-                        1.0F);
+          glClearColor ((GLclampf)instruction_r.color.red,
+                        (GLclampf)instruction_r.color.green,
+                        (GLclampf)instruction_r.color.blue,
+                        1.0f);
 #else
-          glClearColor ((float)instruction_p->color.red   / (float)std::numeric_limits<guint16>::max (),
-                        (float)instruction_p->color.green / (float)std::numeric_limits<guint16>::max (),
-                        (float)instruction_p->color.blue  / (float)std::numeric_limits<guint16>::max (),
-                        1.0F);
+          glClearColor ((GLclampf)instruction_r.color.red   / (GLclampf)std::numeric_limits<guint16>::max (),
+                        (GLclampf)instruction_r.color.green / (GLclampf)std::numeric_limits<guint16>::max (),
+                        (GLclampf)instruction_r.color.blue  / (GLclampf)std::numeric_limits<guint16>::max (),
+                        1.0f);
 #endif // GTK_CHECK_VERSION (3,0,0)
           break;
         }
         case STREAM_VISUALIZATION_INSTRUCTION_SET_COLOR_FG:
         {
 #if GTK_CHECK_VERSION (3,0,0)
-          glColor4f ((float)instruction_p->color.red,
-                     (float)instruction_p->color.green,
-                     (float)instruction_p->color.blue,
-                     1.0F);
+          glColor4f ((GLclampf)instruction_r.color.red,
+                     (GLclampf)instruction_r.color.green,
+                     (GLclampf)instruction_r.color.blue,
+                     1.0f);
 #else
-          glColor4f ((float)instruction_p->color.red   / (float)std::numeric_limits<guint16>::max (),
-                     (float)instruction_p->color.green / (float)std::numeric_limits<guint16>::max (),
-                     (float)instruction_p->color.blue  / (float)std::numeric_limits<guint16>::max (),
-                     1.0F);
+          glColor4f ((GLclampf)instruction_r.color.red   / (GLclampf)std::numeric_limits<guint16>::max (),
+                     (GLclampf)instruction_r.color.green / (GLclampf)std::numeric_limits<guint16>::max (),
+                     (GLclampf)instruction_r.color.blue  / (GLclampf)std::numeric_limits<guint16>::max (),
+                     1.0f);
 #endif // GTK_CHECK_VERSION (3,0,0)
           break;
         }
@@ -131,7 +130,7 @@ processInstructions (struct Test_U_MicVisualize_UI_CBDataBase* CBDataBase_in)
         {
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("invalid/unknown OpenGL effect (was: %d), continuing\n"),
-                      ACE_TEXT (instruction_p->type)));
+                      ACE_TEXT (instruction_r.type)));
           break;
         }
       } // end SWITCH
@@ -416,8 +415,7 @@ glarea_realize_cb (GtkWidget* widget_in,
   glEnable (GL_BLEND);                                // Enable Semi-Transparency
   glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable (GL_DEPTH_TEST);                           // Enables Depth Testing
-  //glDepthFunc (GL_LESS);                              // The Type Of Depth Testing To Do
-  //glDepthMask (GL_TRUE);
+  //glDepthMask (GL_FALSE);
 
   path_root =
     Common_File_Tools::getConfigurationDataDirectory (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
@@ -1387,37 +1385,7 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, *EBO_p);
 
-  //static const glm::vec3 face_centers[] = {
-  //  glm::vec3 (0.0f, 0.0f,  0.5f),
-  //  glm::vec3 (0.5f, 0.0f,  0.0f),
-  //  glm::vec3 (0.0f, 0.0f, -0.5f),
-  //  glm::vec3 (-0.5f, 0.0f, 0.0f),
-  //  glm::vec3 (0.0f, -0.5f, 0.0f),
-  //  glm::vec3 (0.0f,  0.5f, 0.0f)
-  //};
-  //static const GLsizei face_index_offsets[] = { 0, 5, 11, 17, 23, 29 };
-  //static const GLsizei face_index_counts[] = { 5, 6, 6, 6, 6, 5 };
-  //GLfloat face_depths[6];
-  //GLubyte face_order[] = { 0, 1, 2, 3, 4, 5 };
-  //for (GLubyte face = 0; face < 6; ++face)
-  //{
-  //  glm::vec4 center_view = view_matrix * model_matrix * glm::vec4 (face_centers[face], 1.0f);
-  //  face_depths[face] = center_view.z;
-  //}
-  //for (GLubyte i = 0; i < 6; ++i)
-  //  for (GLubyte j = i + 1; j < 6; ++j)
-  //    if (face_depths[face_order[i]] > face_depths[face_order[j]])
-  //      std::swap (face_order[i], face_order[j]);
-
   glDepthMask (GL_FALSE);
-  //for (GLubyte i = 0; i < 6; ++i)
-  //{
-  //  GLubyte face = face_order[i];
-  //  glDrawElements (GL_TRIANGLE_STRIP,
-  //                  face_index_counts[face],
-  //                  GL_UNSIGNED_BYTE,
-  //                  reinterpret_cast<const void*> (static_cast<std::uintptr_t> (face_index_offsets[face])));
-  //}
   glDrawElements (GL_TRIANGLE_STRIP, 34, GL_UNSIGNED_BYTE, (void*)0); // see: cube_indices
   glDepthMask (GL_TRUE);
 
