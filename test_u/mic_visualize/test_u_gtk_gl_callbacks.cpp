@@ -19,6 +19,9 @@
  ***************************************************************************/
 #include "stdafx.h"
 
+#include <cstdint>
+#include <utility>
+
 #include "test_u_gtk_gl_callbacks.h"
 
 #if defined (GLEW_SUPPORT)
@@ -89,7 +92,8 @@ processInstructions (struct Test_U_MicVisualize_UI_CBDataBase* CBDataBase_in)
         }
         case STREAM_VISUALIZATION_INSTRUCTION_ROTATE:
         {
-          CBDataBase_in->objectRotation = std::fmod (CBDataBase_in->objectRotation, 360.0f);
+          CBDataBase_in->objectRotation =
+            std::fmod (CBDataBase_in->objectRotation, 360.0f);
           CBDataBase_in->objectRotation += 0.001f;
           break;
         }
@@ -451,35 +455,35 @@ glarea_realize_cb (GtkWidget* widget_in,
 
   static GLfloat cube_strip_color_texcoords[] = {
    // x       y      z         r    g     b     a         u    v
-    -0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-     0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-     0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+     0.5f, -0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+     0.5f,  0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-     0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-    -0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-     0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-    -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+     0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+    -0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+     0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+    -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-    -0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-    -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+    -0.5f, -0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+    -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f, -0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
 
-    -0.5f,  0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 0.5f,    0.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 0.5f,    0.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 0.5f,    1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 0.5f,    1.0f, 1.0f
+    -0.5f,  0.5f,  0.5f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,     0.0f, 1.0f, 0.0f, 1.0f,    0.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,     0.0f, 0.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f, 1.0f,    1.0f, 1.0f
   };
   glBufferData (GL_ARRAY_BUFFER, sizeof (cube_strip_color_texcoords), cube_strip_color_texcoords, GL_STATIC_DRAW);
 
@@ -920,10 +924,8 @@ glarea_render_cb (GtkGLArea* GLArea_in,
     // glShadeModel (GL_SMOOTH);                           // Enable Smooth Shading
     // glHint (GL_POLYGON_SMOOTH_HINT, GL_NICEST);
     glEnable (GL_BLEND);                                // Enable Semi-Transparency
-    // glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-//    glBlendFunc (GL_ONE, GL_ZERO);
-//    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    // glEnable (GL_DEPTH_TEST);                           // Enables Depth Testing
+    glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable (GL_DEPTH_TEST);                           // Enables Depth Testing
 
     // glColorMaterial (GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
     // glEnable (GL_COLOR_MATERIAL);
@@ -972,13 +974,13 @@ glarea_render_cb (GtkGLArea* GLArea_in,
   static glm::vec3 rotation_s (0.0f, 0.0f, 1.0f);
 
   glm::mat4 model_matrix = glm::mat4 (1.0f); // make sure to initialize matrix to identity matrix first
-  model_matrix = glm::translate (model_matrix,
-                                 glm::vec3 (0.0f, 0.0f, -3.0f));
+  //model_matrix = glm::translate (model_matrix,
+  //                               glm::vec3 (0.0f, 0.0f, -3.0f));
   model_matrix = glm::rotate (model_matrix,
                               glm::radians (ui_cb_data_base_p->objectRotation),
                               rotation_s);
-  glm::mat4 view_matrix = glm::lookAt (glm::vec3 (0.0f, 0.0f, 0.0f),
-                                       glm::vec3 (0.0f, 0.0f, -1.0f),
+  glm::mat4 view_matrix = glm::lookAt (glm::vec3 (0.0f, 0.0f, 3.0f),
+                                       glm::vec3 (0.0f, 0.0f, 0.0f),
                                        glm::vec3 (0.0f, 1.0f, 0.0f));
   GtkAllocation allocation;
   gtk_widget_get_allocation (GTK_WIDGET (GLArea_in),
@@ -1060,7 +1062,7 @@ glarea_render_cb (GtkGLArea* GLArea_in,
 
   gtk_gl_area_queue_render (GLArea_in);
 
-  return FALSE;
+  return TRUE;
 }
 
 void
@@ -1327,13 +1329,17 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 
   glBindTexture (GL_TEXTURE_2D, *texture_id_p);
 
+  shader_p->use ();
+
 #if defined (GLM_SUPPORT)
+  static glm::vec3 rotation_s (0.0f, 0.0f, 1.0f);
+
   glm::mat4 model_matrix = glm::mat4 (1.0f); // make sure to initialize matrix to identity matrix first
   //model_matrix = glm::translate (model_matrix,
   //                               glm::vec3 (0.0f, 0.0f, -3.0f));
   model_matrix = glm::rotate (model_matrix,
                               glm::radians (ui_cb_data_base_p->objectRotation),
-                              glm::vec3 (1.0f, 1.0f, 1.0f));
+                              rotation_s);
   glm::mat4 view_matrix = glm::lookAt (glm::vec3 (0.0f, 0.0f, 3.0f),
                                        glm::vec3 (0.0f, 0.0f, 0.0f),
                                        glm::vec3 (0.0f, 1.0f, 0.0f));
@@ -1348,20 +1354,72 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 #error this program requires glm, aborting compilation
 #endif // GLM_SUPPORT
 
-  shader_p->use ();
+  // compute elapsed time
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  std::chrono::steady_clock::time_point tp2 =
+    std::chrono::high_resolution_clock::now ();
+#elif defined (ACE_LINUX)
+  std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp2 =
+    std::chrono::high_resolution_clock::now ();
+#else
+#error missing implementation, aborting
+#endif // ACE_WIN32 || ACE_WIN64 || ACE_LINUX
+
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  static std::chrono::steady_clock::time_point tp_last = tp2;
+#elif defined (ACE_LINUX)
+  static std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp_last = tp2;
+#else
+#error missing implementation, aborting
+#endif // ACE_WIN32 || ACE_WIN64 || ACE_LINUX
+  std::chrono::duration<float> elapsed_time_2 = tp2 - tp_last;
+  static float duration_f = 0.0f;
+  duration_f += elapsed_time_2.count ();
+  tp_last = tp2;
+
 #if defined (GLM_SUPPORT)
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("model"), model_matrix);
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("view"), view_matrix);
   shader_p->setMat4 (ACE_TEXT_ALWAYS_CHAR ("projection"), projection_matrix);
 #endif // GLM_SUPPORT
   shader_p->setInt (ACE_TEXT_ALWAYS_CHAR ("texture1"), 0); // *IMPORTANT NOTE*: <-- texture unit (!) not -id
-  shader_p->setFloat (ACE_TEXT_ALWAYS_CHAR ("time"), 0.0f);
+  //shader_p->setFloat (ACE_TEXT_ALWAYS_CHAR ("time"), 0.0f);
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, *EBO_p);
 
-  //glDisable (GL_DEPTH_TEST);
+  //static const glm::vec3 face_centers[] = {
+  //  glm::vec3 (0.0f, 0.0f,  0.5f),
+  //  glm::vec3 (0.5f, 0.0f,  0.0f),
+  //  glm::vec3 (0.0f, 0.0f, -0.5f),
+  //  glm::vec3 (-0.5f, 0.0f, 0.0f),
+  //  glm::vec3 (0.0f, -0.5f, 0.0f),
+  //  glm::vec3 (0.0f,  0.5f, 0.0f)
+  //};
+  //static const GLsizei face_index_offsets[] = { 0, 5, 11, 17, 23, 29 };
+  //static const GLsizei face_index_counts[] = { 5, 6, 6, 6, 6, 5 };
+  //GLfloat face_depths[6];
+  //GLubyte face_order[] = { 0, 1, 2, 3, 4, 5 };
+  //for (GLubyte face = 0; face < 6; ++face)
+  //{
+  //  glm::vec4 center_view = view_matrix * model_matrix * glm::vec4 (face_centers[face], 1.0f);
+  //  face_depths[face] = center_view.z;
+  //}
+  //for (GLubyte i = 0; i < 6; ++i)
+  //  for (GLubyte j = i + 1; j < 6; ++j)
+  //    if (face_depths[face_order[i]] > face_depths[face_order[j]])
+  //      std::swap (face_order[i], face_order[j]);
+
+  glDepthMask (GL_FALSE);
+  //for (GLubyte i = 0; i < 6; ++i)
+  //{
+  //  GLubyte face = face_order[i];
+  //  glDrawElements (GL_TRIANGLE_STRIP,
+  //                  face_index_counts[face],
+  //                  GL_UNSIGNED_BYTE,
+  //                  reinterpret_cast<const void*> (static_cast<std::uintptr_t> (face_index_offsets[face])));
+  //}
   glDrawElements (GL_TRIANGLE_STRIP, 34, GL_UNSIGNED_BYTE, (void*)0); // see: cube_indices
-  //glEnable (GL_DEPTH_TEST);
+  glDepthMask (GL_TRUE);
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, 0);
 
@@ -1371,11 +1429,34 @@ glarea_expose_event_cb (GtkWidget* widget_in,
 
   //ui_cb_data_base_p->objectRotation += ui_cb_data_base_p->objectRotationStep;
 
+  bool has_rotations_b = hasRotateInstruction (ui_cb_data_base_p);
   processInstructions (ui_cb_data_base_p);
 
-  ggla_area_swap_buffers (GGLA_AREA (widget_in));
+  // "smooth" (random-) rotation
+#if defined (GLM_SUPPORT)
+#define TRANSITION_DURATION_F 2.0f // second(s)
+  ACE_ASSERT (TRANSITION_DURATION_F != 0.0f); // would divide by 0 (see below)
+  static glm::vec3 rotation_from = rotation_s;
+  static glm::vec3 rotation_to (1.0f, 1.0f, 1.0f);
+  if (duration_f >= TRANSITION_DURATION_F)
+  {
+    duration_f -= TRANSITION_DURATION_F;
+
+    rotation_from = rotation_s;
+    if (has_rotations_b)
+    {
+      rotation_to.x = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to.y = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to.z = Common_Tools::getRandomNumber (0.0f, 1.0f);
+      rotation_to = glm::normalize (rotation_to);
+    } // end IF
+  } // end IF
+  rotation_s = glm::mix (rotation_from, rotation_to, duration_f / TRANSITION_DURATION_F);
+#endif // GLM_SUPPORT
 
   shader_p->unuse ();
+
+  ggla_area_swap_buffers (GGLA_AREA (widget_in));
 
   return TRUE;
 }
@@ -1794,14 +1875,17 @@ glarea_expose_event_cb (GtkWidget* widget_in,
     -0.5f, 0.0f,  0.5f,  0.5f, 0.0f,  0.5f,  0.5f, 1.0f,  0.5f, -0.5f, 1.0f,  0.5f,
     -0.5f, 1.0f, -0.5f,  0.5f, 1.0f, -0.5f,  0.5f, 0.0f, -0.5f, -0.5f, 0.0f, -0.5f,
      0.5f, 0.0f,  0.5f,  0.5f, 0.0f, -0.5f,  0.5f, 1.0f, -0.5f,  0.5f, 1.0f,  0.5f,
-    -0.5f, 0.0f, -0.5f, -0.5f, 0.0f,  0.5f, -0.5f, 1.0f,  0.5f, -0.5f, 1.0f, -0.5f};
+    -0.5f, 0.0f, -0.5f, -0.5f, 0.0f,  0.5f, -0.5f, 1.0f,  0.5f, -0.5f, 1.0f, -0.5f
+  };
   static GLfloat texture_coordinates[] = {
      0.0,0.0, 1.0,0.0, 1.0,1.0, 0.0,1.0,
      0.0,0.0, 1.0,0.0, 1.0,1.0, 0.0,1.0,
      0.0,0.0, 1.0,0.0, 1.0,1.0, 0.0,1.0,
-     0.0,0.0, 1.0,0.0, 1.0,1.0, 0.0,1.0};
+     0.0,0.0, 1.0,0.0, 1.0,1.0, 0.0,1.0
+  };
   static GLubyte cube_indices[24] = {
-     0,1,2,3, 4,5,6,7, 3,2,5,4, 7,6,1,0, 8,9,10,11, 12,13,14,15};
+     0,1,2,3, 4,5,6,7, 3,2,5,4, 7,6,1,0, 8,9,10,11, 12,13,14,15
+  };
 
   glBindTexture (GL_TEXTURE_2D, *texture_id_p);
   COMMON_GL_ASSERT;
