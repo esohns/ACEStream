@@ -294,12 +294,7 @@ Stream_Dev_Target_WASAPI_T<ACE_SYNCH_USE,
   // don't care (implies yes per default, if part of a stream)
   ACE_UNUSED_ARG (passMessageDownstream_out);
 
-  // sanity check(s)
-  ACE_ASSERT (inherited::sessionData_);
-
   HRESULT result_2 = E_FAIL;
-  typename SessionMessageType::DATA_T::DATA_T& session_data_r =
-    const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
   bool high_priority_b = false;
 
   switch (message_inout->type ())
@@ -331,6 +326,9 @@ Stream_Dev_Target_WASAPI_T<ACE_SYNCH_USE,
     {
       // sanity check(s)
       ACE_ASSERT (inherited::configuration_);
+      ACE_ASSERT (inherited::sessionData_);
+      typename SessionMessageType::DATA_T::DATA_T& session_data_r =
+        const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
       ACE_ASSERT (!session_data_r.formats.empty ());
 
       struct _AMMediaType media_type_s;
