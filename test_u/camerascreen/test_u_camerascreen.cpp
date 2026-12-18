@@ -552,8 +552,7 @@ do_initialize_directshow (const struct Stream_Device_Identifier& deviceIdentifie
                           IAMStreamConfig*& IAMStreamConfig_out,
                           struct _AMMediaType& captureFormat_inout,
                           struct _AMMediaType& DSOutputFormat_inout,
-                          struct _AMMediaType& outputFormat_inout,
-                          HWND& windowHandle_out)
+                          struct _AMMediaType& outputFormat_inout)
 {
   STREAM_TRACE (ACE_TEXT ("::do_initialize_directshow"));
 
@@ -762,45 +761,6 @@ do_initialize_directshow (const struct Stream_Device_Identifier& deviceIdentifie
 
   IAMStreamConfig_out->Release (); IAMStreamConfig_out = NULL;
   IGraphBuilder_out->Release (); IGraphBuilder_out = NULL;
-
-//  DWORD window_style = (WS_CAPTION     |
-//                        WS_MAXIMIZEBOX |
-//                        WS_MINIMIZEBOX |
-//                        //WS_OVERLAPPED     |
-//                        WS_SIZEBOX     |
-//                        WS_SYSMENU     |
-//                        WS_VISIBLE);
-//  DWORD window_style_ex = (WS_EX_APPWINDOW     |
-//                           WS_EX_RIGHTSCROLLBAR// |
-//                           /*WS_EX_WINDOWEDGE*/);
-//  windowHandle_out =
-//    CreateWindowEx (window_style_ex,                                  // dwExStyle
-//#if defined (UNICODE)
-//                    ACE_TEXT_ALWAYS_WCHAR ("EDIT"),                   // lpClassName
-//#else
-//                    ACE_TEXT_ALWAYS_CHAR ("EDIT"),                    // lpClassName
-//#endif // UNICODE
-//                    NULL,                                             // lpWindowName
-//                    window_style,                                     // dwStyle
-//                    CW_USEDEFAULT, CW_USEDEFAULT,                     // x,y
-//                    STREAM_DEV_CAM_DEFAULT_CAPTURE_SIZE_WIDTH,        // width
-//                    STREAM_DEV_CAM_DEFAULT_CAPTURE_SIZE_HEIGHT,       // height
-//                    //parent_window_handle,                           // hWndParent
-//                    NULL,                                             // hWndParent
-//                    NULL,                                             // hMenu
-//                    GetModuleHandle (NULL),                           // hInstance
-//                    NULL);                                            // lpParam
-//  if (unlikely (!windowHandle_out))
-//  {
-//    ACE_DEBUG ((LM_ERROR,
-//                ACE_TEXT ("failed to CreateWindow(): \"%s\", aborting\n"),
-//                ACE_TEXT (Common_Error_Tools::errorToString (::GetLastError ()).c_str ())));
-//    goto error;
-//  } // end IF
-//  ACE_DEBUG ((LM_DEBUG,
-//              ACE_TEXT ("opened display window (size: %dx%d, handle: 0x%@)\n"),
-//              STREAM_DEV_CAM_DEFAULT_CAPTURE_SIZE_WIDTH, STREAM_DEV_CAM_DEFAULT_CAPTURE_SIZE_HEIGHT,
-//              windowHandle_out));
 
   return true;
 
@@ -1517,8 +1477,7 @@ do_work (int argc_in,
                                      stream_config_p,
                                      directshow_stream_configuration.captureFormat,
                                      directshow_stream_configuration.outputFormat,
-                                     directshow_modulehandler_configuration.outputFormat,
-                                     directshow_modulehandler_configuration_3.window.win32_hwnd))
+                                     directshow_modulehandler_configuration.outputFormat))
       {
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("failed to ::do_initialize_directshow(), returning\n")));
@@ -1753,17 +1712,10 @@ do_work (int argc_in,
     case STREAM_VISUALIZATION_VIDEORENDERER_CURSES:
     {
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-      DestroyWindow (directshow_modulehandler_configuration_3.window.win32_hwnd);
-      directshow_modulehandler_configuration_3.window.win32_hwnd = NULL;
-
       switch (mediaFramework_in)
       {
         case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
         {
-          //directShowConfiguration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR ("LibAV_Resize_2"),
-          //                                                       std::make_pair (&module_configuration,
-          //                                                                       &directshow_modulehandler_configuration_2c)));
-        
           curses_configuration_p =
             &directShowConfiguration_in.cursesConfiguration;
           break;
@@ -1794,7 +1746,7 @@ do_work (int argc_in,
 
       // setlocale (LC_ALL, "en_US.UTF-8");
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-      SetConsoleOutputCP (CP_UTF8);
+      //SetConsoleOutputCP (CP_UTF8);
 
       struct _COORD coord_s;
       ACE_OS::memset (&coord_s, 0, sizeof (struct _COORD));
@@ -1805,17 +1757,15 @@ do_work (int argc_in,
       coord_s.Y = TEST_U_CURSES_CONSOLE_HEIGHT;
       Common_UI_Tools::setConsoleSize (coord_s);
 
-      curses_configuration_p->height = TEST_U_CURSES_CONSOLE_HEIGHT; // lines
-      curses_configuration_p->width = TEST_U_CURSES_CONSOLE_WIDTH;   // columns
+      curses_configuration_p->height = TEST_U_CURSES_CONSOLE_HEIGHT;
+      curses_configuration_p->width = TEST_U_CURSES_CONSOLE_WIDTH;
 #else
       Common_UI_Tools::setConsoleFontSize (TEST_U_CURSES_CONSOLE_FONT_FACTOR);
       Common_UI_Tools::setConsoleSize (TEST_U_CURSES_CONSOLE_WIDTH,
                                        TEST_U_CURSES_CONSOLE_HEIGHT);
 
-      curses_configuration_p->height = TEST_U_CURSES_CONSOLE_HEIGHT; // lines
-      curses_configuration_p->width = TEST_U_CURSES_CONSOLE_WIDTH;   // columns
-//      curses_configuration_p->height = 120; // lines
-//      curses_configuration_p->width = 45; // columns
+      curses_configuration_p->height = TEST_U_CURSES_CONSOLE_HEIGHT;
+      curses_configuration_p->width = TEST_U_CURSES_CONSOLE_WIDTH;
 #endif // ACE_WIN32 || ACE_WIN64
 
       curses_manager_p = TEST_U_CURSES_MANAGER_SINGLETON::instance ();
@@ -1838,10 +1788,12 @@ do_work (int argc_in,
       } // end IF
       ACE_OS::sleep (1);
 
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
       Common_Image_Resolution_t resolution_s;
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
       resolution_s.cx = getmaxx (state_r.std_window);
       resolution_s.cy = getmaxy (state_r.std_window);
+      ACE_ASSERT (resolution_s.cx == curses_configuration_p->width);
+      ACE_ASSERT (resolution_s.cy == curses_configuration_p->height);
       switch (mediaFramework_in)
       {
         case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -1854,7 +1806,7 @@ do_work (int argc_in,
           Stream_MediaFramework_DirectShow_Tools::setResolution (resolution_s,
                                                                  directshow_modulehandler_configuration_2c.outputFormat);
           Stream_MediaFramework_DirectShow_Tools::setFormat (MEDIASUBTYPE_RGB24,
-                                                             directshow_modulehandler_configuration_2.outputFormat);
+                                                             directshow_modulehandler_configuration_2a.outputFormat);
           break;
         }
         case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
@@ -1879,14 +1831,19 @@ do_work (int argc_in,
         }
       } // end SWITCH
 #else
+      resolution_s.width = getmaxx (state_r.std_window);
+      resolution_s.height = getmaxy (state_r.std_window);
+      ACE_ASSERT (resolution_s.width == curses_configuration_p->width);
+      ACE_ASSERT (resolution_s.height == curses_configuration_p->height);
+
       modulehandler_configuration_3.window.curses_window = state_r.std_window;
       ACE_ASSERT (modulehandler_configuration_3.window.curses_window);
       modulehandler_configuration_3.window.type = Common_UI_Window::TYPE_CURSES;
       modulehandler_configuration_2b.outputFormat.format.width =
-        getmaxx (state_r.std_window);
+        resolution_s.width;
       modulehandler_configuration_2b.outputFormat.format.height =
-        getmaxy (state_r.std_window);
-      modulehandler_configuration_2.outputFormat.format.pixelformat =
+        resolution_s.height;
+      modulehandler_configuration_2c.outputFormat.format.pixelformat =
         V4L2_PIX_FMT_BGR24;
 #endif // ACE_WIN32 || ACE_WIN64
 
@@ -1896,32 +1853,10 @@ do_work (int argc_in,
 #if defined (GLUT_SUPPORT)
     case STREAM_VISUALIZATION_VIDEORENDERER_OPENGL_GLUT:
     {
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-      DestroyWindow (directshow_modulehandler_configuration_3.window.win32_hwnd);
-      directshow_modulehandler_configuration_3.window.win32_hwnd = NULL;
-
-      switch (mediaFramework_in)
-      {
-        case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
-        { // *TODO*: there is no way to specify BGRA with _AMMediaType !
-          //Stream_MediaFramework_DirectShow_Tools::setFormat (MEDIASUBTYPE_ARGB32,
-          //                                                   directshow_modulehandler_configuration_2.outputFormat);
-          break;
-        }
-        case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
-        {
-          break;
-        }
-        default:
-        {
-          ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("invalid/unknown media framework (was: %d), returning\n"),
-                      mediaFramework_in));
-          return;
-        }
-      } // end SWITCH
-#endif // ACE_WIN32 || ACE_WIN64
-
+//#if defined (ACE_WIN32) || defined (ACE_WIN64)
+//      DestroyWindow (directshow_modulehandler_configuration_3.window.win32_hwnd);
+//      directshow_modulehandler_configuration_3.window.win32_hwnd = NULL;
+//#endif // ACE_WIN32 || ACE_WIN64
       break;
     }
 #endif // GLUT_SUPPORT

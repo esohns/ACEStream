@@ -78,8 +78,8 @@ curses_init (struct Common_UI_Curses_State* state_in)
     static_cast<struct Test_U_CursesState*> (state_in);
   ACE_ASSERT (!state_p->screen);
   ACE_ASSERT (!state_p->std_window);
-//  const struct Common_UI_Curses_Configuration& configuration_r =
-//    TEST_U_CURSES_MANAGER_SINGLETON::instance ()->getR_2 ();
+  const struct Common_UI_Curses_Configuration& configuration_r =
+    TEST_U_CURSES_MANAGER_SINGLETON::instance ()->getR_2 ();
 
   int result = ERR;
   char* string_p = NULL;
@@ -98,22 +98,15 @@ curses_init (struct Common_UI_Curses_State* state_in)
 #endif // ACE_WIN32 || ACE_WIN64
 //  nofilter ();
 
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-  // *NOTE*: if this fails, the program exits, which is not intended behavior
-  // *TODO*: --> use newterm() instead
+//#if defined (ACE_WIN32) || defined (ACE_WIN64)
+//  _putenv ("LINES=");
+//  _putenv ("COLS=");
+//#else
+//  unsetenv ("LINES");
+//  unsetenv ("COLS");
+//#endif // ACE_WIN32 || ACE_WIN64
   initscr ();
-#else
-//  state_p->screen = newterm (NULL, NULL, NULL); // use $TERM, STD_OUT, STD_IN
-//  if (unlikely (!state_p->screen))
-//  {
-//    ACE_DEBUG ((LM_WARNING,
-//                ACE_TEXT ("failed to newterm(0x%@), continuing\n"),
-//                NULL));
-////    result = ERR;
-////    goto error;
-//  } // end IF
-  initscr ();
-#endif // ACE_WIN32 || ACE_WIN64
+
   // *NOTE*: for some (odd) reason, newterm does not work as advertised
   //         (curscr, stdscr corrupt, return value works though)
   state_p->std_window = stdscr;
@@ -124,10 +117,19 @@ curses_init (struct Common_UI_Curses_State* state_in)
     result = ERR;
     goto error;
   } // end IF
+
+  result = resize_term (configuration_r.height, configuration_r.width);
+  if (unlikely (result == ERR))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to resize_term(%d,%d), aborting\n"),
+                configuration_r.height, configuration_r.width));
+    goto error;
+  } // end IF
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   state_p->screen = SP;
 #else
-//  state_p->screen = SP;
+ //  state_p->screen = SP;
 #endif // ACE_WIN32 || ACE_WIN64
 //  ACE_ASSERT (state_p->screen && state_p->std_window);
   ACE_ASSERT (state_p->std_window);
