@@ -1623,6 +1623,18 @@ do_work (int argc_in,
   modulehandler_configuration_2.handleResize = false;
   switch (renderer_in)
   {
+#if defined (CURSES_SUPPORT)
+    case STREAM_VISUALIZATION_VIDEORENDERER_CURSES:
+    {
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#else
+      modulehandler_configuration_2.outputFormat.format.pixelformat =
+        V4L2_PIX_FMT_BGR24;
+#endif // ACE_WIN32 || ACE_WIN64
+
+      break;
+    }
+#endif // CURSES_SUPPORT
     case STREAM_VISUALIZATION_VIDEORENDERER_X11:
     {
       // *IMPORTANT NOTE*: there does not seem to be a way to feed RGB24 data to

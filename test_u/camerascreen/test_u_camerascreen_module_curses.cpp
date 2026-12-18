@@ -38,6 +38,7 @@ Test_U_CameraScreen_Curses_Window::Test_U_CameraScreen_Curses_Window (ISTREAM_T*
 Test_U_CameraScreen_Curses_Window::Test_U_CameraScreen_Curses_Window (typename inherited::ISTREAM_T* stream_in)
 #endif // ACE_WIN32 || ACE_WIN64
  : inherited (stream_in)
+ , resolution_ ()
 {
   STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::Test_U_CameraScreen_Curses_Window"));
 
@@ -75,17 +76,27 @@ Test_U_CameraScreen_Curses_Window::handleDataMessage (Stream_CameraScreen_Messag
                   0, 0);
   if (unlikely (result == ERR))
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to wmove(), continuing\n")));
+                ACE_TEXT ("failed to wmove(0,0), continuing\n")));
   for (int y = 0;
-       y < getmaxy (inherited::window_);
+       // y < getmaxy (inherited::window_);
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+       y < static_cast<int> (resolution_.cy);
+#else
+       y < static_cast<int> (resolution_.height);
+#endif // ACE_WIN32 || ACE_WIN64
        ++y)
     for (int x = 0;
-         x < getmaxx (inherited::window_);
+         // x < getmaxx (inherited::window_);
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+         x < static_cast<int> (resolution_.cx);
+#else
+         x < static_cast<int> (resolution_.width);
+#endif // ACE_WIN32 || ACE_WIN64
          ++x)
     { // memory layout is BGR24
-      b_f = *data_p / 255.0F;
-      g_f = *(data_p + 1) / 255.0F;
-      r_f = *(data_p + 2) / 255.0F;
+      b_f = *data_p / 255.0f;
+      g_f = *(data_p + 1) / 255.0f;
+      r_f = *(data_p + 2) / 255.0f;
 
       fg = 0;
       bg = 0;
@@ -136,7 +147,7 @@ Test_U_CameraScreen_Curses_Window::classifyPixelGrey (float red_in,
                                                       ACE_UINT8& foreGroundColor_out,
                                                       ACE_UINT8& backGroundColor_out)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelGrey"));
+  // STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelGrey"));
 
   float luminance = 0.2987f * red_in + 0.5870f * green_in + 0.1140f * blue_in;
   switch ((int)(luminance * 13.0f))
@@ -170,7 +181,7 @@ Test_U_CameraScreen_Curses_Window::classifyPixelHSV (float red_in,
                                                      ACE_UINT8& foreGroundColor_out,
                                                      ACE_UINT8& backGroundColor_out)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelHSV"));
+  // STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelHSV"));
 
   float hue_f, saturation_f, value_f;
   Common_Image_Tools::RGBToHSV (red_in, green_in, blue_in,
@@ -229,7 +240,7 @@ Test_U_CameraScreen_Curses_Window::classifyPixelOLC (float red_in,
                                                      ACE_UINT8& foreGroundColor_out,
                                                      ACE_UINT8& backGroundColor_out)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelOLC"));
+  // STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::classifyPixelOLC"));
 
   // Is pixel coloured (i.e. RGB values exhibit significant variance)
   float fMean = (red_in + green_in + blue_in) / 3.0f;
@@ -322,4 +333,60 @@ Test_U_CameraScreen_Curses_Window::classifyPixelOLC (float red_in,
     compare (fBVar, fCVar, blue_in, c, COMMON_UI_CURSES_BRIGHT_BLUE, COMMON_UI_CURSES_BLUE, COMMON_UI_CURSES_BRIGHT_CYAN, COMMON_UI_CURSES_CYAN);
   if (fBVar == fMaxPrimaryVar && fYVar == fMaxSecondaryVar)
     compare (fBVar, fYVar, blue_in, y, COMMON_UI_CURSES_BRIGHT_BLUE, COMMON_UI_CURSES_BLUE, COMMON_UI_CURSES_BRIGHT_YELLOW, COMMON_UI_CURSES_YELLOW);
+}
+
+void
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+Test_U_CameraScreen_Curses_Window::handleSessionMessage (Stream_CameraScreen_DirectShow_SessionMessage_t*& message_inout,
+#else
+Test_U_CameraScreen_Curses_Window::handleSessionMessage (Stream_CameraScreen_SessionMessage_t*& message_inout,
+#endif // ACE_WIN32 || ACE_WIN64
+                                                         bool& passMessageDownstream_out)
+{
+  STREAM_TRACE (ACE_TEXT ("Test_U_CameraScreen_Curses_Window::handleSessionMessage"));
+
+  ACE_UNUSED_ARG (passMessageDownstream_out);
+
+  switch (message_inout->type ())
+  {
+    case STREAM_SESSION_MESSAGE_BEGIN:
+    {
+      // sanity check(s)
+      ACE_ASSERT (inherited::sessionData_);
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+      const Stream_CameraScreen_DirectShow_SessionData& session_data_r =
+#else
+      const Stream_CameraScreen_V4L_SessionData& session_data_r =
+#endif // ACE_WIN32 || ACE_WIN64
+        inherited::sessionData_->getR ();
+      ACE_ASSERT (!session_data_r.formats.empty ());
+      struct Stream_MediaFramework_FFMPEG_VideoMediaType media_type_2;
+      inherited::getMediaType (session_data_r.formats.back (),
+                               STREAM_MEDIATYPE_VIDEO,
+                               media_type_2);
+      ACE_ASSERT (media_type_2.format == AV_PIX_FMT_BGR24);
+
+      resolution_ = media_type_2.resolution;
+      // ACE_DEBUG ((LM_DEBUG,
+      //             ACE_TEXT ("%s: resolution is %dx%d\n"),
+      //             inherited::mod_->name (),
+      //             resolution_.width, resolution_.height));
+
+      break;
+
+//error:
+      this->notify (STREAM_SESSION_MESSAGE_ABORT);
+
+      break;
+    }
+    case STREAM_SESSION_MESSAGE_END:
+    {
+      if (inherited::closeWindow_)
+        inherited::closeWindow_ = false;
+
+      break;
+    }
+    default:
+      break;
+  } // end SWITCH
 }

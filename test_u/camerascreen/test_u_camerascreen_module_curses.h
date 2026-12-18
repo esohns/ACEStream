@@ -101,9 +101,13 @@ class Test_U_CameraScreen_Curses_Window
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   virtual void handleDataMessage (Stream_CameraScreen_DirectShow_Message_t*&, // data message handle
                                   bool&);                                     // return value: pass message downstream ?
+  virtual void handleSessionMessage (Stream_CameraScreen_DirectShow_SessionMessage_t*&, // session message handle
+                                     bool&);                                            // return value: pass message downstream ?
 #else
   virtual void handleDataMessage (Stream_CameraScreen_Message_t*&, // data message handle
                                   bool&);                          // return value: pass message downstream ?
+  virtual void handleSessionMessage (Stream_CameraScreen_SessionMessage_t*&, // session message handle
+                                     bool&);                                 // return value: pass message downstream ?
 #endif // ACE_WIN32 || ACE_WIN64
 
  private:
@@ -123,6 +127,8 @@ class Test_U_CameraScreen_Curses_Window
                          chtype&,             // return value: character symbol
                          ACE_UINT8&,          // return value: foreground color
                          ACE_UINT8&);         // return value: background color
+
+  Common_Image_Resolution_t resolution_;
 };
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)

@@ -662,14 +662,18 @@ stream_processing_function (void* arg_in)
     NULL;
   Test_I_SpeechCommand_MediaFoundation_SessionData* mediafoundation_session_data_p =
     NULL;
+  struct Test_I_DirectShow_UI_ThreadData* directshow_thread_data_p =
+    NULL;
+  struct Test_I_MediaFoundation_UI_ThreadData* mediafoundation_thread_data_p =
+    NULL;
   switch (thread_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
     {
       // sanity check(s)
-      struct Test_I_DirectShow_UI_ThreadData* thread_data_p =
+      directshow_thread_data_p =
         static_cast<struct Test_I_DirectShow_UI_ThreadData*> (arg_in);
-      directshow_ui_cb_data_p = thread_data_p->CBData;
+      directshow_ui_cb_data_p = directshow_thread_data_p->CBData;
       ACE_ASSERT (directshow_ui_cb_data_p);
       ACE_ASSERT (directshow_ui_cb_data_p->configuration);
       ACE_ASSERT (directshow_ui_cb_data_p->stream);
@@ -685,9 +689,9 @@ stream_processing_function (void* arg_in)
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
     {
       // sanity check(s)
-      struct Test_I_MediaFoundation_UI_ThreadData* thread_data_p =
+      mediafoundation_thread_data_p =
         static_cast<struct Test_I_MediaFoundation_UI_ThreadData*> (arg_in);
-      mediafoundation_ui_cb_data_p = thread_data_p->CBData;
+      mediafoundation_ui_cb_data_p = mediafoundation_thread_data_p->CBData;
       ACE_ASSERT (mediafoundation_ui_cb_data_p);
       ACE_ASSERT (mediafoundation_ui_cb_data_p->configuration);
       ACE_ASSERT (mediafoundation_ui_cb_data_p->stream);
@@ -928,19 +932,20 @@ error:
 #endif // GTK_CHECK_VERSION (3,6,0)
 
 continue_:
-  { // synch access
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-    ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, state_p->lock, std::numeric_limits<ACE_THR_FUNC_RETURN>::max ());
+  { ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, state_p->lock, std::numeric_limits<ACE_THR_FUNC_RETURN>::max ());
     switch (thread_data_base_p->mediaFramework)
     {
       case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
       {
         directshow_ui_cb_data_p->progressData.completedActions.insert (thread_data_base_p->eventSourceId);
+        delete directshow_thread_data_p; directshow_thread_data_p = NULL;
         break;
       }
       case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
       {
         mediafoundation_ui_cb_data_p->progressData.completedActions.insert (thread_data_base_p->eventSourceId);
+        delete mediafoundation_thread_data_p; mediafoundation_thread_data_p = NULL;
         break;
       }
       default:
@@ -951,14 +956,13 @@ continue_:
         break;
       }
     } // end SWITCH
-#else
-    ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, state_p->lock, arg_in);
-    ui_cb_data_p->progressData.completedActions.insert (thread_data_base_p->eventSourceId);
-#endif // ACE_WIN32 || ACE_WIN64
   } // end lock scope
-
-  // clean up
-  delete thread_data_base_p; thread_data_base_p = NULL;
+#else
+  { ACE_GUARD_RETURN (ACE_SYNCH_MUTEX, aGuard, state_p->lock, arg_in);
+    ui_cb_data_p->progressData.completedActions.insert (thread_data_base_p->eventSourceId);
+  } // end lock scope
+  delete thread_data_p; thread_data_p = NULL;
+#endif // ACE_WIN32 || ACE_WIN64
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   if (COM_initialized) Common_Tools::finalizeCOM ();

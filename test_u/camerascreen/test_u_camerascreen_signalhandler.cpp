@@ -85,6 +85,10 @@ Test_U_SignalHandler::handle (const struct Common_Signal& signal_in)
       break;
     }
     case SIGCHLD:
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#else
+    case SIGWINCH:
+#endif // ACE_WIN32 || ACE_WIN64
       break;
     default:
     {

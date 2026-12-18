@@ -24,10 +24,7 @@
 #include "test_u_mic_visualize_common.h"
 #include "test_u_mic_visualize_defines.h"
 
-#if defined (ACE_LINUX)
-#else
-void* timer_cb_data_p = NULL;
-#endif // ACE_LINUX
+void* glut_timer_cb_data_p = NULL;
 
 void
 test_u_glut_close ()
@@ -207,12 +204,13 @@ test_u_glut_timer (int value_in)
   struct Test_U_GLUT_CBData* cb_data_p = NULL;
 #if defined (ACE_LINUX)
   ACE_ASSERT (ACE_SIZEOF_INT == 4);
-  uint64_t value_i = static_cast<unsigned int> (value_in) + 0x7FFF00000000;
+  // uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7FFF00000000;
+  uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7BFF00000000;
   cb_data_p = reinterpret_cast<struct Test_U_GLUT_CBData*> (value_i);
 #else
-  ACE_ASSERT (timer_cb_data_p);
+  ACE_ASSERT (glut_timer_cb_data_p);
   cb_data_p =
-    reinterpret_cast<struct Test_U_GLUT_CBData*> (timer_cb_data_p);
+    reinterpret_cast<struct Test_U_GLUT_CBData*> (glut_timer_cb_data_p);
 #endif // ACE_LINUX
   ACE_ASSERT (cb_data_p);
 

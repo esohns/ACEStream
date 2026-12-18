@@ -384,9 +384,9 @@ test_u_projectm_glut_timer (int value_in)
   uint64_t value_i = static_cast<unsigned int> (value_in) + 0x7FFF00000000;
   cb_data_p = reinterpret_cast<struct Test_U_GLUT_CBData*> (value_i);
 #else
-  ACE_ASSERT (timer_cb_data_p);
+  ACE_ASSERT (glut_timer_cb_data_p);
   cb_data_p =
-    reinterpret_cast<struct Test_U_GLUT_CBData*> (timer_cb_data_p);
+    reinterpret_cast<struct Test_U_GLUT_CBData*> (glut_timer_cb_data_p);
 #endif // ACE_LINUX
   ACE_ASSERT (cb_data_p);
 

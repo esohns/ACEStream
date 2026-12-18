@@ -2177,9 +2177,10 @@ do_work (int argc_in,
       glutMotionFunc (test_u_projectm_glut_mouse_move);
       glutPassiveMotionFunc (test_u_projectm_glut_mouse_move);
   #if defined (ACE_LINUX)
-      value_i = static_cast<int> ((uint64_t)GLUT_CBData_p);
+      ACE_ASSERT (ACE_SIZEOF_VOID_P == 8);
+      value_i = static_cast<int> (((ACE_UINT64)GLUT_CBData_p));
   #else
-      timer_cb_data_p = GLUT_CBData_p;
+      glut_timer_cb_data_p = GLUT_CBData_p;
   #endif // ACE_LINUX
       glutTimerFunc (1000 / TEST_U_GLUT_DEFAULT_FPS, test_u_glut_timer, value_i);
 
@@ -2202,9 +2203,9 @@ do_work (int argc_in,
     glutMotionFunc (test_u_glut_mouse_move);
     glutPassiveMotionFunc (test_u_glut_mouse_move);
 #if defined (ACE_LINUX)
-    value_i = static_cast<int> ((uint64_t)GLUT_CBData_p);
+    value_i = static_cast<int> ((ACE_UINT64)GLUT_CBData_p);
 #else
-    timer_cb_data_p = GLUT_CBData_p;
+    glut_timer_cb_data_p = GLUT_CBData_p;
 #endif // ACE_LINUX
     glutTimerFunc (1000 / TEST_U_GLUT_DEFAULT_FPS, test_u_glut_timer, value_i);
 

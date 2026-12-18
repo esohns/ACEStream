@@ -1030,7 +1030,9 @@ glarea_render_cb (GtkGLArea* GLArea_in,
   glBindVertexArray (*VAO_p);
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, *EBO_p);
 
+  glDepthMask (GL_FALSE);
   glDrawElements (GL_TRIANGLE_STRIP, 34, GL_UNSIGNED_BYTE, NULL);
+  glDepthMask (GL_TRUE);
 
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, 0);
   glBindVertexArray (0);

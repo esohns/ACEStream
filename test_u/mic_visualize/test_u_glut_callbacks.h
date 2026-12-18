@@ -56,7 +56,7 @@ void test_u_projectm_glut_visible (int);
 
 #if defined (ACE_LINUX)
 #else
-extern void* timer_cb_data_p;
+extern void* glut_timer_cb_data_p;
 #endif // ACE_LINUX
 
 #endif

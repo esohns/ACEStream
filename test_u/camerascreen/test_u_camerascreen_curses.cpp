@@ -98,13 +98,13 @@ curses_init (struct Common_UI_Curses_State* state_in)
 #endif // ACE_WIN32 || ACE_WIN64
 //  nofilter ();
 
-//#if defined (ACE_WIN32) || defined (ACE_WIN64)
-//  _putenv ("LINES=");
-//  _putenv ("COLS=");
-//#else
-//  unsetenv ("LINES");
-//  unsetenv ("COLS");
-//#endif // ACE_WIN32 || ACE_WIN64
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+ ACE_OS::putenv ("LINES=");
+ ACE_OS::putenv ("COLS=");
+#else
+ ACE_OS::unsetenv ("LINES");
+ ACE_OS::unsetenv ("COLS");
+#endif // ACE_WIN32 || ACE_WIN64
   initscr ();
 
   // *NOTE*: for some (odd) reason, newterm does not work as advertised
@@ -114,7 +114,7 @@ curses_init (struct Common_UI_Curses_State* state_in)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to initscr(), aborting\n")));
-    result = ERR;
+    // result = ERR;
     goto error;
   } // end IF
 
@@ -126,30 +126,24 @@ curses_init (struct Common_UI_Curses_State* state_in)
                 configuration_r.height, configuration_r.width));
     goto error;
   } // end IF
+  // ACE_DEBUG ((LM_DEBUG,
+  //             ACE_TEXT ("resized terminal (was: %dx%d)\n"),
+  //             configuration_r.height, configuration_r.width));
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   state_p->screen = SP;
 #else
- //  state_p->screen = SP;
+  state_p->screen = set_term (NULL);
+  ACE_ASSERT (state_p->screen);
+  set_term (state_p->screen);
 #endif // ACE_WIN32 || ACE_WIN64
-//  ACE_ASSERT (state_p->screen && state_p->std_window);
-  ACE_ASSERT (state_p->std_window);
-
-//  result = resizeterm (configuration_r.height, // lines
-//                       configuration_r.width); // columns
-//  if (unlikely (result == ERR))
-//  {
-//    ACE_DEBUG ((LM_ERROR,
-//                ACE_TEXT ("failed to resizeterm(%d,%d), aborting\n"),
-//                configuration_r.height, configuration_r.width));
-//    goto error;
-//  } // end IF
+  ACE_ASSERT (state_p->screen && state_p->std_window);
 
   string_p = longname ();
   if (unlikely (!string_p))
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to longname(), aborting\n")));
-    result = ERR;
+    // result = ERR;
     goto error;
   } // end IF
   ACE_DEBUG ((LM_DEBUG,
@@ -219,7 +213,7 @@ curses_init (struct Common_UI_Curses_State* state_in)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to mousemask(), aborting\n")));
-    result = ERR;
+    // result = ERR;
     goto error;
   } // end IF
 

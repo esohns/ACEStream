@@ -53,8 +53,8 @@ Stream_Module_Vis_Curses_Window_T<ACE_SYNCH_USE,
  : inherited (stream_in)
  , inherited2 ()
  , inherited3 ()
- , window_ (NULL)
  , closeWindow_ (false)
+ , window_ (NULL)
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Module_Vis_Curses_Window_T::Stream_Module_Vis_Curses_Window_T"));
 
@@ -115,7 +115,13 @@ Stream_Module_Vis_Curses_Window_T<ACE_SYNCH_USE,
   } // end IF
 
   window_ = inherited3::convert (configuration_in.window);
-  ACE_ASSERT (window_);
+  if (!window_)
+  {
+    // *TODO*: create new window
+    ACE_ASSERT (false);
+
+    closeWindow_ = true;
+  } // end IF
 
   return inherited::initialize (configuration_in,
                                 allocator_in);
@@ -162,7 +168,7 @@ Stream_Module_Vis_Curses_Window_T<ACE_SYNCH_USE,
                   0, 0);
   if (unlikely (result == ERR))
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to wmove(), continuing\n")));
+                ACE_TEXT ("failed to wmove(0,0), continuing\n")));
   for (int y = 0;
        y < getmaxy (window_);
        ++y)
@@ -231,11 +237,11 @@ Stream_Module_Vis_Curses_Window_T<ACE_SYNCH_USE,
       const typename SessionDataContainerType::DATA_T& session_data_r =
         inherited::sessionData_->getR ();
       ACE_ASSERT (!session_data_r.formats.empty ());
-      const MediaType& media_type_r = session_data_r.formats.back ();
       struct Stream_MediaFramework_FFMPEG_VideoMediaType media_type_2;
-      inherited2::getMediaType (media_type_r,
+      inherited2::getMediaType (session_data_r.formats.back (),
                                 STREAM_MEDIATYPE_VIDEO,
                                 media_type_2);
+      ACE_ASSERT (media_type_2.format == AV_PIX_FMT_BGR24);
 
       break;
 
@@ -247,9 +253,7 @@ Stream_Module_Vis_Curses_Window_T<ACE_SYNCH_USE,
     case STREAM_SESSION_MESSAGE_END:
     {
       if (closeWindow_)
-      {
         closeWindow_ = false;
-      } // end IF
 
       break;
     }

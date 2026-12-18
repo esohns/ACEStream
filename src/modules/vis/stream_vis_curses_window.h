@@ -88,14 +88,13 @@ class Stream_Module_Vis_Curses_Window_T
   virtual void toggle ();
 
  protected:
+  bool    closeWindow_;
   WINDOW* window_;
 
  private:
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_Curses_Window_T ())
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_Curses_Window_T (const Stream_Module_Vis_Curses_Window_T&))
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_Curses_Window_T& operator= (const Stream_Module_Vis_Curses_Window_T&))
-
-  bool    closeWindow_;
 };
 
 // include template definition
