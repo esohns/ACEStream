@@ -32,7 +32,7 @@ include (vcpkg_support)
 
 # project
 cmake_policy (SET CMP0048 NEW) # allow project VERSION
-cmake_policy (SET CMP0091 NEW) # MSVC runtime library flags are selected by an abstraction
+#cmake_policy (SET CMP0091 NEW) # MSVC runtime library flags are selected by an abstraction
 project (${PROJECT_NAME}
          VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}
          DESCRIPTION ${${PROJECT_NAME}_PACKAGE_DESCRIPTION_SUMMARY}
