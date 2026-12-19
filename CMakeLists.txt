@@ -199,9 +199,9 @@ add_subdirectory (test_i)
 
 ################################################################################
 
-if (UNIX)
- include (GNUInstallDirs)
-endif (UNIX)
+#if (UNIX)
+# include (GNUInstallDirs)
+#endif (UNIX)
 
 #set (NSIS_PROJECT_FILE "${PROJECT_NAME}.nsi")
 #add_custom_command (TARGET ${PROJECT_NAME}
