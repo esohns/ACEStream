@@ -1347,7 +1347,7 @@ do_work (enum Stream_Visualization_SpectrumAnalyzer_2DMode spectrumAnalyzer2DMod
                                                    );
   Test_U_AudioEffect_Module_EventHandler_Module event_handler (istream_p,
                                                                ACE_TEXT_ALWAYS_CHAR (STREAM_MISC_MESSAGEHANDLER_DEFAULT_NAME_STRING));
-  Test_U_AudioEffect_ALSA_StreamConfiguration_t::ITERATOR_T modulehandler_iterator;
+  // Test_U_AudioEffect_ALSA_StreamConfiguration_t::ITERATOR_T modulehandler_iterator;
   struct Stream_MediaFramework_ALSA_Configuration ALSA_configuration; // capture
   ALSA_configuration.asynch = STREAM_LIB_ALSA_CAPTURE_DEFAULT_ASYNCH;
   if (Common_Error_Tools::inDebugSession ()) // gdb seems not to play too well with signals
@@ -1735,9 +1735,9 @@ do_work (enum Stream_Visualization_SpectrumAnalyzer_2DMode spectrumAnalyzer2DMod
   configuration_in.streamConfiguration.initialize (module_configuration,
                                                    modulehandler_configuration,
                                                    stream_configuration);
-  modulehandler_iterator =
-    configuration_in.streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR(""));
-  ACE_ASSERT(modulehandler_iterator != configuration_in.streamConfiguration.end());
+  // modulehandler_iterator =
+  //   configuration_in.streamConfiguration.find (ACE_TEXT_ALWAYS_CHAR (""));
+  // ACE_ASSERT (modulehandler_iterator != configuration_in.streamConfiguration.end ());
 
   modulehandler_configuration_2 = modulehandler_configuration;
   modulehandler_configuration_2.ALSAConfiguration = &ALSA_configuration_2;

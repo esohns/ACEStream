@@ -1284,7 +1284,7 @@ do_work (int argc_in,
   ACE_Time_Value one_second (1, 0);
 #if defined (GTK_SUPPORT)
   Common_UI_GTK_Manager_t* gtk_manager_p =
-      COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
+    COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
   ACE_ASSERT (gtk_manager_p);
   int result_2 = -1;
 #endif // GTK_SUPPORT
@@ -1682,6 +1682,10 @@ do_work (int argc_in,
     &configuration_in.generatorConfiguration;
   modulehandler_configuration.messageAllocator = &message_allocator;
   modulehandler_configuration.mute = mute_in;
+#if defined (LIBPIPEWIRE_SUPPORT)
+  modulehandler_configuration.pipewireConfiguration =
+    &pipewire_configuration_s;
+#endif // LIBPIPEWIRE_SUPPORT
   modulehandler_configuration.printProgressDot = UIDefinitionFile_in.empty ();
   modulehandler_configuration.statisticReportingInterval =
     ACE_Time_Value (statisticReportingInterval_in, 0);
@@ -1702,11 +1706,6 @@ do_work (int argc_in,
 
   modulehandler_configuration_2 = modulehandler_configuration;
   modulehandler_configuration_2.ALSAConfiguration = &ALSA_configuration_2;
-  //Stream_MediaFramework_ALSA_Tools::listCards ();
-#if defined (LIBPIPEWIRE_SUPPORT)
-  modulehandler_configuration.pipewireConfiguration =
-    &pipewire_configuration_s;
-#endif // LIBPIPEWIRE_SUPPORT
   modulehandler_configuration_2.deviceIdentifier.identifier =
     playbackDeviceIdentifier_in;
   configuration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_TARGET_ALSA_DEFAULT_NAME_STRING),

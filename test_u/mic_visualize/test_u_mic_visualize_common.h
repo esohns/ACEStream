@@ -364,7 +364,6 @@ struct Test_U_MicVisualize_ModuleHandlerConfiguration
    , deviceIdentifier ()
    , delayConfiguration (NULL)
    , dispatch (NULL)
-   //, fps (STREAM_VIS_SPECTRUMANALYZER_DEFAULT_FRAME_RATE)
    , generatorConfiguration (NULL)
 #if defined (SOX_SUPPORT)
    , manageSoX (false)
@@ -511,7 +510,6 @@ struct Test_U_MicVisualize_ALSA_ModuleHandlerConfiguration
 #endif // LIBPIPEWIRE_SUPPORT
    , streamConfiguration (NULL)
    , subscriber (NULL)
-   // , subscribers (NULL)
   {
     deviceIdentifier.identifier =
       Stream_MediaFramework_ALSA_Tools::getDeviceName (STREAM_LIB_ALSA_DEVICE_DEFAULT,
@@ -528,7 +526,6 @@ struct Test_U_MicVisualize_ALSA_ModuleHandlerConfiguration
 #endif // LIBPIPEWIRE_SUPPORT
   Test_U_MicVisualize_ALSA_StreamConfiguration_t*      streamConfiguration;
   Test_U_MicVisualize_ISessionNotify_t*                subscriber;
-  // Test_U_MicVisualize_Subscribers_t*               subscribers;
 };
 #endif // ACE_WIN32 || ACE_WIN64
 

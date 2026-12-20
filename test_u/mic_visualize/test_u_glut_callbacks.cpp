@@ -204,8 +204,8 @@ test_u_glut_timer (int value_in)
   struct Test_U_GLUT_CBData* cb_data_p = NULL;
 #if defined (ACE_LINUX)
   ACE_ASSERT (ACE_SIZEOF_INT == 4);
-  // uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7FFF00000000;
-  uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7BFF00000000;
+  uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7FFF00000000;
+  // uint64_t value_i = static_cast<ACE_UINT32> (value_in) + 0x7BFF00000000; // ASAN
   cb_data_p = reinterpret_cast<struct Test_U_GLUT_CBData*> (value_i);
 #else
   ACE_ASSERT (glut_timer_cb_data_p);
