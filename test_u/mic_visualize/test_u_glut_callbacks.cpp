@@ -232,30 +232,35 @@ test_u_glut_draw (void)
   std::vector<float> spectrum_0, spectrum_1;
   static float x_offset_f = 250.0f;
   static float rad_to_deg_f = 180.0f / static_cast<float> (M_PI);
-  static float x_rot_f = -static_cast<float> (M_PI_4) * rad_to_deg_f;
+  // static float x_rot_f = -static_cast<float> (M_PI_4) * rad_to_deg_f;
 
   struct Test_U_GLUT_CBData* cb_data_p =
     static_cast<struct Test_U_GLUT_CBData*> (glutGetWindowData ());
   ACE_ASSERT (cb_data_p);
+  float y_factor_f =
+    cb_data_p->fftValuesAreFloat ? static_cast<float> (std::numeric_limits<ACE_INT16>::max ())
+                                 : 1.0f;
+
+  // collect fft data
   if (unlikely (!cb_data_p->lock))
     goto draw_no_fft; // --> stream not running
 
   //{ ACE_GUARD (ACE_Thread_Mutex, aGuard, *cb_data_p->lock);
-    cb_data_p->lock->acquire ();
-    if (likely (cb_data_p->fft))
-    {
-      spectrum_0 = cb_data_p->fft->Spectrum (0, false); // normalize ?
-      spectrum_1 = cb_data_p->fft->Spectrum (1, false); // normalize ?
-    } // end IF
-    else
-    {
+  cb_data_p->lock->acquire ();
+  if (likely (cb_data_p->fft))
+  {
+    spectrum_0 = cb_data_p->fft->Spectrum (0, false); // normalize ?
+    spectrum_1 = cb_data_p->fft->Spectrum (1, false); // normalize ?
+  } // end IF
+  else
+  {
 draw_no_fft:
-      spectrum_0.resize ((STREAM_VIS_SPECTRUMANALYZER_DEFAULT_NUMBER_OF_BINS / 2) - 1, 0.0f);
-      spectrum_1.resize ((STREAM_VIS_SPECTRUMANALYZER_DEFAULT_NUMBER_OF_BINS / 2) - 1, 0.0f);
-      if (likely (!cb_data_p->lock))
-        goto continue_;
-    } // end ELSE
-    cb_data_p->lock->release ();
+    spectrum_0.resize ((STREAM_VIS_SPECTRUMANALYZER_DEFAULT_NUMBER_OF_BINS / 2) - 1, 0.0f);
+    spectrum_1.resize ((STREAM_VIS_SPECTRUMANALYZER_DEFAULT_NUMBER_OF_BINS / 2) - 1, 0.0f);
+    if (likely (!cb_data_p->lock))
+      goto continue_;
+  } // end ELSE
+  cb_data_p->lock->release ();
   //} // end lock scope
 
 continue_:
@@ -306,7 +311,8 @@ continue_:
     for (float a = 0.0f; a < 2.0f * static_cast<float> (M_PI); a += a_increment_f)
     {
       x = TEST_U_GLUT_DEFAULT_D * k * std::cos (a);
-      y = (spectrum_0[i++ % spectrum_0.size ()] * TEST_U_GLUT_DEFAULT_Y_AMP_FACTOR);
+      y =
+        (spectrum_0[i++ % spectrum_0.size ()] * y_factor_f * TEST_U_GLUT_DEFAULT_Y_AMP_FACTOR);
       z = TEST_U_GLUT_DEFAULT_D * k * std::sin (a);
 
       if (unlikely (a == 0.0f))
@@ -347,7 +353,8 @@ continue_:
     for (float a = 0.0f; a < 2.0f * static_cast<float> (M_PI); a += a_increment_f)
     {
       x = TEST_U_GLUT_DEFAULT_D * k * std::cos (a);
-      y = (spectrum_1[i++ % spectrum_1.size ()] * TEST_U_GLUT_DEFAULT_Y_AMP_FACTOR);
+      y =
+        (spectrum_1[i++ % spectrum_1.size ()] * y_factor_f * TEST_U_GLUT_DEFAULT_Y_AMP_FACTOR);
       z = TEST_U_GLUT_DEFAULT_D * k * std::sin (a);
 
       if (unlikely (a == 0.0f))

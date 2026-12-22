@@ -76,6 +76,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
  , bufferedSamples_ (0)
  , CBData_ ()
  , channelFactor_ (0.0)
+ , surface_ (NULL)
 #if GTK_CHECK_VERSION (4,0,0)
  , drawingContext_ (NULL)
 #endif // GTK_CHECK_VERSION (4,0,0)
@@ -91,16 +92,12 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
  , halfHeight_ (0)
  , height_ (0)
  , width_ (0)
- //, queue_ (0,    // max # slots; 0 --> unlimited
- //          NULL) // notification handle
- //, renderHandler_ (this)
- //, renderHandlerTimerId_ (-1)
  , sampleIterator_ (NULL)
+ , y_bin_map_ ()
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T"));
 
   ACE_OS::memset (&CBData_, 0, sizeof (struct acestream_visualization_gtk_cairo_cbdata));
-  //inherited::msg_queue (&queue_);
 }
 
 template <ACE_SYNCH_DECL,
@@ -132,6 +129,13 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 
   if (unlikely (CBData_.context))
     cairo_destroy (CBData_.context);
+
+  if (unlikely (surface_))
+#if GTK_CHECK_VERSION (3,10,0)
+    cairo_surface_destroy (surface_);
+#else
+    g_object_unref (surface_);
+#endif // GTK_CHECK_VERSION (3,10,0)
 
 #if GTK_CHECK_VERSION (4,0,0)
   if (drawingContext_)
@@ -174,6 +178,14 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 
   if (unlikely (inherited::isInitialized_))
   {
+    if (unlikely (surface_))
+#if GTK_CHECK_VERSION (3,10,0)
+      cairo_surface_destroy (surface_);
+#else
+      g_object_unref (surface_);
+#endif // GTK_CHECK_VERSION (3,10,0)
+    surface_ = NULL;
+
 #if GTK_CHECK_VERSION (4,0,0)
     if (drawingContext_)
     {
@@ -371,7 +383,8 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   ACE_Message_Block* message_block_p = message_inout;
   // *NOTE*: make sure there's no switch between computation of individual channels
   bool compute_fft_b =
-    inherited::configuration_->spectrumAnalyzerConfiguration->mode == STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM;
+    (inherited::configuration_->spectrumAnalyzerConfiguration->mode == STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM ||
+     inherited::configuration_->spectrumAnalyzerConfiguration->mode == STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM);
 
 next:
   number_of_samples =
@@ -498,7 +511,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   // sanity check(s)
   ACE_ASSERT (inherited::configuration_);
 
-  int result = -1;
+  // int result = -1;
   unsigned int data_sample_size, sound_sample_size, channels, sample_rate;
   int sample_byte_order;
   bool is_signed_format, is_floating_point_format;
@@ -568,6 +581,14 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
       channels = media_type_s.channels;
       sample_rate = media_type_s.rate;
 #endif // ACE_WIN32 || ACE_WIN64
+
+#if GTK_CHECK_VERSION (4,0,0)
+      GdkSurface* window_h =
+#else
+      GdkWindow* window_h =
+#endif // GTK_CHECK_VERSION (4,0,0)
+        NULL;
+
       result_2 = sampleIterator_.initialize (data_sample_size,
                                              sound_sample_size,
                                              is_signed_format,
@@ -607,34 +628,23 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
                                                      : static_cast<double> (height_) / max_value_d);
       scaleFactorY_2 = scaleFactorY_ * 2.0;
 
-      // schedule the renderer
-      //ACE_ASSERT (renderHandlerTimerId_ == -1);
-      //itimer_manager_p =
-      //    (inherited::configuration_->timerManager ? inherited::configuration_->timerManager
-      //                                             : TIMER_MANAGER_SINGLETON_T::instance ());
-      //ACE_ASSERT (itimer_manager_p);
-      //// schedule the second-granularity timer
-      ////ACE_Time_Value refresh_interval (0, 1000000 / inherited::configuration_->fps);
-      //ACE_Time_Value refresh_interval (0,
-      //                                 1000000 / STREAM_VIS_SPECTRUMANALYZER_DEFAULT_FRAME_RATE);
-      //renderHandlerTimerId_ =
-      //  itimer_manager_p->schedule_timer (&renderHandler_,                    // event handler handle
-      //                                    NULL,                               // asynchronous completion token
-      //                                    COMMON_TIME_NOW + refresh_interval, // first wakeup time
-      //                                    refresh_interval);                  // interval
-      //if (unlikely (renderHandlerTimerId_ == -1))
-      //{
-      //  ACE_DEBUG ((LM_ERROR,
-      //              ACE_TEXT ("%s: failed to Common_ITimer::schedule_timer(%#T): \"%m\", aborting\n"),
-      //              inherited::mod_->name (),
-      //              &refresh_interval));
-      //  goto error;
-      //} // end IF
-      //ACE_DEBUG ((LM_DEBUG,
-      //            ACE_TEXT ("%s: scheduled renderer dispatch (timer id: %d)\n"),
-      //            inherited::mod_->name (),
-      //            renderHandlerTimerId_));
+      window_h =
+        inherited::configuration_->spectrumAnalyzerConfiguration->window ? inherited3::convert (inherited::configuration_->spectrumAnalyzerConfiguration->window)
+                                                                         : NULL/*inherited::window_*/;
+      if (!window_h)
+        goto continue_;
+      setP (window_h);
+      if (unlikely (!surface_))
+      {
+        ACE_DEBUG ((LM_ERROR,
+                    ACE_TEXT ("%s: failed to Stream_Module_Vis_GTK_Cairo_T::setP(%@), aborting\n"),
+                    inherited::mod_->name (),
+                    window_h));
+        goto error;
+      } // end IF
 
+continue_:
+      // handle the main loop ?
       inherited::threadCount_ =
         //(inherited::window_ ? 2 : 1); // mainloop + renderer : renderer only
         (inherited::window_ ? 1 : 0); // mainloop : N/A
@@ -648,27 +658,6 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
       break;
 
 error:
-      //if (renderHandlerTimerId_ != -1)
-      //{
-      //  // sanity check(s)
-      //  ACE_ASSERT (itimer_manager_p);
-
-      //  const void* act_p = NULL;
-      //  result = itimer_manager_p->cancel_timer (renderHandlerTimerId_,
-      //                                           &act_p);
-      //  if (unlikely (result <= 0))
-      //    ACE_DEBUG ((LM_ERROR,
-      //                ACE_TEXT ("%s: failed to Common_ITimer::cancel_timer(%d): \"%m\", continuing\n"),
-      //                inherited::mod_->name (),
-      //                renderHandlerTimerId_));
-      //  else
-      //    ACE_DEBUG ((LM_DEBUG,
-      //                ACE_TEXT ("%s: cancelled renderer dispatch (timer id: %d)\n"),
-      //                inherited::mod_->name (),
-      //                renderHandlerTimerId_));
-      //  renderHandlerTimerId_ = -1;
-      //} // end IF
-
       if (shutdown)
       {
         //inherited::control (ACE_Message_Block::MB_STOP);
@@ -1177,8 +1166,13 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   ACE_ASSERT (inherited::configuration_);
   if (!inherited::sessionData_)
     return;
+  if (likely (surface_))
+  {
+    g_object_unref (surface_); surface_ = NULL;
+  } // end IF
   ACE_ASSERT (window_in);
 
+  unsigned int sample_rate = 0;
   unsigned int sound_sample_size = 0;
   bool is_floating_point_format = false;
   const SessionDataType& session_data_r = inherited::sessionData_->getR ();
@@ -1194,6 +1188,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   struct tWAVEFORMATEX* waveformatex_p =
     reinterpret_cast<struct tWAVEFORMATEX*> (media_type_s.pbFormat);
   ACE_ASSERT (waveformatex_p);
+  sample_rate = waveformatex_p->nSamplesPerSec;
   sound_sample_size = waveformatex_p->wBitsPerSample / 8;
   is_floating_point_format =
     Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
@@ -1203,6 +1198,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   inherited::getMediaType (session_data_r.formats.back (),
                            STREAM_MEDIATYPE_AUDIO,
                            media_type_s);
+  sample_rate = media_type_s.rate;
   sound_sample_size = (snd_pcm_format_width (media_type_s.format) / 8);
   is_floating_point_format =
     (snd_pcm_format_linear (media_type_s.format) == 0);
@@ -1241,6 +1237,133 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
                               : sampleIterator_.isSignedSampleFormat_ ? static_cast<double> (halfHeight_) / max_value_d
                                                                       : static_cast<double> (height_) / max_value_d);
   scaleFactorY_2 = scaleFactorY_ * 2.0;
+
+  //#if GTK_CHECK_VERSION (3,6,0)
+  //#else
+  //  GDK_THREADS_ENTER ();
+  //#endif // GTK_CHECK_VERSION (3,6,0)
+
+  surface_ =
+#if GTK_CHECK_VERSION (4,0,0)
+    gdk_surface_create_similar_surface (window_in,
+                                        CAIRO_CONTENT_COLOR_ALPHA,
+                                        gdk_surface_get_width (window_in),
+                                        gdk_surface_get_height (window_in));
+  if (unlikely (!surface_))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to gdk_surface_create_similar_surface(%@), returning\n"),
+                inherited::mod_->name (),
+                window_in));
+    return;
+  } // end IF
+#elif GTK_CHECK_VERSION (3,10,0)
+    gdk_window_create_similar_image_surface (window_in,
+                                             CAIRO_FORMAT_ARGB32,
+                                             gdk_window_get_width (window_in),
+                                             gdk_window_get_height (window_in),
+                                             gdk_window_get_scale_factor (window_in));
+  if (unlikely (!surface_))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to gdk_window_create_similar_image_surface(%@), returning\n"),
+                inherited::mod_->name (),
+                window_in));
+    return;
+  } // end IF
+#elif GTK_CHECK_VERSION (3,0,0)
+    //gdk_pixbuf_get_from_window (window_in,
+    //                            0, 0,
+    //                            gdk_window_get_width (window_in),
+    //                            gdk_window_get_height (window_in));
+    gdk_pixbuf_new (GDK_COLORSPACE_RGB,
+                    TRUE,
+                    8,
+                    gdk_window_get_width (window_in),
+                    gdk_window_get_height (window_in));
+  if (unlikely (!surface_))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to gdk_pixbuf_new(%@): \"%m\", returning\n"),
+                inherited::mod_->name (),
+                window_in));
+    //#if GTK_CHECK_VERSION (3,6,0)
+    //#else
+    //    GDK_THREADS_LEAVE ();
+    //#endif // GTK_CHECK_VERSION (3,6,0)
+    return;
+  } // end IF
+//  GdkPixbuf* scaled_pixbuf_p = gdk_pixbuf_scale_simple (surface_,
+//#if defined (ACE_WIN32) || defined (ACE_WIN64)
+//                                                        resolution_s.cx,
+//                                                        resolution_s.cy,
+//#else
+//                                                        resolution_s.width,
+//                                                        resolution_s.height,
+//#endif // ACE_WIN32 || ACE_WIN64
+//                                                        GDK_INTERP_NEAREST);
+//  ACE_ASSERT (scaled_pixbuf_p);
+//  g_object_unref (surface_);
+//  surface_ = scaled_pixbuf_p;
+#elif GTK_CHECK_VERSION (2,0,0)
+    gdk_pixbuf_get_from_drawable (NULL,
+                                  GDK_DRAWABLE (window_in),
+                                  NULL,
+                                  0, 0,
+                                  0, 0,
+                                  gdk_window_get_width (window_in),
+                                  gdk_window_get_height (window_in));
+  if (unlikely (!surface_))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("%s: failed to gdk_pixbuf_get_from_drawable(%@), returning\n"),
+                inherited::mod_->name (),
+                window_in));
+    //#if GTK_CHECK_VERSION (3,6,0)
+    //#else
+    //    GDK_THREADS_LEAVE ();
+    //#endif // GTK_CHECK_VERSION (3,6,0)
+    return;
+  } // end IF
+#else
+    NULL;
+  ACE_ASSERT (false);
+  ACE_NOTSUP_RETURN (false);
+  ACE_NOTREACHED (return;)
+#endif // GTK_CHECK_VERSION
+
+#if GTK_CHECK_VERSION (3,10,0)
+  ACE_ASSERT (cairo_surface_status (surface_) == CAIRO_STATUS_SUCCESS);
+  ACE_ASSERT (cairo_surface_get_type (surface_) == CAIRO_SURFACE_TYPE_IMAGE);
+#else
+  ACE_ASSERT (GDK_IS_PIXBUF (surface_));
+#endif // GTK_CHECK_VERSION (3,10,0)
+
+  //#if GTK_CHECK_VERSION (3,6,0)
+  //#else
+  //  GDK_THREADS_LEAVE ();
+  //#endif // GTK_CHECK_VERSION (3,6,0)
+
+  y_bin_map_.clear ();
+  for (int y = 0; y < height_; ++y)
+  {
+    double norm_y = 1.0 - ((double)y / (double)(height_ - 1));
+    double log_min =
+      std::log10 (STREAM_VIS_SPECTRUMANALYZER_DEFAULT_MIN_FREQUENCY_HZ_D);
+    double log_max =
+      std::log10 (static_cast<double> (sample_rate) / 2.0); // *NOTE*: this is the maximum frequency that can be represented by the FFT (Nyquist frequency)
+      //std::log10 (STREAM_VIS_SPECTRUMANALYZER_DEFAULT_MAX_FREQUENCY_HZ_D);
+    double freq = std::pow (10.0, log_min + norm_y * (log_max - log_min));
+
+    double bin_width = (double)sample_rate / (double)inherited2::slots_;
+    int bin = (int)(freq / bin_width);
+    if (bin < 1)
+      bin = 1;
+    else if (bin >= inherited2::halfSlots_ + 1)
+      bin = inherited2::halfSlots_ + 1 - 1;
+
+    y_bin_map_.push_back (bin);
+  } // end FOR
 }
 
 template <ACE_SYNCH_DECL,
@@ -1372,9 +1495,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
           // *NOTE*: set 'normalize' (3rd parameter) to 'true' for more realism
           // magnitude_d = inherited2::Magnitude (j, i, false) / 5.0;
           //magnitude_d = inherited2::Magnitude2 (j, i, true) / 10.0; // *NOTE*: <-- tested with sine wave
-          magnitude_d =
-            sampleIterator_.isFloatingPointFormat_ ? inherited2::Magnitude (j, i, false)
-                                                   : inherited2::Magnitude2 (j, i, false);
+          magnitude_d = inherited2::Magnitude (j, i, false);
           y =
             sampleIterator_.isSignedSampleFormat_ ? magnitude_d * scaleFactorY_ : magnitude_d * scaleFactorY_2;
           cairo_line_to (context_p,
@@ -1383,6 +1504,8 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 
         break;
       }
+      case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM:
+        break;
       case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID:
         break;
       default:
@@ -1397,7 +1520,8 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
     cairo_stroke (context_p);
 
     // step2ab: draw a thin line between channels
-    if (i > 0)
+    if (inherited::configuration_->spectrumAnalyzerConfiguration->mode != STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM &&
+        i > 0)
     {
       cairo_set_source_rgb (context_p, 1.0, 0.0, 0.0); //  red
       cairo_move_to (context_p,
@@ -1410,6 +1534,92 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
       cairo_set_source_rgb (context_p, 0.0, 1.0, 0.0); // green
     } // end IF
   } // end FOR
+
+  if (inherited::configuration_->spectrumAnalyzerConfiguration->mode == STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM)
+  {
+    std::vector<double> magnitudes_db (inherited2::halfSlots_ + 1, 0.0);
+    // Compute magnitude in decibels (dB)
+    double magnitude_d;
+    for (unsigned int j = 1; j < inherited2::halfSlots_ + 1; ++j)
+    {
+      magnitude_d =
+        sampleIterator_.isFloatingPointFormat_ ? inherited2::Magnitude (j, 0, false) / static_cast<double> (inherited2::halfSlots_)
+                                               : inherited2::Magnitude (j, 0, false) / (static_cast<double> (inherited2::halfSlots_) * static_cast<double> (Common_Tools::max<ACE_UINT64> (sampleIterator_.soundSampleSize_, sampleIterator_.isSignedSampleFormat_)));
+      magnitudes_db[j] = 20.0 * std::log10 (magnitude_d + 1e-12);
+    } // end FOR
+
+    // Shift entire 2D pixel buffer left by 1 pixel
+
+    ACE_UINT32* pixels = NULL;
+#if GTK_CHECK_VERSION (3,10,0)
+    cairo_surface_flush (surface_);
+    pixels =
+      reinterpret_cast<ACE_UINT32*> (cairo_image_surface_get_data (surface_));
+#else
+    pixels =
+      reinterpret_cast<ACE_UINT32*> (gdk_pixbuf_get_pixels (surface_));
+#endif // GTK_CHECK_VERSION (3,10,0)
+    ACE_ASSERT (pixels);
+    ACE_UINT32* row;
+    int bin;
+    double norm_db;
+    for (unsigned int y = 0; y < height_; ++y)
+    {
+      row = &pixels[y * width_];
+      ACE_OS::memmove (row, row + 1, (width_ - 1) * sizeof (ACE_UINT32));
+
+      // Draw newest frequency slice on the far-right column (WIDTH - 1)
+      bin = y_bin_map_[y];
+      norm_db =
+        (magnitudes_db[bin] - STREAM_VIS_SPECTRUMANALYZER_DEFAULT_MIN_DB_D) / (STREAM_VIS_SPECTRUMANALYZER_DEFAULT_MAX_DB_D - STREAM_VIS_SPECTRUMANALYZER_DEFAULT_MIN_DB_D);
+      row[width_ - 1] = intensity_to_argb (norm_db);
+    } // end FOR
+
+#if GTK_CHECK_VERSION (3,10,0)
+    cairo_surface_mark_dirty (surface_);
+    ACE_ASSERT (context_p);
+    cairo_set_source_surface (context_p, surface_, 0.0, 0.0);
+    cairo_paint (context_p);
+#elif GTK_CHECK_VERSION (3,0,0)
+    //gdk_pixbuf_save (surface_, ACE_TEXT_ALWAYS_CHAR ("acestream_module gtk_cairo_pixbuf.png"), ACE_TEXT_ALWAYS_CHAR ("png"), NULL, NULL);
+
+    ACE_ASSERT (context_p);
+    gdk_cairo_set_source_pixbuf (context_p, surface_, 0.0, 0.0);
+    //cairo_pattern_t* pattern_p = cairo_get_source (context_p);
+    //ACE_ASSERT (pattern_p);
+    //cairo_surface_t* surface_p = NULL;
+    //cairo_pattern_get_surface (pattern_p, &surface_p);
+    //ACE_ASSERT (surface_p);
+    //cairo_surface_flush (surface_p);
+    //cairo_surface_write_to_png (surface_p,
+    //                            ACE_TEXT_ALWAYS_CHAR ("acestream_module gtk_cairo_in.png"));
+    cairo_paint (context_p);
+#else
+    ACE_UNUSED_ARG (context_p);
+
+    // sanity check(s)
+    ACE_ASSERT (inherited::configuration_);
+    ACE_ASSERT (surface_);
+    GdkWindow* window_h = inherited4::convert (inherited::configuration_->window);
+    ACE_ASSERT (window_h);
+
+    gdk_draw_pixbuf (GDK_DRAWABLE (window_h),
+                     NULL,
+                     surface_,
+                     0, 0, 0, 0,
+                     gdk_pixbuf_get_width (surface_),
+                     gdk_pixbuf_get_height (surface_),
+                     GDK_RGB_DITHER_NONE, 0, 0);
+#endif // GTK_CHECK_VERSION (3,10,0)
+
+    // #if GTK_CHECK_VERSION (3,0,0)
+    //       cairo_surface_t* surface_p = cairo_get_target (context_p);
+    //       ACE_ASSERT (surface_p);
+    //       cairo_surface_flush (surface_p);
+    //       //cairo_surface_write_to_png (surface_p,
+    //       //                            ACE_TEXT_ALWAYS_CHAR ("acestream_module gtk_cairo_out.png"));
+    // #endif // GTK_CHECK_VERSION (3,0,0)
+  } // end IF
 
 #if GTK_CHECK_VERSION (4,0,0)
   gdk_draw_context_end_frame (GDK_DRAW_CONTEXT (drawingContext_));
@@ -1432,4 +1642,69 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 
 error:
   ;
+}
+
+template <ACE_SYNCH_DECL,
+          typename TimePolicyType,
+          typename ConfigurationType,
+          typename ControlMessageType,
+          typename DataMessageType,
+          typename SessionMessageType,
+          typename SessionDataType,
+          typename SessionDataContainerType,
+          typename TimerManagerType,
+          typename MediaType,
+          typename ValueType,
+          enum Common_Math_FFT_AlgorithmType AlgorithmType>
+ACE_UINT32
+Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
+                                                  TimePolicyType,
+                                                  ConfigurationType,
+                                                  ControlMessageType,
+                                                  DataMessageType,
+                                                  SessionMessageType,
+                                                  SessionDataType,
+                                                  SessionDataContainerType,
+                                                  TimerManagerType,
+                                                  MediaType,
+                                                  ValueType,
+                                                  AlgorithmType>::intensity_to_argb (double intensity_in)
+{
+  STREAM_TRACE (ACE_TEXT ("Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::intensity_to_argb"));
+
+  if (intensity_in < 0.0) intensity_in = 0.0;
+  if (intensity_in > 1.0) intensity_in = 1.0;
+
+  ACE_UINT8 r = 0, g = 0, b = 0;
+
+  if (intensity_in < 0.25)
+  {
+    // Black -> Deep Blue
+    b = (ACE_UINT8)(intensity_in / 0.25 * 255);
+  } // end IF
+  else if (intensity_in < 0.5)
+  {
+    // Deep Blue -> Purple/Magenta
+    double t = (intensity_in - 0.25) / 0.25;
+    r = (ACE_UINT8)(t * 255);
+    b = 255;
+  } // end ELSE IF
+  else if (intensity_in < 0.75)
+  {
+    // Magenta -> Orange/Red
+    double t = (intensity_in - 0.5) / 0.25;
+    r = 255;
+    b = (ACE_UINT8)((1.0 - t) * 255);
+    g = (ACE_UINT8)(t * 128);
+  } // end ELSE IF
+  else
+  {
+    // Orange -> Bright Yellow/White
+    double t = (intensity_in - 0.75) / 0.25;
+    r = 255;
+    g = (ACE_UINT8)(128 + t * 127);
+    b = (ACE_UINT8)(t * 255);
+  } // end ELSE
+
+  return (0xFF << 24) | (r << 16) | (g << 8) | b;
 }

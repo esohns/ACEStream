@@ -95,7 +95,7 @@ Stream_Module_Vis_GTK_Cairo_T<ACE_SYNCH_USE,
     cairo_surface_destroy (surface_);
 #else
     g_object_unref (surface_);
-#endif // GTK_CHECK_VERSION(3,10,0)
+#endif // GTK_CHECK_VERSION (3,10,0)
 #if GTK_CHECK_VERSION (4,0,0)
   if (drawingContext_)
     g_object_unref (drawingContext_);
@@ -136,7 +136,7 @@ Stream_Module_Vis_GTK_Cairo_T<ACE_SYNCH_USE,
       cairo_surface_destroy (surface_);
 #else
       g_object_unref (surface_);
-#endif // GTK_CHECK_VERSION(3,10,0)
+#endif // GTK_CHECK_VERSION (3,10,0)
     surface_ = NULL;
 
 #if GTK_CHECK_VERSION (4,0,0)
@@ -389,7 +389,7 @@ Stream_Module_Vis_GTK_Cairo_T<ACE_SYNCH_USE,
                 ACE_TEXT_ALWAYS_CHAR ("rowstride"),  &row_stride_2,
                 ACE_TEXT_ALWAYS_CHAR ("n-channels"), &n_channels_2,
                 NULL);
-#endif // GTK_CHECK_VERSION
+#endif // GTK_CHECK_VERSION // (3,10,0)
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   ACE_ASSERT ((resolution_s.cx <= static_cast<LONG> (width_2)) && (resolution_s.cy <= static_cast<LONG> (height_2)));
 #else

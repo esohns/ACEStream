@@ -130,7 +130,7 @@ class Stream_Module_Vis_GTK_Cairo_T
   cairo_surface_t* surface_; // target-
 #else
   GdkPixbuf*       surface_; // target-
-#endif // GTK_CHECK_VERSION
+#endif // GTK_CHECK_VERSION (3,10,0)
   ACE_Thread_Mutex surfaceLock_; // support resizing the window
 #if GTK_CHECK_VERSION (4,0,0)
   GdkCairoContext* drawingContext_;

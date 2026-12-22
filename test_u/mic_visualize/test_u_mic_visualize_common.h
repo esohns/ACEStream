@@ -573,12 +573,18 @@ struct Test_U_MicVisualize_StreamConfiguration
    , renderer (STREAM_DEVICE_RENDERER_INVALID)
    , sourceType (MICVISUALIZE_SOURCE_INVALID)
    , displayAnalyzer (true)
+#if defined (PROJECTM_SUPPORT)
+   , displayProjectM (true)
+#endif // PROJECTM_SUPPORT
   {}
 
   enum Stream_Device_Capturer         capturer;
   enum Stream_Device_Renderer         renderer;
   enum Test_U_MicVisualize_SourceType sourceType;
   bool                                displayAnalyzer;
+#if defined (PROJECTM_SUPPORT)
+  bool                                displayProjectM;
+#endif // PROJECTM_SUPPORT
 };
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -789,6 +795,7 @@ struct Test_U_GLUT_CBData
 {
   Test_U_GLUT_CBData ()
    : fft (NULL)
+   , fftValuesAreFloat (false)
    , lock (NULL)
    , windowId (0)
    , wireframe (false)
@@ -804,6 +811,7 @@ struct Test_U_GLUT_CBData
 
   // canvas
   Common_Math_FFT_t*                                  fft;
+  bool                                                fftValuesAreFloat;
   ACE_Thread_Mutex*                                   lock; // protect fft handle
 
   // window

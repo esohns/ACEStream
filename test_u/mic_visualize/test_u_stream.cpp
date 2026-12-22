@@ -418,6 +418,8 @@ Test_U_DirectShow_Stream::load (Stream_ILayout* layout_in,
   } // end IF
 
 #if defined (PROJECTM_SUPPORT)
+  if (unlikely (!inherited::configuration_->configuration_->displayProjectM))
+    goto continue_;
   ++index_i;
 
 #if defined (FFMPEG_SUPPORT)
@@ -441,6 +443,7 @@ Test_U_DirectShow_Stream::load (Stream_ILayout* layout_in,
   ACE_ASSERT (module_p);
   layout_in->append (module_p, branch_p, index_i);
   module_p = NULL;
+continue_:
 #endif // PROJECTM_SUPPORT
 
   return true;
@@ -1083,7 +1086,7 @@ Test_U_MediaFoundation_Stream::start ()
   } // end SWITCH
 
   { ACE_GUARD (ACE_SYNCH_MUTEX, aGuard, inherited::lock_);
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
     result = mediaSession_->BeginGetEvent (this, NULL);
     if (FAILED (result))
     {
@@ -1093,7 +1096,7 @@ Test_U_MediaFoundation_Stream::start ()
                   ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
       goto error;
     } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
     // wait for MF_TOPOSTATUS_READY event
     deadline = COMMON_TIME_NOW + deadline;
@@ -2395,7 +2398,8 @@ Test_U_ALSA_Stream::load (Stream_ILayout* layout_in,
     if (add_display_branch_b)
       branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DISPLAY_NAME));
 #if defined (PROJECTM_SUPPORT)
-    branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DECODE_NAME));
+    if (inherited::configuration_->configuration_->displayProjectM)
+      branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DECODE_NAME));
 #endif // PROJECTM_SUPPORT
 
     Stream_IDistributorModule* idistributor_p =
@@ -2496,6 +2500,8 @@ Test_U_ALSA_Stream::load (Stream_ILayout* layout_in,
   } // end IF
 
 #if defined (PROJECTM_SUPPORT)
+  if (unlikely (!inherited::configuration_->configuration_->displayProjectM))
+    goto continue_;
   ++index_i;
 
 #if defined (SOX_SUPPORT)
@@ -2514,6 +2520,7 @@ Test_U_ALSA_Stream::load (Stream_ILayout* layout_in,
   ACE_ASSERT (module_p);
   layout_in->append (module_p, branch_p, index_i);
   module_p = NULL;
+continue_:
 #endif // PROJECTM_SUPPORT
 
   delete_out = true;

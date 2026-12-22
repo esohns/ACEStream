@@ -23,6 +23,8 @@
 
 #include "gtk/gtk.h"
 
+#include <vector>
+
 #include "ace/Global_Macros.h"
 #include "ace/Singleton.h"
 #include "ace/Synch_Traits.h"
@@ -183,9 +185,16 @@ class Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T
 #endif // GTK_CHECK_VERSION (4,0,0)
                          cairo_t*&); // return value: cairo context
 
+  ACE_UINT32 intensity_to_argb (double); // return value: ARGB color
+
   unsigned int                                    bufferedSamples_;
   struct acestream_visualization_gtk_cairo_cbdata CBData_;
   double                                          channelFactor_;
+#if GTK_CHECK_VERSION (3,10,0)
+  cairo_surface_t*                                surface_; // target-
+#else
+  GdkPixbuf*                                      surface_; // target-
+#endif // GTK_CHECK_VERSION (3,10,0)
 #if GTK_CHECK_VERSION (4,0,0)
   GdkCairoContext*                                drawingContext_;
 #endif // GTK_CHECK_VERSION (4,0,0)
@@ -199,11 +208,14 @@ class Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T
   double                                          scaleFactorX_2;
   double                                          scaleFactorY_;
   double                                          scaleFactorY_2;
+
   int                                             halfHeight_;
   int                                             height_;
   int                                             width_;
 
   Common_Math_FFT_SampleIterator_T<ValueType>     sampleIterator_;
+
+  std::vector<int>                                y_bin_map_;
 };
 
 // include template definition
