@@ -237,9 +237,7 @@ test_u_glut_draw (void)
   struct Test_U_GLUT_CBData* cb_data_p =
     static_cast<struct Test_U_GLUT_CBData*> (glutGetWindowData ());
   ACE_ASSERT (cb_data_p);
-  float y_factor_f =
-    cb_data_p->fftValuesAreFloat ? static_cast<float> (std::numeric_limits<ACE_INT16>::max ())
-                                 : 1.0f;
+  float y_factor_f = 1.0f;
 
   // collect fft data
   if (unlikely (!cb_data_p->lock))
@@ -249,6 +247,11 @@ test_u_glut_draw (void)
   cb_data_p->lock->acquire ();
   if (likely (cb_data_p->fft))
   {
+    typename Common_Math_FFT_t::ITERATOR_T sample_iterator =
+      cb_data_p->fft->Iterator ();
+    if (sample_iterator.isFloatingPointFormat_)
+      y_factor_f = static_cast<float> (Common_Tools::max<ACE_UINT64> (2, true));
+
     spectrum_0 = cb_data_p->fft->Spectrum (0, false); // normalize ?
     spectrum_1 = cb_data_p->fft->Spectrum (1, false); // normalize ?
   } // end IF

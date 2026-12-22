@@ -2001,10 +2001,6 @@ do_work (int argc_in,
 
 #if defined (GLUT_SUPPORT)
     ACE_ASSERT (GLUT_CBData_p);
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-#else
-    GLUT_CBData_p->fftValuesAreFloat = usePipewire_in;
-#endif // ACE_WIN32 || ACE_WIN64
     GLUT_CBData_p->wireframe = false;
 
     GLUT_CBData_p->camera.position_.x = 0.0f;

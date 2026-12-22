@@ -291,7 +291,8 @@ Test_U_DirectShow_Stream::load (Stream_ILayout* layout_in,
     if (add_save_branch_b)
       branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_SAVE_NAME));
 #if defined (PROJECTM_SUPPORT)
-    branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DECODE_NAME));
+    if (unlikely (inherited::configuration_->configuration_->displayProjectM))
+      branches_a.push_back (ACE_TEXT_ALWAYS_CHAR (STREAM_SUBSTREAM_DECODE_NAME));
 #endif // PROJECTM_SUPPORT
     Stream_IDistributorModule* idistributor_p =
       dynamic_cast<Stream_IDistributorModule*> (module_p->writer ());

@@ -795,7 +795,6 @@ struct Test_U_GLUT_CBData
 {
   Test_U_GLUT_CBData ()
    : fft (NULL)
-   , fftValuesAreFloat (false)
    , lock (NULL)
    , windowId (0)
    , wireframe (false)
@@ -811,7 +810,6 @@ struct Test_U_GLUT_CBData
 
   // canvas
   Common_Math_FFT_t*                                  fft;
-  bool                                                fftValuesAreFloat;
   ACE_Thread_Mutex*                                   lock; // protect fft handle
 
   // window
