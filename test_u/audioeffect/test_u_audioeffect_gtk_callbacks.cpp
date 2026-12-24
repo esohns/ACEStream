@@ -19,7 +19,7 @@
  ***************************************************************************/
 #include "stdafx.h"
 
-#include "test_u_audioeffect_callbacks.h"
+#include "test_u_audioeffect_gtk_callbacks.h"
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #include "Dmo.h"
@@ -123,7 +123,7 @@ extern "C"
 #include "test_u_audioeffect_common.h"
 #include "test_u_audioeffect_common_modules.h"
 #include "test_u_audioeffect_defines.h"
-#include "test_u_audioeffect_gl_callbacks.h"
+#include "test_u_audioeffect_gtk_gl_callbacks.h"
 #include "test_u_audioeffect_stream.h"
 
 // global variables
@@ -9353,21 +9353,27 @@ radiobutton_2d_toggled_cb (GtkToggleButton* toggleButton_in,
       GTK_RADIO_BUTTON (gtk_builder_get_object ((*iterator).second.second,
                                                 ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_RADIOBUTTON_OSCILLOSCOPE_NAME)));
   ACE_ASSERT (radio_button_p);
+  GtkRadioButton* radio_button_2 =
+      GTK_RADIO_BUTTON (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_RADIOBUTTON_SPECTRUM_NAME)));
+  ACE_ASSERT (radio_button_2);
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
     { ACE_ASSERT ((*directshow_modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration);
       (*directshow_modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode =
-          (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
-                                                                : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM);
+        (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
+                                                              : (radio_button_2 == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM
+                                                                                                                      : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM));
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
     { ACE_ASSERT ((*mediafoundation_modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration);
       (*mediafoundation_modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode =
-          (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
-                                                                : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM);
+        (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
+                                                              : (radio_button_2 == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM
+                                                                                                                      : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM));
       break;
     }
     default:
@@ -9381,8 +9387,9 @@ radiobutton_2d_toggled_cb (GtkToggleButton* toggleButton_in,
 #else
   ACE_ASSERT ((*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration);
   (*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode =
-      (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
-                                                            : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM);
+    (radio_button_p == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE
+                                                          : (radio_button_2 == GTK_RADIO_BUTTON (toggleButton_in) ? STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM
+                                                                                                                  : STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM));
 #endif // ACE_WIN32 || ACE_WIN64
 } // radiobutton_2d_toggled_cb
 

@@ -98,9 +98,6 @@
 #include "test_u_defines.h"
 #include "test_u_tools.h"
 
-#if defined (GTK_SUPPORT)
-#include "test_u_audioeffect_callbacks.h"
-#endif // GTK_SUPPORT
 #include "test_u_audioeffect_common.h"
 #include "test_u_audioeffect_common_modules.h"
 #include "test_u_audioeffect_defines.h"
@@ -108,6 +105,9 @@
 #include "test_u_audioeffect_module_eventhandler.h"
 #include "test_u_audioeffect_signalhandler.h"
 #include "test_u_audioeffect_stream.h"
+#if defined (GTK_SUPPORT)
+#include "test_u_audioeffect_gtk_callbacks.h"
+#endif // GTK_SUPPORT
 
 const char stream_name_string_[] = ACE_TEXT_ALWAYS_CHAR ("AudioEffectStream");
 

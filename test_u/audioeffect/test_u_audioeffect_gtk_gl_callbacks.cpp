@@ -19,7 +19,7 @@
  ***************************************************************************/
 #include "stdafx.h"
 
-#include "test_u_audioeffect_gl_callbacks.h"
+#include "test_u_audioeffect_gtk_gl_callbacks.h"
 
 #if defined (GLEW_SUPPORT)
 #include "GL/glew.h"

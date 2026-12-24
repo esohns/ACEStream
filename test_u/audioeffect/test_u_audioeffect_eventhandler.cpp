@@ -40,11 +40,11 @@
 #include "test_u_gtk_common.h"
 #endif // GTK_SUPPORT
 
-#if defined (GTK_SUPPORT)
-#include "test_u_audioeffect_callbacks.h"
-#endif // GTK_SUPPORT
 #include "test_u_audioeffect_common.h"
 #include "test_u_audioeffect_defines.h"
+#if defined (GTK_SUPPORT)
+#include "test_u_audioeffect_gtk_callbacks.h"
+#endif // GTK_SUPPORT
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 Test_U_AudioEffect_DirectShow_EventHandler::Test_U_AudioEffect_DirectShow_EventHandler (

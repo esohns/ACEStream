@@ -144,13 +144,13 @@ endif (WIN32)
 if (GTK_SUPPORT)
  set (${EXECUTABLE}_EXE_SRCS
       ${${EXECUTABLE}_EXE_SRCS}
-      test_u_audioeffect_callbacks.cpp
-      test_u_audioeffect_callbacks.h)
+      test_u_audioeffect_gtk_callbacks.cpp
+      test_u_audioeffect_gtk_callbacks.h)
  if (GTKGL_SUPPORT)
   set (${EXECUTABLE}_EXE_SRCS
        ${${EXECUTABLE}_EXE_SRCS}
-       test_u_audioeffect_gl_callbacks.cpp
-       test_u_audioeffect_gl_callbacks.h)
+       test_u_audioeffect_gtk_gl_callbacks.cpp
+       test_u_audioeffect_gtk_gl_callbacks.h)
  endif (GTKGL_SUPPORT)
 endif (GTK_SUPPORT)
 if (WXWIDGETS_SUPPORT)

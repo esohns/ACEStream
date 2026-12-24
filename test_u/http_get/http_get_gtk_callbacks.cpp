@@ -19,7 +19,7 @@
  ***************************************************************************/
 #include "stdafx.h"
 
-#include "http_get_callbacks.h"
+#include "http_get_gtk_callbacks.h"
 
 #include "gmodule.h"
 

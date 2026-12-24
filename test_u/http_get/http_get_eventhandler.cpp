@@ -35,7 +35,7 @@
 
 #include "http_get_common.h"
 #if defined (GTK_SUPPORT)
-#include "http_get_callbacks.h"
+#include "http_get_gtk_callbacks.h"
 #endif // GTK_SUPPORT
 
 HTTPGet_EventHandler::HTTPGet_EventHandler (struct HTTPGet_UI_CBData* CBData_in,

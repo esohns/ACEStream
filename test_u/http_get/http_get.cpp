@@ -71,9 +71,6 @@
 
 #include "test_u_defines.h"
 
-#if defined (GTK_SUPPORT)
-#include "http_get_callbacks.h"
-#endif // GTK_SUPPORT
 #include "http_get_common.h"
 #include "http_get_connection_manager_common.h"
 #include "http_get_defines.h"
@@ -81,12 +78,15 @@
 #include "http_get_module_eventhandler.h"
 #include "http_get_signalhandler.h"
 #include "http_get_stream.h"
+#if defined (GTK_SUPPORT)
+#include "http_get_gtk_callbacks.h"
+#endif // GTK_SUPPORT
 
 const char stream_name_string_[] = ACE_TEXT_ALWAYS_CHAR ("Stream");
 const char stream_name_string_2[] = ACE_TEXT_ALWAYS_CHAR ("NetworkStream");
 
 void
-do_printUsage (const std::string& programName_in)
+do_print_usage (const std::string& programName_in)
 {
   STREAM_TRACE (ACE_TEXT ("::do_printUsage"));
 
@@ -169,28 +169,28 @@ do_printUsage (const std::string& programName_in)
 }
 
 bool
-do_processArguments (int argc_in,
-                     ACE_TCHAR** argv_in, // cannot be const...
-                     unsigned int& bufferSize_out,
+do_process_arguments (int argc_in,
+                      ACE_TCHAR** argv_in, // cannot be const...
+                      unsigned int& bufferSize_out,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-                     bool& showConsole_out,
+                      bool& showConsole_out,
 #endif // ACE_WIN32 || ACE_WIN64
-                     bool& debugParser_out,
-                     std::string& outputFileName_out,
-                     std::string& interfaceDefinitionFile_out,
-                     std::string& hostName_out,
-                     bool& logToFile_out,
-                     unsigned short& port_out,
-                     bool& useReactor_out,
-                     unsigned int& statisticReportingInterval_out,
-                     bool& traceInformation_out,
-                     std::string& URL_out,
-                     bool& printVersionAndExit_out,
-                     unsigned int& numberOfDispatchThreads_out,
-                     ACE_INET_Addr& remoteHost_out,
-                     bool& useSSL_out)
+                      bool& debugParser_out,
+                      std::string& outputFileName_out,
+                      std::string& interfaceDefinitionFile_out,
+                      std::string& hostName_out,
+                      bool& logToFile_out,
+                      unsigned short& port_out,
+                      bool& useReactor_out,
+                      unsigned int& statisticReportingInterval_out,
+                      bool& traceInformation_out,
+                      std::string& URL_out,
+                      bool& printVersionAndExit_out,
+                      unsigned int& numberOfDispatchThreads_out,
+                      ACE_INET_Addr& remoteHost_out,
+                      bool& useSSL_out)
 {
-  STREAM_TRACE (ACE_TEXT ("::do_processArguments"));
+  STREAM_TRACE (ACE_TEXT ("::do_process_arguments"));
 
   std::string working_directory =
     Common_File_Tools::getWorkingDirectory ();
@@ -431,12 +431,12 @@ do_processArguments (int argc_in,
 }
 
 void
-do_initializeSignals (bool useReactor_in,
-                      bool allowUserRuntimeConnect_in,
-                      ACE_Sig_Set& signals_out,
-                      ACE_Sig_Set& ignoredSignals_out)
+do_initialize_signals (bool useReactor_in,
+                       bool allowUserRuntimeConnect_in,
+                       ACE_Sig_Set& signals_out,
+                       ACE_Sig_Set& ignoredSignals_out)
 {
-  STREAM_TRACE (ACE_TEXT ("::do_initializeSignals"));
+  STREAM_TRACE (ACE_TEXT ("::do_initialize_signals"));
 
   int result = -1;
 
@@ -855,7 +855,7 @@ clean:
 #endif // GTK_USE
 }
 
-COMMON_DEFINE_PRINTVERSION_FUNCTION (do_printVersion, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
+COMMON_DEFINE_PRINTVERSION_FUNCTION (do_print_version, STREAM_MAKE_VERSION_STRING_VARIABLE (programName_in, ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_VERSION_FULL), version_string), version_string)
 
 int
 ACE_TMAIN (int argc_in,
@@ -863,7 +863,7 @@ ACE_TMAIN (int argc_in,
 {
   STREAM_TRACE (ACE_TEXT ("::main"));
 
-  int result;
+  int result = EXIT_FAILURE, result_2;
 
   unsigned int buffer_size;
   bool debug_parser;
@@ -913,11 +913,12 @@ ACE_TMAIN (int argc_in,
   // step0: initialize
   // *PORTABILITY*: on Windows, initialize ACE
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-  result = ACE::init ();
-  if (result == -1)
+  result_2 = ACE::init ();
+  if (result_2 == -1)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE::init(): \"%m\", aborting\n")));
+
     return EXIT_FAILURE;
   } // end IF
 #endif // ACE_WIN32 || ACE_WIN64
@@ -929,12 +930,13 @@ ACE_TMAIN (int argc_in,
 #endif // VALGRIND_USE
 
   // step0: process profile
-  result = process_profile.start ();
-  if (result == -1)
+  result_2 = process_profile.start ();
+  if (result_2 == -1)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE_Profile_Timer::start(): \"%m\", aborting\n")));
-    goto error;
+
+    goto clean;
   } // end IF
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
@@ -943,7 +945,7 @@ ACE_TMAIN (int argc_in,
 #else
   Common_Tools::initialize (false); // RNG ?
 #endif // ACE_WIN32 || ACE_WIN64
-  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR (argv_in[0]));
+  Common_File_Tools::initialize (ACE_TEXT_ALWAYS_CHAR ("http_get"));
 
 #if defined (GTK_USE)
   gtk_manager_p =
@@ -972,7 +974,7 @@ ACE_TMAIN (int argc_in,
   UI_file_path += ACE_TEXT_ALWAYS_CHAR (HTTPGET_UI_DEFINITION_FILE_NAME);
   log_to_file = false;
   use_reactor =
-      (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
+    (COMMON_EVENT_DEFAULT_DISPATCH == COMMON_EVENT_DISPATCH_REACTOR);
   statistic_reporting_interval =
     STREAM_DEFAULT_STATISTIC_REPORTING_INTERVAL_S;
   trace_information = false;
@@ -982,31 +984,31 @@ ACE_TMAIN (int argc_in,
   ACE_OS::memset (&elapsed_rusage, 0, sizeof (elapsed_rusage));
 
   // step1b: parse/process/validate configuration
-  if (!do_processArguments (argc_in,
-                            argv_in,
-                            buffer_size,
+  if (!do_process_arguments (argc_in,
+                             argv_in,
+                             buffer_size,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-                            show_console,
+                             show_console,
 #endif // ACE_WIN32 || ACE_WIN64
-                            debug_parser,
-                            output_file_path,
-                            UI_file_path,
-                            host_name,
-                            log_to_file,
-                            port,
-                            use_reactor,
-                            statistic_reporting_interval,
-                            trace_information,
-                            URL,
-                            print_version_and_exit,
-                            number_of_dispatch_threads,
-                            remote_host,
-                            use_SSL))
+                             debug_parser,
+                             output_file_path,
+                             UI_file_path,
+                             host_name,
+                             log_to_file,
+                             port,
+                             use_reactor,
+                             statistic_reporting_interval,
+                             trace_information,
+                             URL,
+                             print_version_and_exit,
+                             number_of_dispatch_threads,
+                             remote_host,
+                             use_SSL))
   {
     // help the user: print usage instructions
-    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+    do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
-    goto error;
+    goto clean;
   } // end IF
 
   // step1c: validate arguments
@@ -1017,30 +1019,21 @@ ACE_TMAIN (int argc_in,
   if (NET_STREAM_MAX_MESSAGES)
     ACE_DEBUG ((LM_WARNING,
                 ACE_TEXT ("limiting the number of message buffers could (!) lead to deadlocks --> make sure you know what you are doing...\n")));
-  if ((!UI_file_path.empty () &&
-       !Common_File_Tools::isReadable (UI_file_path))                      ||
+  if ((!UI_file_path.empty () && !Common_File_Tools::isReadable (UI_file_path)) ||
       (host_name.empty () && URL.empty ()))
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("invalid arguments, aborting\n")));
 
     // help the user: print usage instructions
-    do_printUsage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+    do_print_usage (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
 
-    goto error;
+    goto clean;
   } // end IF
   if (number_of_dispatch_threads == 0)
     number_of_dispatch_threads = 1;
 
-  // step2: run program ?
-  if (print_version_and_exit)
-  {
-    do_printVersion (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
-
-    goto done;
-  } // end IF
-
-  // step3: initialize logging and/or tracing
+  // step2: initialize logging and/or tracing
   if (log_to_file)
     log_file_name = Common_Log_Tools::getLogFilename (ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_NAME),
                                                       ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
@@ -1054,14 +1047,24 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Log_Tools::initialize(), aborting\n")));
 
-    goto error;
+    goto clean;
+  } // end IF
+
+  // step3: run program ?
+  if (print_version_and_exit)
+  {
+    do_print_version (ACE_TEXT_ALWAYS_CHAR (ACE::basename (argv_in[0], ACE_DIRECTORY_SEPARATOR_CHAR)));
+
+    result = EXIT_SUCCESS;
+
+    goto done;
   } // end IF
 
   // step4: pre-initialize signal handling
-  do_initializeSignals (use_reactor,
-                        true, // allow SIGUSR1/SIGBREAK
-                        signal_set,
-                        ignored_signal_set);
+  do_initialize_signals (use_reactor,
+                         true, // allow SIGUSR1/SIGBREAK
+                         signal_set,
+                         ignored_signal_set);
   if (!Common_Signal_Tools::preInitialize (signal_set,
                                            (use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
                                                         : COMMON_SIGNAL_DISPATCH_PROACTOR),
@@ -1073,9 +1076,7 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_Signal_Tools::preInitialize(), aborting\n")));
 
-    Common_Log_Tools::finalize ();
-
-    goto error;
+    goto clean;
   } // end IF
 
   // step5: set process resource limits
@@ -1087,13 +1088,7 @@ ACE_TMAIN (int argc_in,
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to Common_OS_Tools::setResourceLimits(), aborting\n")));
 
-    Common_Signal_Tools::finalize ((use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
-                                                : COMMON_SIGNAL_DISPATCH_PROACTOR),
-                                   previous_signal_actions,
-                                   previous_signal_mask);
-    Common_Log_Tools::finalize ();
-
-    goto error;
+    goto clean;
   } // end IF
 
   // step6: initialize configuration
@@ -1110,9 +1105,9 @@ ACE_TMAIN (int argc_in,
   ui_cb_data.configuration->GTKConfiguration.argv = argv_in;
   ui_cb_data.configuration->GTKConfiguration.CBData = &ui_cb_data;
   ui_cb_data.configuration->GTKConfiguration.eventHooks.finiHook =
-      idle_finalize_ui_cb;
+    idle_finalize_ui_cb;
   ui_cb_data.configuration->GTKConfiguration.eventHooks.initHook =
-      idle_initialize_ui_cb;
+    idle_initialize_ui_cb;
   ui_cb_data.configuration->GTKConfiguration.definition = &gtk_ui_definition;
   state_p->builders[ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN)] =
     std::make_pair (UI_file_path, static_cast<GtkBuilder*> (NULL));
@@ -1150,6 +1145,8 @@ continue_:
               ACE_TEXT ("total working time (h:m:s.us): \"%s\"...\n"),
               ACE_TEXT (working_time_string.c_str ())));
 
+  result = EXIT_SUCCESS;
+
 done:
   process_profile.stop ();
 
@@ -1157,19 +1154,13 @@ done:
   elapsed_time.real_time = 0.0;
   elapsed_time.user_time = 0.0;
   elapsed_time.system_time = 0.0;
-  result = process_profile.elapsed_time (elapsed_time);
-  if (result == -1)
+  result_2 = process_profile.elapsed_time (elapsed_time);
+  if (result_2 == -1)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE_Profile_Timer::elapsed_time: \"%m\", aborting\n")));
 
-    Common_Signal_Tools::finalize ((use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
-                                                : COMMON_SIGNAL_DISPATCH_PROACTOR),
-                                   previous_signal_actions,
-                                   previous_signal_mask);
-    Common_Log_Tools::finalize ();
-
-    goto error;
+    goto clean;
   } // end IF
   process_profile.elapsed_rusage (elapsed_rusage);
   user_time.set (elapsed_rusage.ru_utime);
@@ -1208,6 +1199,9 @@ done:
               elapsed_rusage.ru_nivcsw));
 #endif // ACE_WIN32 || ACE_WIN64
 
+  result = EXIT_SUCCESS;
+
+clean:
   // step9: clean up
   Common_Signal_Tools::finalize ((use_reactor ? COMMON_SIGNAL_DISPATCH_REACTOR
                                               : COMMON_SIGNAL_DISPATCH_PROACTOR),
@@ -1218,25 +1212,11 @@ done:
 
   // *PORTABILITY*: on Windows, finalize ACE
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-  result = ACE::fini ();
-  if (result == -1)
+  result_2 = ACE::fini ();
+  if (result_2 == -1)
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to ACE::fini(): \"%m\", continuing\n")));
 #endif // ACE_WIN32 || ACE_WIN64
 
-  return EXIT_SUCCESS;
-
-error:
-  Common_Tools::finalize ();
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-  result = ACE::fini ();
-  if (result == -1)
-  {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to ACE::fini(): \"%m\", aborting\n")));
-    return EXIT_FAILURE;
-  } // end IF
-#endif // ACE_WIN32 || ACE_WIN64
-
-  return EXIT_FAILURE;
+  return result;
 } // end main

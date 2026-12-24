@@ -1598,9 +1598,10 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
     ACE_UNUSED_ARG (context_p);
 
     // sanity check(s)
-    ACE_ASSERT (inherited::configuration_);
+    // ACE_ASSERT (inherited::configuration_);
     ACE_ASSERT (surface_);
-    GdkWindow* window_h = inherited4::convert (inherited::configuration_->window);
+    GdkWindow* window_h = cbdata_p->window;
+      // inherited3::convert (inherited::configuration_->window);
     ACE_ASSERT (window_h);
 
     gdk_draw_pixbuf (GDK_DRAWABLE (window_h),

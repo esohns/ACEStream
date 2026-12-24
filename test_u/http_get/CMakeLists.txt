@@ -95,8 +95,8 @@ set (${EXECUTABLE}_EXE_SRCS
 if (GTK_SUPPORT)
  set (${EXECUTABLE}_EXE_SRCS
       ${${EXECUTABLE}_EXE_SRCS}
-      http_get_callbacks.cpp
-      http_get_callbacks.h)
+      http_get_gtk_callbacks.cpp
+      http_get_gtk_callbacks.h)
 endif (GTK_SUPPORT)
 
 if (UNIX)
