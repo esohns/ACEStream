@@ -27,11 +27,13 @@
       "name": "pdcurses",
       "platform": "windows"
     },
+    "qt",
     "sdl3",
     "stb",
     "tinyobjloader",
     "vulkan",
     "vulkan-utility-libraries",
+    "wxwidgets",
     "box2d",
     {
       "name": "directx-headers",
