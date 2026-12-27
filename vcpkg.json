@@ -27,6 +27,7 @@
       "name": "pdcurses",
       "platform": "windows"
     },
+    "sdl3",
     "stb",
     "tinyobjloader",
     "vulkan",
