@@ -5,6 +5,9 @@ if (UNIX)
  if (GTK_SUPPORT) # *NOTE*: _SUPPORT, not _USE !
   include (SetGTKVersion)
  endif (GTK_SUPPORT)
+ if (QT_SUPPORT) # *NOTE*: _SUPPORT, not _USE !
+  include (SetQTVersion)
+ endif (QT_SUPPORT)
 endif (UNIX)
 
 add_library (${PROJECT_NAME}_Miscellaneous STATIC "")

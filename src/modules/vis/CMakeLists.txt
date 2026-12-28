@@ -25,6 +25,9 @@ include (SetUIFramework)
 if (GTK_SUPPORT) # *NOTE*: _SUPPORT, not _USE !
  include (SetGTKVersion)
 endif (GTK_SUPPORT)
+if (QT_SUPPORT) # *NOTE*: _SUPPORT, not _USE !
+ include (SetQTVersion)
+endif (QT_SUPPORT)
 
 if (WIN32)
  set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../lib/scripts")

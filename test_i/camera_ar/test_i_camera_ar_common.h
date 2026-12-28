@@ -21,10 +21,6 @@
 #ifndef TEST_I_CAMERA_AR_COMMON_H
 #define TEST_I_CAMERA_AR_COMMON_H
 
-#include <list>
-#include <map>
-#include <string>
-
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 #include "BaseTyps.h"
 #include "OAIdl.h"
@@ -51,6 +47,10 @@ extern "C"
 #endif // __cplusplus
 #endif // FFMPEG_SUPPORT
 #endif // ACE_WIN32 || ACE_WIN64
+
+#include <list>
+#include <map>
+#include <string>
 
 #include "ace/Synch_Traits.h"
 

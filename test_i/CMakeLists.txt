@@ -24,10 +24,9 @@ include (SetUIFramework)
 if (GTK_SUPPORT)
  include (SetGTKVersion)
 endif (GTK_SUPPORT)
-
-if (UNIX)
-# add_link_options ("LINKER:--as-needed")
-endif (UNIX)
+if (QT_SUPPORT)
+ include (SetQTVersion)
+endif (QT_SUPPORT)
 
 add_library (${PROJECT_NAME}_Test_I STATIC "")
 set_property (TARGET ${PROJECT_NAME}_Test_I PROPERTY FOLDER "test_i")
