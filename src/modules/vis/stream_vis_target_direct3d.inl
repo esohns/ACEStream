@@ -36,6 +36,10 @@
 #include "ace/OS.h"
 
 #include "common_file_tools.h"
+#if defined (DIRECTXSDK_SUPPORT)
+#include "common_image_tools.h"
+#endif // DIRECTXSDK_SUPPORT
+
 #include "common_ui_tools.h"
 
 #include "stream_macros.h"
@@ -399,7 +403,7 @@ error:
   if (d3d_surface_2)
     d3d_surface_2->Release ();
 
-  notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 }
 
 template <ACE_SYNCH_DECL,
@@ -1329,13 +1333,13 @@ Stream_Vis_Target_Direct3D_T<ACE_SYNCH_USE,
     {
       case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
       {
-        if (InlineIsEqualGUID (subType_in, libacestream_vis_directshow_format_transformations[i].subtype))
+        if (InlineIsEqualGUID (subType_in, libacestream_vis_directshow_format_transformations[i].subType))
           return true;
         break;
       }
       case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
       {
-        if (InlineIsEqualGUID (subType_in, libacestream_vis_mediafoundation_format_transformations[i].subtype))
+        if (InlineIsEqualGUID (subType_in, libacestream_vis_mediafoundation_format_transformations[i].subType))
           return true;
         break;
       }
@@ -1384,7 +1388,7 @@ Stream_Vis_Target_Direct3D_T<ACE_SYNCH_USE,
     //switch (mediaFramework_)
     //{
       //case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
-        return VFW_E_NO_MORE_TYPES;
+        return VFW_S_NO_MORE_ITEMS;
     //  case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
     //    return MF_E_NO_MORE_TYPES;
     //  default:
@@ -1403,13 +1407,13 @@ Stream_Vis_Target_Direct3D_T<ACE_SYNCH_USE,
   //  case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
   //  {
       subType_out =
-        libacestream_vis_directshow_format_transformations[index_in].subtype;
+        libacestream_vis_directshow_format_transformations[index_in].subType;
   //    break;
   //  }
   //  case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
   //  {
   //    subType_out =
-  //      libacestream_vis_mediafoundation_format_transformations[index_in].subtype;
+  //      libacestream_vis_mediafoundation_format_transformations[index_in].subType;
   //    break;
   //  }
   //  default:
@@ -1856,7 +1860,7 @@ Stream_Vis_DirectShow_Target_Direct3D_T<ACE_SYNCH_USE,
                 ACE_TEXT (Common_Error_Tools::errorToString (result, false, false).c_str ())));
     goto error;
   } // end IF
-  unlock_rect = false;
+  unlock_rect_b = false;
 
   result =
     inherited::handle_->GetBackBuffer (0,
@@ -1920,7 +1924,7 @@ Stream_Vis_DirectShow_Target_Direct3D_T<ACE_SYNCH_USE,
   return;
 
 error:
-  if (unlock_rect)
+  if (unlock_rect_b)
   {
     result = d3d_surface_p->UnlockRect ();
     if (FAILED (result))
@@ -1934,7 +1938,7 @@ error:
   if (d3d_surface_2)
     d3d_surface_2->Release ();
 
-  notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, false);
 }
 
 //////////////////////////////////////////
@@ -2316,7 +2320,7 @@ error:
   if (media_buffer_p)
     media_buffer_p->Release ();
 
-  notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 }
 
 template <ACE_SYNCH_DECL,
@@ -2498,7 +2502,7 @@ error:
       if (COM_initialized)
         Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

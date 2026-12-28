@@ -80,9 +80,6 @@ class Stream_Vis_Target_Direct2D_T
   virtual void handleSessionMessage (SessionMessageType*&, // session message handle
                                      bool&);               // return value: pass message downstream ?
 
-  // implement Common_UI_IFullscreen
-  //virtual void toggle ();
-
  protected:
   // helper methods
   bool initialize_Direct2D (HWND,     // (target-) window handle

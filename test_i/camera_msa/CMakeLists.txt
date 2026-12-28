@@ -21,8 +21,8 @@ endif ()
 string (REPLACE ${CMAKE_SOURCE_DIR} "" BUILD_PATH_SUFFIX ${CMAKE_BINARY_DIR})
 string (SUBSTRING ${BUILD_PATH_SUFFIX} 1 -1 BUILD_PATH_SUFFIX)
 
-add_definitions (-DUNICODE)
-add_definitions (-D_UNICODE)
+#add_definitions (-DUNICODE)
+#add_definitions (-D_UNICODE)
 
 if (FFMPEG_SUPPORT)
  include_directories (${ffmpeg_INCLUDE_DIRS})

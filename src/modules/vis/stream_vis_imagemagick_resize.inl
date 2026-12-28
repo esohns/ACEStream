@@ -228,7 +228,7 @@ Stream_Visualization_ImageMagickResize_T<ACE_SYNCH_USE,
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Stream_MediaFramework_DirectShow_Tools::setResolution (targetResolution_,
-                                                         message_data_2.format);
+                                                         message_data_s.format);
 #else
   message_data_s.format.resolution = targetResolution_;
 #endif // ACE_WIN32 || ACE_WIN64
@@ -263,7 +263,7 @@ error:
     message_inout->release (); message_inout = NULL;
   } // end IF
 
-  this->notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 }
 
 template <ACE_SYNCH_DECL,

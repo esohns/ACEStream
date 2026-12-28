@@ -188,7 +188,7 @@ Stream_Vis_Target_Direct2D_T<ACE_SYNCH_USE,
   return;
 
 error:
-  notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 }
 
 template <ACE_SYNCH_DECL,
@@ -607,7 +607,7 @@ Stream_Vis_Target_Direct2D_T<ACE_SYNCH_USE,
           case 'F':
           case 'f':
           {
-            toggle ();
+            this->toggle ();
 
             break;
           }

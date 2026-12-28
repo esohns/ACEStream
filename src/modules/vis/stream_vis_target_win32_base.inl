@@ -240,7 +240,7 @@ Stream_Vis_Target_Win32_Base_T<ACE_SYNCH_USE,
   } // end WHILE
 
   if (unlikely (notify_))
-    notify (STREAM_SESSION_MESSAGE_ABORT);
+    this->notify (STREAM_SESSION_MESSAGE_ABORT, false);
 
   ACE_DEBUG ((LM_DEBUG,
               ACE_TEXT ("%s: spawned thread (id: %t, group id: %d) leaving\n"),

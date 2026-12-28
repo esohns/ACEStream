@@ -243,6 +243,7 @@ class Stream_Vis_DirectShow_Target_Direct3D_T
                                        MediaType> inherited;
 
  public:
+  typedef typename inherited::ISTREAM_T ISTREAM_T;
   Stream_Vis_DirectShow_Target_Direct3D_T (ISTREAM_T*); // stream handle
   inline virtual ~Stream_Vis_DirectShow_Target_Direct3D_T () {}
 
@@ -294,6 +295,7 @@ class Stream_Vis_MediaFoundation_Target_Direct3D_T
                                        MediaType> inherited;
 
  public:
+  typedef typename inherited::ISTREAM_T ISTREAM_T;
   Stream_Vis_MediaFoundation_Target_Direct3D_T (ISTREAM_T*); // stream handle
   inline virtual ~Stream_Vis_MediaFoundation_Target_Direct3D_T () {}
 
