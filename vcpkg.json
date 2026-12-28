@@ -27,7 +27,7 @@
       "name": "pdcurses",
       "platform": "windows"
     },
-    "qt",
+    "qtbase",
     "sdl3",
     "stb",
     "tinyobjloader",
