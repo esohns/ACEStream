@@ -1031,12 +1031,12 @@ Stream_Dev_Target_WASAPI_T<ACE_SYNCH_USE,
 
   ACE_ASSERT (!task_);
   task_ =
-    AvSetMmThreadCharacteristics (TEXT (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
+    AvSetMmThreadCharacteristicsA (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
                                   &task_index_i);
   if (unlikely (!task_))
   {
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristics(): \"%m\", aborting\n"),
+                ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristicsA(): \"%m\", aborting\n"),
                 inherited::mod_->name ()));
     result = -1;
     goto done;

@@ -796,12 +796,12 @@ Stream_Module_Delay_T<ACE_SYNCH_USE,
       DWORD task_index_i = 0;
       ACE_ASSERT (task_2_ == ACE_INVALID_HANDLE);
       task_2_ =
-        AvSetMmThreadCharacteristics (TEXT (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
-                                      &task_index_i);
+        AvSetMmThreadCharacteristicsA (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
+                                       &task_index_i);
       if (unlikely (!task_2_))
       {
         ACE_DEBUG ((LM_ERROR,
-                    ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristics(\"%s\"): \"%s\", aborting\n"),
+                    ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristicsA(\"%s\"): \"%s\", aborting\n"),
                     inherited::mod_->name (),
                     ACE_TEXT (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
                     ACE_TEXT (Common_Error_Tools::errorToString (::GetLastError (), false, false).c_str ())));
@@ -830,12 +830,12 @@ Stream_Module_Delay_T<ACE_SYNCH_USE,
     DWORD task_index_i = 0;
     ACE_ASSERT (task_ == ACE_INVALID_HANDLE);
     task_ =
-      AvSetMmThreadCharacteristics (TEXT (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
-                                    &task_index_i);
+      AvSetMmThreadCharacteristicsA (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
+                                     &task_index_i);
     if (unlikely (!task_))
     {
       ACE_DEBUG ((LM_ERROR,
-                  ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristics(\"%s\"): \"%s\", aborting\n"),
+                  ACE_TEXT ("%s: failed to AvSetMmThreadCharacteristicsA(\"%s\"): \"%s\", aborting\n"),
                   inherited::mod_->name (),
                   ACE_TEXT (STREAM_LIB_WASAPI_RENDER_DEFAULT_TASKNAME),
                   ACE_TEXT (Common_Error_Tools::errorToString (::GetLastError (), false, false).c_str ())));
