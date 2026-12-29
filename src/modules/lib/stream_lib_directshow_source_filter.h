@@ -131,7 +131,7 @@ class Stream_MediaFramework_DirectShow_Source_Filter_T
 
   virtual STDMETHODIMP SetProperties (struct _AllocatorProperties*,  // requested
                                       struct _AllocatorProperties*); // return value: actual
-  inline virtual STDMETHODIMP GetProperties (struct _AllocatorProperties* properties_out) { CheckPointer (properties_out, E_POINTER); ACE_ASSERT (configuration_); ACE_ASSERT (configuration_->allocatorProperties); *properties_out = *configuration_->allocatorProperties; return NOERROR; }
+  inline virtual STDMETHODIMP GetProperties (struct _AllocatorProperties* properties_out) { if (unlikely (!properties_out)) return E_POINTER; ACE_ASSERT (configuration_); ACE_ASSERT (configuration_->allocatorProperties); *properties_out = *configuration_->allocatorProperties; return NOERROR; }
   virtual STDMETHODIMP GetBuffer (IMediaSample**,  // return value: media sample handle
                                   REFERENCE_TIME*, // return value: start time
                                   REFERENCE_TIME*, // return value: end time

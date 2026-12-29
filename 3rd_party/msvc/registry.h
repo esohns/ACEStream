@@ -19,10 +19,10 @@ const DWORD CHARS_IN_GUID = 39;
 
 
 // Forward declares
-HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sDescription, const TCHAR *sThreadingModel);
+HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const CHAR *sDescription, const CHAR *sThreadingModel);
 HRESULT UnregisterObject(const GUID& guid);
-HRESULT CreateObjectKeyName(const GUID& guid, TCHAR *sName, DWORD cchMax);
-HRESULT SetKeyValue(HKEY hKey, const TCHAR *sName, const TCHAR *sValue);
+HRESULT CreateObjectKeyName(const GUID& guid, CHAR *sName, DWORD cchMax);
+HRESULT SetKeyValue(HKEY hKey, const CHAR *sName, const CHAR *sValue);
 
 
 ///////////////////////////////////////////////////////////////////////
@@ -34,12 +34,12 @@ HRESULT SetKeyValue(HKEY hKey, const TCHAR *sName, const TCHAR *sValue);
 // sThreadingMode: Threading model. e.g., "Both"
 ///////////////////////////////////////////////////////////////////////
 
-inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sDescription, const TCHAR *sThreadingModel)
+inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const CHAR *sDescription, const CHAR *sThreadingModel)
 {
     HKEY hKey = NULL;
     HKEY hSubkey = NULL;
 
-    TCHAR achTemp[MAX_PATH];
+    CHAR achTemp[MAX_PATH];
 
     // Create the name of the key from the object's CLSID
     HRESULT hr = CreateObjectKeyName(guid, achTemp, MAX_PATH);
@@ -47,9 +47,9 @@ inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sD
     // Create the new key.
     if (SUCCEEDED(hr))
     {
-        LONG lreturn = RegCreateKeyEx(
+        LONG lreturn = RegCreateKeyExA(
             HKEY_CLASSES_ROOT,
-            (LPCTSTR)achTemp,     // subkey
+            (LPCSTR)achTemp,     // subkey
             0,                    // reserved
             NULL,                 // class string (can be NULL)
             REG_OPTION_NON_VOLATILE,
@@ -71,9 +71,9 @@ inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sD
     // Create the "InprocServer32" subkey
     if (SUCCEEDED(hr))
     {
-        const TCHAR *sServer = TEXT("InprocServer32");
+        const CHAR *sServer = ACE_TEXT_ALWAYS_CHAR ("InprocServer32");
 
-        LONG lreturn = RegCreateKeyEx(hKey, sServer, 0, NULL,
+        LONG lreturn = RegCreateKeyExA(hKey, sServer, 0, NULL,
             REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &hSubkey, NULL);
 
         hr = __HRESULT_FROM_WIN32(lreturn);
@@ -83,7 +83,7 @@ inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sD
     // Get the name of the module ...
     if (SUCCEEDED(hr))
     {
-        DWORD res = GetModuleFileName(hModule, achTemp, MAX_PATH);
+        DWORD res = GetModuleFileNameA(hModule, achTemp, MAX_PATH);
         if (res == 0)
         {
             hr = __HRESULT_FROM_WIN32(GetLastError());
@@ -103,7 +103,7 @@ inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sD
     // Add a new value to the subkey, for "ThreadingModel" = <threading model>
     if (SUCCEEDED(hr))
     {
-        hr = SetKeyValue(hSubkey, TEXT("ThreadingModel"), sThreadingModel);
+        hr = SetKeyValue(hSubkey, ACE_TEXT_ALWAYS_CHAR ("ThreadingModel"), sThreadingModel);
     }
 
     // close hkeys
@@ -133,14 +133,14 @@ inline HRESULT RegisterObject(HMODULE hModule, const GUID& guid, const TCHAR *sD
 
 inline HRESULT UnregisterObject(const GUID& guid)
 {
-    TCHAR achTemp[MAX_PATH];
+    CHAR achTemp[MAX_PATH];
 
     HRESULT hr = CreateObjectKeyName(guid, achTemp, MAX_PATH);
 
     if (SUCCEEDED(hr))
     {
         // Delete the key recursively.
-        DWORD res = RegDeleteTree(HKEY_CLASSES_ROOT, achTemp);
+        DWORD res = RegDeleteTreeA (HKEY_CLASSES_ROOT, achTemp);
 
         if (res == ERROR_SUCCESS)
         {
@@ -161,7 +161,7 @@ inline HRESULT UnregisterObject(const GUID& guid)
 // Desc: Converts a CLSID into a string with the form "CLSID\{clsid}"
 ///////////////////////////////////////////////////////////////////////
 
-inline HRESULT CreateObjectKeyName(const GUID& guid, TCHAR *sName, DWORD cchMax)
+inline HRESULT CreateObjectKeyName(const GUID& guid, CHAR *sName, DWORD cchMax)
 {
   // convert CLSID uuid to string 
   OLECHAR szCLSID[CHARS_IN_GUID];
@@ -172,7 +172,7 @@ inline HRESULT CreateObjectKeyName(const GUID& guid, TCHAR *sName, DWORD cchMax)
   }
 
   // Create a string of the form "CLSID\{clsid}"
-  return StringCchPrintf(sName, cchMax, TEXT("CLSID\\%ls"), szCLSID);
+  return StringCchPrintfA(sName, cchMax, ACE_TEXT_ALWAYS_CHAR ("CLSID\\%ls"), szCLSID);
 }
 
 ///////////////////////////////////////////////////////////////////////
@@ -184,18 +184,18 @@ inline HRESULT CreateObjectKeyName(const GUID& guid, TCHAR *sName, DWORD cchMax)
 // sValue: The string value.
 ///////////////////////////////////////////////////////////////////////
 
-inline HRESULT SetKeyValue(HKEY hKey, const TCHAR *sName, const TCHAR *sValue)
+inline HRESULT SetKeyValue(HKEY hKey, const CHAR *sName, const CHAR *sValue)
 {
     size_t cch = 0;
 
-    HRESULT hr = StringCchLength(sValue, MAXLONG, &cch);
+    HRESULT hr = StringCchLengthA(sValue, MAXLONG, &cch);
     if (SUCCEEDED(hr))
     {
         // Size must include NULL terminator, which is not counted in StringCchLength
-        DWORD  cbData = ((DWORD)cch + 1) * sizeof(TCHAR);
+        DWORD  cbData = ((DWORD)cch + 1) * sizeof(CHAR);
 
         // set description string
-        LONG ret = RegSetValueEx(hKey, sName, 0, REG_SZ, (BYTE*)sValue, cbData);
+        LONG ret = RegSetValueExA(hKey, sName, 0, REG_SZ, (BYTE*)sValue, cbData);
         if (ret == ERROR_SUCCESS)
         {
             hr = S_OK;

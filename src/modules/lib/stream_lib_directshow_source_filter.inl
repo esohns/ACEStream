@@ -323,7 +323,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_T<MessageType,
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_T::NonDelegatingQueryInterface"));
 
   // sanity check(s)
-  CheckPointer (interface_out, E_POINTER);
+  if (unlikely (!interface_out))
+    return E_POINTER;
 
   if (InlineIsEqualGUID (riid_in, IID_IAMFilterMiscFlags))
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
@@ -477,8 +478,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_T<MessageType,
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_T::SetProperties"));
 
   // sanity check(s)
-  CheckPointer (requestedProperties_in, E_POINTER);
-  CheckPointer (properties_out, E_POINTER);
+  if (unlikely (!requestedProperties_in))
+    return E_POINTER;
+  if (unlikely (!properties_out))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
   ACE_ASSERT (configuration_->allocatorProperties);
 
@@ -514,10 +517,11 @@ Stream_MediaFramework_DirectShow_Source_Filter_T<MessageType,
   ACE_UNUSED_ARG (flags_in);
 
   // sanity check(s)
-  CheckPointer (mediaSample_out, E_POINTER);
+  if (unlikely (!mediaSample_out))
+    return E_POINTER;
   ACE_ASSERT (!*mediaSample_out);
-  //CheckPointer (startTime_out, E_POINTER);
-  //CheckPointer (endTime_out, E_POINTER);
+  //if (unlikely (!startTime_out)) return E_POINTER;
+  //if (unlikely (!endTime_out)) return E_POINTER;
   ACE_ASSERT (configuration_);
   ACE_ASSERT (configuration_->allocatorProperties);
   ACE_ASSERT (configuration_->allocatorProperties->cBuffers && configuration_->allocatorProperties->cbBuffer);
@@ -597,7 +601,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_T<MessageType,
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_T::ReleaseBuffer"));
 
   // sanity check(s)
-  CheckPointer (mediaSample_in, E_POINTER);
+  if (unlikely (!mediaSample_in))
+    return E_POINTER;
 
   ACE_Message_Block* message_p =
     dynamic_cast<ACE_Message_Block*> (mediaSample_in);
@@ -862,7 +867,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::N
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::NonDelegatingQueryInterface"));
 
   // sanity check(s)
-  CheckPointer (interface_out, E_POINTER);
+  if (unlikely (!interface_out))
+    return E_POINTER;
 
   if (InlineIsEqualGUID (riid_in, IID_IKsPropertySet))
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
@@ -1213,8 +1219,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::D
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::DecideAllocator"));
 
   // sanity check(s)
-  CheckPointer (inputPin_in, E_POINTER);
-  CheckPointer (allocator_out, E_POINTER);
+  if (unlikely (!inputPin_in))
+    return E_POINTER;
+  if (unlikely (!allocator_out))
+    return E_POINTER;
   ACE_ASSERT (!*allocator_out);
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   // ACE_ASSERT (!inherited::m_pAllocator);
@@ -1501,8 +1509,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::D
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::DecideBufferSize"));
 
   // sanity check(s)
-  CheckPointer (allocator_in, E_POINTER);
-  CheckPointer (properties_inout, E_POINTER);
+  if (unlikely (!allocator_in))
+    return E_POINTER;
+  if (unlikely (!properties_inout))
+    return E_POINTER;
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   ACE_ASSERT (inherited::m_pFilter);
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
@@ -2615,7 +2625,7 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   // sanity check(s)
   if (unlikely (!ppmt_inout))
     return E_POINTER;
-  IPin* pin_p = NULL;
+  //IPin* pin_p = NULL;
   //HRESULT result = inherited::ConnectedTo (&pin_p);
   //if (FAILED (result)) return result;
   //pin_p->Release ();
