@@ -1173,14 +1173,17 @@ Stream_Vis_Target_DirectShow_T<ACE_SYNCH_USE,
   //                         WS_EX_RIGHTSCROLLBAR// |
   //                         /*WS_EX_WINDOWEDGE*/);
   windowHandle_inout =
-    CreateWindowEx (0,                                                // dwExStyle
-#if defined (UNICODE)
-                    ACE_TEXT_ALWAYS_WCHAR ("EDIT"),                   // lpClassName
-                    ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
-#else
+//    CreateWindowEx (0,                                                // dwExStyle
+//#if defined (UNICODE)
+//                    ACE_TEXT_ALWAYS_WCHAR ("EDIT"),                   // lpClassName
+//                    ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
+//#else
+//                    ACE_TEXT_ALWAYS_CHAR ("EDIT"),                    // lpClassName
+//                    ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
+//#endif // UNICODE
+    CreateWindowExA (0,                                                // dwExStyle
                     ACE_TEXT_ALWAYS_CHAR ("EDIT"),                    // lpClassName
                     ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
-#endif // UNICODE
                     window_style,                                     // dwStyle
                     delta_x, delta_y,                                 // x,y
                     video_info_header_p->bmiHeader.biWidth,           // width

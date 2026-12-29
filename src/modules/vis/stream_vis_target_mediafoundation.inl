@@ -1328,14 +1328,17 @@ Stream_Vis_Target_MediaFoundation_T<ACE_SYNCH_USE,
                              WS_EX_RIGHTSCROLLBAR// |
                              /*WS_EX_WINDOWEDGE*/);
     window_handle =
-      CreateWindowEx (window_style_ex,                                  // dwExStyle
-#if defined (UNICODE)
-                      ACE_TEXT_ALWAYS_WCHAR ("EDIT"),                   // lpClassName
-                      ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
-#else
+//      CreateWindowEx (window_style_ex,                                  // dwExStyle
+//#if defined (UNICODE)
+//                      ACE_TEXT_ALWAYS_WCHAR ("EDIT"),                   // lpClassName
+//                      ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
+//#else
+//                      ACE_TEXT_ALWAYS_CHAR ("EDIT"),                    // lpClassName
+//                      ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
+//#endif // UNICODE
+      CreateWindowExA (window_style_ex,                                  // dwExStyle
                       ACE_TEXT_ALWAYS_CHAR ("EDIT"),                    // lpClassName
                       ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
-#endif // UNICODE
                       window_style,                                     // dwStyle
                       CW_USEDEFAULT, CW_USEDEFAULT,                    // x,y
                       COMMON_UI_WINDOW_DEFAULT_WIDTH, COMMON_UI_WINDOW_DEFAULT_HEIGHT, // width, height
