@@ -264,6 +264,7 @@ Stream_Vis_Target_MediaFoundation_T<ACE_SYNCH_USE,
       IMFVideoDisplayControl* video_display_control_p = NULL;
 //#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
       DWORD count = 0;
+      HWND window_h = NULL;
 
       // sanity check(s)
       //ACE_ASSERT (!streamSink_);
@@ -287,7 +288,7 @@ Stream_Vis_Target_MediaFoundation_T<ACE_SYNCH_USE,
         } // end ELSE
       } // end IF
 
-      HWND window_h = inherited2::convert (inherited::configuration_->window);
+      window_h = inherited2::convert (inherited::configuration_->window);
       ACE_ASSERT (window_h);
       if (!initialize_Session (window_h,
                                inherited::configuration_->area,

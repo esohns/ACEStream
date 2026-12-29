@@ -100,7 +100,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
     MMRESULT result = waveInClose (handle_);
     char error_msg_a[BUFSIZ];
     if (unlikely (result != MMSYSERR_NOERROR))
-    { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+    { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("%s: failed to waveInClose(%@): \"%s\", continuing\n"),
                   inherited::mod_->name (),
@@ -145,7 +145,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
       MMRESULT result = waveInClose (handle_);
       char error_msg_a[BUFSIZ];
       if (unlikely (result != MMSYSERR_NOERROR))
-      { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+      { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: failed to waveInClose(%@): \"%s\", continuing\n"),
                     inherited::mod_->name (),
@@ -205,7 +205,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                                            sizeof (struct wavehdr_tag));
   if (unlikely (result != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("%s: failed to waveInUnprepareHeader(%u): \"%s\", returning\n"),
                 inherited::mod_->name (),
@@ -251,7 +251,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                                 sizeof (struct wavehdr_tag));
   if (unlikely (result != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("%s: failed to waveInPrepareHeader(%d): \"%s\", returning\n"),
                 inherited::mod_->name (),
@@ -265,7 +265,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                             sizeof (struct wavehdr_tag));
   if (unlikely (result != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("%s: failed to waveInAddBuffer(%d): \"%s\", returning\n"),
                 inherited::mod_->name (),
@@ -324,7 +324,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
     (inherited::configuration_->timerManager ? inherited::configuration_->timerManager
                                              : inherited::TIMER_MANAGER_SINGLETON_T::instance ());
   ACE_ASSERT (itimer_manager_p);
-  char         error_msg_a[BUFSIZ];
+  char error_msg_a[BUFSIZ];
   ACE_OS::memset (&error_msg_a, 0, sizeof (char[BUFSIZ]));
 
   switch (message_inout->type ())
@@ -334,6 +334,12 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
       // sanity check(s)
       ACE_ASSERT (inherited::configuration_->allocatorConfiguration);
       ACE_ASSERT (inherited::sessionData_);
+
+      typename SessionMessageType::DATA_T::DATA_T* session_data_p = NULL;
+      struct tWAVEFORMATEX* audio_info_p = NULL;
+      struct _AMMediaType media_type_s;
+      UINT device_id_i = -1;
+      DWORD flags_u = 0;
 
       if (inherited::configuration_->statisticCollectionInterval != ACE_Time_Value::zero)
       {
@@ -358,14 +364,12 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
 //                    &inherited::configuration_->statisticCollectionInterval));
       } // end IF
 
-      UINT device_id_i = -1;
       Stream_Device_Tools::id (inherited::configuration_->deviceIdentifier,
                                device_id_i);
 
-      typename SessionMessageType::DATA_T::DATA_T& session_data_r =
-        const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
-      ACE_ASSERT (!session_data_r.formats.empty ());
-      struct _AMMediaType media_type_s;
+      session_data_p =
+        &const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
+      ACE_ASSERT (!session_data_p->formats.empty ());
       ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
       inherited2::getMediaType (session_data_r.formats.back (),
                                 STREAM_MEDIATYPE_AUDIO,
@@ -373,15 +377,15 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
       ACE_ASSERT (media_type_s.majortype == MEDIATYPE_Audio);
       //ACE_ASSERT (media_type_s.subtype == MEDIASUBTYPE_PCM);
       ACE_ASSERT (media_type_s.formattype == FORMAT_WaveFormatEx);
-      struct tWAVEFORMATEX* audio_info_p =
+      audio_info_p =
         reinterpret_cast<struct tWAVEFORMATEX*> (media_type_s.pbFormat);
       ACE_ASSERT (audio_info_p);
 
-      DWORD flags_u = CALLBACK_FUNCTION |
-                      //WAVE_ALLOWSYNC    |
-                      //WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE |
-                      WAVE_FORMAT_DIRECT;
-                      //WAVE_MAPPED;
+      flags_u = CALLBACK_FUNCTION |
+                //WAVE_ALLOWSYNC    |
+                //WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE |
+                WAVE_FORMAT_DIRECT;
+                //WAVE_MAPPED;
       result = waveInOpen (&handle_,
                            //WAVE_MAPPER,
                            device_id_i,

@@ -791,6 +791,7 @@ Stream_MediaFramework_MediaFoundation_MediaSource_T<TimePolicyType,
   IMFStreamDescriptor** stream_descriptors_a = NULL;
   IMFMediaType** media_types_a = NULL;
   IMFMediaTypeHandler* media_type_handler_p = NULL;
+  UINT32 bytes_per_second_i = 0;
 
   if (presentationDescriptor_)
     goto clone;
@@ -836,7 +837,6 @@ Stream_MediaFramework_MediaFoundation_MediaSource_T<TimePolicyType,
                                            stream_descriptors_a,
                                            &presentationDescriptor_);
   ACE_ASSERT (SUCCEEDED (result) && presentationDescriptor_);
-  UINT32 bytes_per_second_i = 0;
   result =
     configuration_->mediaType->GetUINT32 (MF_MT_AUDIO_AVG_BYTES_PER_SECOND,
                                           &bytes_per_second_i);

@@ -2065,12 +2065,12 @@ Stream_AVSave_WxWidgetsDialog_T<wxDialog_main,
 
   std::ostringstream converter;
   wxAboutDialogInfo about_dialog_info;
-  about_dialog_info.SetName (_ (Common_File_Tools::basename (wxString (state_r.argv[0]).ToStdString (),
-                                                             true).c_str ()));
+  about_dialog_info.SetName (wxString (Common_File_Tools::basename (wxString (state_r.argv[0]).ToStdString (),
+                                                                    true).c_str ()));
 #if defined (HAVE_CONFIG_H)
-  about_dialog_info.SetVersion (_ (ACEStream_PACKAGE_VERSION));
-  //about_dialog_info.SetDescription (_ (ACEStream_PACKAGE_DESCRIPTION));
-  about_dialog_info.SetDescription (_ ("video capure stream test application"));
+  about_dialog_info.SetVersion (wxString (ACEStream_PACKAGE_VERSION));
+  //about_dialog_info.SetDescription (wxString (ACEStream_PACKAGE_DESCRIPTION));
+  about_dialog_info.SetDescription (wxString ("video capure stream test application"));
 #endif // HAVE_CONFIG_H
   std::string copyright_string = ACE_TEXT_ALWAYS_CHAR ("(C) ");
   ACE_Date_Time date_time = COMMON_DATE_NOW;
@@ -2083,9 +2083,9 @@ Stream_AVSave_WxWidgetsDialog_T<wxDialog_main,
   copyright_string += ACE_TEXT_ALWAYS_CHAR (ACEStream_PACKAGE_BUGREPORT);
   copyright_string += ACE_TEXT_ALWAYS_CHAR (">");
 #endif // HAVE_CONFIG_H
-  about_dialog_info.SetCopyright (_ (copyright_string.c_str ()));
+  about_dialog_info.SetCopyright (wxString (copyright_string.c_str ()));
 #if defined (HAVE_CONFIG_H)
-  about_dialog_info.AddDeveloper (_ (ACEStream_PACKAGE_MAINTAINER));
+  about_dialog_info.AddDeveloper (wxString (ACEStream_PACKAGE_MAINTAINER));
 #endif // HAVE_CONFIG_H
   wxAboutBox (about_dialog_info);
 }
@@ -2589,10 +2589,10 @@ Stream_AVSave_WxWidgetsDialog_T<wxDialog_main,
   STREAM_TRACE (ACE_TEXT ("Stream_AVSave_WxWidgetsDialog_T::button_about_clicked_cb"));
 
   wxAboutDialogInfo about_dialog_info;
-  about_dialog_info.SetName (_ ("My Program"));
-  about_dialog_info.SetVersion (_ ("1.2.3 Beta"));
-  about_dialog_info.SetDescription (_ ("This program does something great."));
-  about_dialog_info.SetCopyright (wxT ("(C) 2007 Me <my@email.addre.ss>"));
+  about_dialog_info.SetName (wxString ("My Program"));
+  about_dialog_info.SetVersion (wxString ("1.2.3 Beta"));
+  about_dialog_info.SetDescription (wxString ("This program does something great."));
+  about_dialog_info.SetCopyright (wxString ("(C) 2007 Me <my@email.addre.ss>"));
   wxAboutBox (about_dialog_info);
 }
 
