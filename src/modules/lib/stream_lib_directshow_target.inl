@@ -33,6 +33,9 @@
 #include "stream_lib_defines.h"
 #include "stream_lib_directshow_tools.h"
 
+// *TODO*: remove ASAP
+#include "stream_dec_tools.h"
+
 template <typename TaskType,
           typename FilterConfigurationType,
           typename PinConfigurationType,

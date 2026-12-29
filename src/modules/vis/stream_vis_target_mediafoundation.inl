@@ -439,10 +439,11 @@ error:
       //  direct3DDevice_->Release (); direct3DDevice_ = NULL;
       //} // end IF
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
 continue_:
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
       break;
     }
@@ -482,7 +483,8 @@ continue_:
       //  direct3DDevice_->Release (); direct3DDevice_ = NULL;
       //} // end IF
 
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
       break;
     }

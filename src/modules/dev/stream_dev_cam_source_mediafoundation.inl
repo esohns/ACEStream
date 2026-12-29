@@ -40,6 +40,7 @@
 #include "stream_dev_defines.h"
 #include "stream_dev_directshow_tools.h"
 #include "stream_dev_mediafoundation_tools.h"
+#include "stream_dev_tools.h"
 
 #include "stream_lib_directshow_tools.h"
 #include "stream_lib_mediafoundation_tools.h"
@@ -495,9 +496,10 @@ error:
         symbolicLinkSize_ = 0;
       } // end IF
 
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

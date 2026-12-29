@@ -41,8 +41,8 @@ Stream_MediaFramework_MediaFoundation_MediaStream_T<MediaSourceType>::CreateInst
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_MediaFoundation_MediaStream_T::CreateInstance"));
 
   // sanity check(s)
-  CheckPointer (parent_in, E_POINTER);
-  CheckPointer (interface_out, E_POINTER);
+  if (!parent_in || !interface_out)
+    return E_POINTER;
 
   MediaSourceType* media_source_p = dynamic_cast<MediaSourceType*> (parent_in);
   ACE_ASSERT (media_source_p);

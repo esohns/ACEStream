@@ -548,7 +548,7 @@ Stream_HeadModuleTaskBase_T<ACE_SYNCH_USE,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
           ACE_hthread_t handle_2 = ACE_INVALID_HANDLE;
           if (unlikely (inherited::closeHandles_))
-            for (THREAD_IDS_CONSTITERATOR_T iterator = inherited::threadIds_.begin ();
+            for (typename TASK_BASE_T::TASK_BASE_T::THREAD_IDS_CONSTITERATOR_T iterator = inherited::threadIds_.begin ();
                  iterator != inherited::threadIds_.end ();
                  ++iterator)
             {
@@ -602,7 +602,7 @@ continue_:
       else
       {
         { ACE_GUARD_RETURN (ACE_Thread_Mutex, aGuard, inherited::lock_, -1);
-          for (typename inherited::THREAD_IDS_ITERATOR_T iterator = inherited::threadIds_.begin ();
+          for (typename TASK_BASE_T::TASK_BASE_T::THREAD_IDS_ITERATOR_T iterator = inherited::threadIds_.begin ();
                iterator != inherited::threadIds_.end ();
                ++iterator)
             if ((*iterator).id () == handle)
@@ -2410,7 +2410,7 @@ Stream_HeadModuleTaskBase_T<ACE_SYNCH_USE,
         if (inherited::closeHandles_)
         {
           ACE_hthread_t handle = ACE_INVALID_HANDLE;
-          for (THREAD_IDS_ITERATOR_T iterator = inherited::threadIds_.begin ();
+          for (typename TASK_BASE_T::TASK_BASE_T::THREAD_IDS_ITERATOR_T iterator = inherited::threadIds_.begin ();
                iterator != inherited::threadIds_.end ();
                ++iterator)
           {

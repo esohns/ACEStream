@@ -29,7 +29,7 @@
 #endif // OAFALSE
 
 #include "d3d9.h"
-//#include <DShow.h>
+#include "dvdmedia.h"
 #include "Mferror.h"
 // *NOTE*: uuids.h doesn't have double include protection
 //#if defined (UUIDS_H)
@@ -650,7 +650,7 @@ Stream_Vis_Target_DirectShow_T<ACE_SYNCH_USE,
       // register graph in the ROT (so graphedt.exe can see it) ?
       if (add_to_ROT)
       { ACE_ASSERT (!inherited::ROTID_);
-        if (unlikely (!Stream_MediaFramework_DirectShow_Tools::addToROT (IGraphBuilder_,
+        if (unlikely (!Stream_MediaFramework_DirectShow_Tools::addToROT (inherited::IGraphBuilder_,
                                                                          inherited::ROTID_)))
         {
           ACE_DEBUG ((LM_ERROR,
@@ -746,7 +746,7 @@ error:
       {
         was_running = (filter_state == State_Running);
 
-        result_2 = IMediaControl_->Stop ();
+        result_2 = inherited::IMediaControl_->Stop ();
         if (unlikely (FAILED (result_2)))
         {
           ACE_DEBUG ((LM_ERROR,
@@ -854,7 +854,7 @@ error:
 error_2:
       if (COM_initialized) Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

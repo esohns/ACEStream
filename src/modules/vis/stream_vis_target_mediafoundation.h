@@ -231,6 +231,7 @@ class Stream_Vis_Target_MediaFoundation_2
                                                          MediaType> inherited;
 
  public:
+  typedef typename inherited::ISTREAM_T ISTREAM_T;
   Stream_Vis_Target_MediaFoundation_2 (ISTREAM_T*); // stream handle
   inline virtual ~Stream_Vis_Target_MediaFoundation_2 () {}
 

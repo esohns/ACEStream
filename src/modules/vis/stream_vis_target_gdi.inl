@@ -198,11 +198,11 @@ Stream_Vis_Target_GDI_T<ACE_SYNCH_USE,
       header_.bmiHeader.biBitCount =
         Stream_MediaFramework_DirectShow_Tools::toFrameBits (media_type_s);
       header_.bmiHeader.biCompression = BI_RGB;
-      header_.bmiHeader.biWidth = resolution_.cx;
+      header_.bmiHeader.biWidth = inherited::resolution_.cx;
       // *IMPORTANT NOTE*: "...StretchDIBits creates a top-down image if the
       //                   sign of the biHeight member of the BITMAPINFOHEADER
       //                   structure for the DIB is negative. ..."
-      header_.bmiHeader.biHeight = resolution_.cy;
+      header_.bmiHeader.biHeight = inherited::resolution_.cy;
       header_.bmiHeader.biPlanes = 1;
       header_.bmiHeader.biSize = sizeof (struct tagBITMAPINFOHEADER);
       header_.bmiHeader.biSizeImage = DIBSIZE (header_.bmiHeader);
@@ -314,7 +314,7 @@ Stream_Vis_Target_GDI_T<ACE_SYNCH_USE,
   {
     if (context_ && inherited::window_)
     {
-      if (!ReleaseDC (window_, context_))
+      if (!ReleaseDC (inherited::window_, context_))
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: failed to ReleaseDC(): \"%s\", continuing\n"),
                     inherited::mod_->name (),
@@ -450,7 +450,7 @@ Stream_Vis_Target_GDI_T<ACE_SYNCH_USE,
           case 'F':
           case 'f':
           {
-            toggle ();
+            this->toggle ();
 
             break;
           }
