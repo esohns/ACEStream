@@ -457,7 +457,7 @@ error:
       if (COM_initialized)
         Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

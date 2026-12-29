@@ -566,7 +566,7 @@ error:
       if (COM_initialized)
         Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }
@@ -2457,7 +2457,7 @@ Stream_Vis_MediaFoundation_Target_Direct3D_T<ACE_SYNCH_USE,
       { ACE_ASSERT (media_type_2.cbFormat == sizeof (struct tagVIDEOINFOHEADER));
         struct tagVIDEOINFOHEADER* video_info_header_p =
           reinterpret_cast<struct tagVIDEOINFOHEADER*> (media_type_2.pbFormat);
-        inputStride_ =
+        inherited::inputStride_ =
           ((((video_info_header_p->bmiHeader.biWidth * video_info_header_p->bmiHeader.biBitCount) + 31) & ~31) >> 3);
       } // end IF
       else
@@ -2465,7 +2465,7 @@ Stream_Vis_MediaFoundation_Target_Direct3D_T<ACE_SYNCH_USE,
         ACE_ASSERT (media_type_2.cbFormat == sizeof (struct tagVIDEOINFOHEADER2));
         struct tagVIDEOINFOHEADER2* video_info_header_p =
           reinterpret_cast<struct tagVIDEOINFOHEADER2*> (media_type_2.pbFormat);
-        inputStride_ =
+        inherited::inputStride_ =
           ((((video_info_header_p->bmiHeader.biWidth * video_info_header_p->bmiHeader.biBitCount) + 31) & ~31) >> 3);
       } // end ELSE
 

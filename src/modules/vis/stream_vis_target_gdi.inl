@@ -247,7 +247,7 @@ Stream_Vis_Target_GDI_T<ACE_SYNCH_USE,
         context_ = NULL;
       } // end IF
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

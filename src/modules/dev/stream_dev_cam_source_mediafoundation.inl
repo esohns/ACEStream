@@ -352,7 +352,8 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
                                                                                topology_p)))
         {
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to Stream_Module_Decoder_Tools::loadVideoRendererTopology(), aborting\n")));
+                      ACE_TEXT ("%s: failed to Stream_Module_Decoder_Tools::loadVideoRendererTopology(), aborting\n"),
+                      inherited::mod_->name ()));
           media_type_p->Release (); media_type_p = NULL;
           goto error;
         } // end IF
@@ -362,7 +363,8 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
                                                                               media_type_p)))
         {
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to Stream_Device_MediaFoundation_Tools::setCaptureFormat(), aborting\n")));
+                      ACE_TEXT ("%s: failed to Stream_Device_MediaFoundation_Tools::setCaptureFormat(), aborting\n"),
+                      inherited::mod_->name ()));
           media_type_p->Release (); media_type_p = NULL;
           topology_p->Release (); topology_p = NULL;
           goto error;
@@ -378,7 +380,7 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
         {
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("%s: failed to Stream_MediaFramework_MediaFoundation_Tools::getOutputFormat(), aborting\n"),
-                      ACE_TEXT (stream_name_string_)));
+                      inherited::mod_->name ()));
           topology_p->Release (); topology_p = NULL;
           goto error;
         } // end IF
@@ -396,7 +398,8 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
         if (unlikely (FAILED (result_2) || !attributes_p))
         {
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to MFCreateAttributes(): \"%s\", aborting\n"),
+                      ACE_TEXT ("%s: failed to MFCreateAttributes(): \"%s\", aborting\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
           topology_p->Release (); topology_p = NULL;
           goto error;
@@ -418,7 +421,8 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
         if (unlikely (FAILED (result_2)))
         {
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to MFCreateMediaSession(): \"%s\", aborting\n"),
+                      ACE_TEXT ("%s: failed to MFCreateMediaSession(): \"%s\", aborting\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
           attributes_p->Release (); attributes_p = NULL;
           topology_p->Release (); topology_p = NULL;
@@ -437,7 +441,8 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
         if (unlikely (FAILED (result_2)))
         {
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to IMFMediaSession::SetTopology(): \"%s\", aborting\n"),
+                      ACE_TEXT ("%s: failed to IMFMediaSession::SetTopology(): \"%s\", aborting\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
           topology_p->Release (); topology_p = NULL;
           goto error;
@@ -475,7 +480,8 @@ error:
         result = session_data_r.session->Shutdown ();
         if (FAILED (result))
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to IMFMediaSession::Shutdown(): \"%s\", continuing\n"),
+                      ACE_TEXT ("%s: failed to IMFMediaSession::Shutdown(): \"%s\", continuing\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
         session_data_r.session->Release (); session_data_r.session = NULL;
       } // end IF
@@ -484,7 +490,8 @@ error:
         result = mediaSession_->Shutdown ();
         if (FAILED (result))
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to IMFMediaSession::Shutdown(): \"%s\", continuing\n"),
+                      ACE_TEXT ("%s: failed to IMFMediaSession::Shutdown(): \"%s\", continuing\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
         mediaSession_->Release (); mediaSession_ = NULL;
       } // end IF
@@ -519,7 +526,7 @@ error:
                                                  &act_p);
         if (unlikely (result == -1))
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to Common_ITimer::cancel_timer(%d): \"%m\", continuing\n"),
+                      ACE_TEXT ("%s: failed to Common_ITimer::cancel_timer(%d): \"%m\", continuing\n"),
                       inherited::mod_->name (),
                       inherited::timerId_));
         inherited::timerId_ = -1;
@@ -560,7 +567,8 @@ continue_:
         result_2 = session_data_r.session->Close ();
         if (FAILED (result_2))
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to IMFMediaSession::Close(): \"%s\", continuing\n"),
+                      ACE_TEXT ("%s: failed to IMFMediaSession::Close(): \"%s\", continuing\n"),
+                      inherited::mod_->name (),
                       ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
         // *NOTE*: IMFMediaSession::Close() is asynchronous
         //         --> (try to) wait for the next MESessionClosed event
@@ -598,7 +606,8 @@ continue_:
           result_2 = mediaSession_->Close ();
           if (FAILED (result_2))
             ACE_DEBUG ((LM_ERROR,
-                        ACE_TEXT ("failed to IMFMediaSession::Close(): \"%s\", continuing\n"),
+                        ACE_TEXT ("%s: failed to IMFMediaSession::Close(): \"%s\", continuing\n"),
+                        inherited::mod_->name (),
                         ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
         } // end IF
         mediaSession_->Release (); mediaSession_ = NULL;
@@ -1165,6 +1174,9 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Dev_Cam_Source_MediaFoundation_T::initialize_MediaFoundation"));
 
+  // *TODO*
+  ACE_ASSERT (false);
+
   bool release_media_source = false;
 
   // sanity check(s)
@@ -1172,10 +1184,10 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
 
   if (likely (!IMFMediaSource_inout))
   {
-    if (unlikely (!Stream_Device_Tools::getMediaSource (deviceName_in,
-                                                        IMFMediaSource_inout,
-                                                        symbolicLink_out,
-                                                        symbolicLinkSize_out)))
+    //if (unlikely (!Stream_Device_Tools::getMediaSource (deviceName_in,
+    //                                                    IMFMediaSource_inout,
+    //                                                    symbolicLink_out,
+    //                                                    symbolicLinkSize_out)))
     {
       ACE_DEBUG ((LM_ERROR,
                   ACE_TEXT ("failed to Stream_Device_Tools::getMediaSource(\"%s\"), aborting\n"),
@@ -1199,16 +1211,16 @@ Stream_Dev_Cam_Source_MediaFoundation_T<ACE_SYNCH_USE,
   //  goto error;
   //} // end IF
   //ACE_ASSERT (IMFSourceReaderEx_out);
-  if (unlikely (!Stream_Device_Tools::loadRendererTopology (deviceName_in,
-                                                            IMFMediaType_in,
-                                                            IMFSampleGrabberSinkCallback_in,
-                                                            windowHandle_in,
-                                                            IMFTopology_out)))
-  {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to Stream_Device_Tools::loadRendererTopology(), aborting\n")));
-    goto error;
-  } // end IF
+  //if (unlikely (!Stream_Device_Tools::loadRendererTopology (deviceName_in,
+  //                                                          IMFMediaType_in,
+  //                                                          IMFSampleGrabberSinkCallback_in,
+  //                                                          windowHandle_in,
+  //                                                          IMFTopology_out)))
+  //{
+  //  ACE_DEBUG ((LM_ERROR,
+  //              ACE_TEXT ("failed to Stream_Device_Tools::loadRendererTopology(), aborting\n")));
+  //  goto error;
+  //} // end IF
 
   return true;
 
