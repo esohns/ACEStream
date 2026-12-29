@@ -101,9 +101,9 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Dev_Mic_Source_MediaFoundation_T::~Stream_Dev_Mic_Source_MediaFoundation_T"));
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   HRESULT result = E_FAIL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   if (symbolicLinkSize_)
     CoTaskMemFree (symbolicLink_);
@@ -111,7 +111,7 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
   if (presentationClock_)
     presentationClock_->Release ();
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if (mediaSession_)
   {
     result = mediaSession_->Shutdown ();
@@ -123,7 +123,7 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
                   ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     mediaSession_->Release ();
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 }
 
 template <ACE_SYNCH_DECL,
@@ -185,7 +185,7 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
     referenceCount_ = 0;
     sampleGrabberSinkNodeId_ = 0;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
     if (mediaSession_)
     {
       result_2 = mediaSession_->Shutdown ();
@@ -196,7 +196,7 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
                     ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
       mediaSession_->Release (); mediaSession_ = NULL;
     } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   } // end IF
 
   result = inherited::initialize (configuration_in,
@@ -210,7 +210,8 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
   } // end IF
 
 error:
-  if (COM_initialized) Common_Tools::finalizeCOM ();
+  if (COM_initialized)
+    Common_Tools::finalizeCOM ();
 
   return result;
 }
@@ -510,7 +511,8 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
       session_data_r.session = mediaSession_;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
 
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
       break;
 
@@ -520,7 +522,7 @@ error:
       //if (source_node_p)
       //  source_node_p->Release ();
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       bool shutdown_session = true;
       if (session_data_r.session &&
           releaseSessionSession_)
@@ -547,7 +549,7 @@ error:
         } // end IF
         mediaSession_->Release (); mediaSession_ = NULL;
       } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
       if (symbolicLinkSize_)
       {
@@ -555,9 +557,10 @@ error:
         symbolicLinkSize_ = 0;
       } // end IF
 
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }
@@ -585,10 +588,10 @@ error:
 
       bool COM_initialized = Common_Tools::initializeCOM ();
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       if (!mediaSession_)
         goto continue_;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
       //IMFMediaSource* media_source_p = NULL;
       //if (!Stream_Device_Tools::getMediaSource (mediaSession_,
@@ -604,19 +607,19 @@ error:
       //              ACE_TEXT ("failed to IMFMediaSource::Stop(): \"%s\", continuing\n"),
       //              ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
       //media_source_p->Release ();
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
 continue_:
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       bool shutdown_session = true;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
       if (presentationClock_)
       {
         presentationClock_->Release (); presentationClock_ = NULL;
       } // end IF
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       if (session_data_r.session &&
           releaseSessionSession_)
       {
@@ -642,9 +645,10 @@ continue_:
         } // end IF
         mediaSession_->Release (); mediaSession_ = NULL;
       } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
-      if (COM_initialized) Common_Tools::finalizeCOM ();
+      if (COM_initialized)
+        Common_Tools::finalizeCOM ();
 
       if (likely (inherited::configuration_->concurrency != STREAM_HEADMODULECONCURRENCY_CONCURRENT))
       { Common_ITask* itask_p = this; // *TODO*: is the no other way ?
@@ -1807,6 +1811,9 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Dev_Mic_Source_MediaFoundation_T::initialize_MediaFoundation"));
 
+  // *TODO*
+  ACE_ASSERT (false);
+
   bool release_media_source = false;
 
   // sanity check(s)
@@ -1814,17 +1821,17 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
 
   if (!IMFMediaSource_inout)
   {
-    if (!Stream_Device_Tools::getMediaSource (deviceName_in,
-                                              IMFMediaSource_inout,
-                                              symbolicLink_out,
-                                              symbolicLinkSize_out))
-    {
-      ACE_DEBUG ((LM_ERROR,
-                  ACE_TEXT ("%s: failed to Stream_Device_Tools::getMediaSource(\"%s\"), aborting\n"),
-                  inherited::mod_->name (),
-                  ACE_TEXT (deviceName_in.c_str ())));
-      return false;
-    } // end IF
+    //if (!Stream_Device_Tools::getMediaSource (deviceName_in,
+    //                                          IMFMediaSource_inout,
+    //                                          symbolicLink_out,
+    //                                          symbolicLinkSize_out))
+    //{
+    //  ACE_DEBUG ((LM_ERROR,
+    //              ACE_TEXT ("%s: failed to Stream_Device_Tools::getMediaSource(\"%s\"), aborting\n"),
+    //              inherited::mod_->name (),
+    //              ACE_TEXT (deviceName_in.c_str ())));
+    //  return false;
+    //} // end IF
     release_media_source = true;
   } // end IF
   ACE_ASSERT (IMFMediaSource_inout);
@@ -1842,17 +1849,17 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
   //  goto error;
   //} // end IF
   //ACE_ASSERT (IMFSourceReaderEx_out);
-  if (!Stream_Device_Tools::loadRendererTopology (deviceName_in,
-                                                         IMFMediaType_in,
-                                                         IMFSampleGrabberSinkCallback_in,
-                                                         windowHandle_in,
-                                                         IMFTopology_out))
-  {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to Stream_Device_Tools::loadRendererTopology(), aborting\n"),
-                inherited::mod_->name ()));
-    goto error;
-  } // end IF
+  //if (!Stream_Device_Tools::loadRendererTopology (deviceName_in,
+  //                                                       IMFMediaType_in,
+  //                                                       IMFSampleGrabberSinkCallback_in,
+  //                                                       windowHandle_in,
+  //                                                       IMFTopology_out))
+  //{
+  //  ACE_DEBUG ((LM_ERROR,
+  //              ACE_TEXT ("%s: failed to Stream_Device_Tools::loadRendererTopology(), aborting\n"),
+  //              inherited::mod_->name ()));
+  //  goto error;
+  //} // end IF
 
   return true;
 

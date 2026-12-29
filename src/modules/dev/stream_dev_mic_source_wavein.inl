@@ -390,7 +390,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                            reinterpret_cast<DWORD_PTR> (&CBData_),
                            flags_u);
       if (unlikely (result != MMSYSERR_NOERROR))
-      { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+      { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: failed to waveInOpen(%u): \"%s\", aborting\n"),
                     inherited::mod_->name (),
@@ -425,7 +425,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                                       &bufferHeaders_[i],
                                       sizeof (struct wavehdr_tag));
         if (unlikely (result != MMSYSERR_NOERROR))
-        { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+        { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("%s: failed to waveInPrepareHeader(%u): \"%s\", aborting\n"),
                       inherited::mod_->name (),
@@ -439,7 +439,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
                                   &bufferHeaders_[i],
                                   sizeof (struct wavehdr_tag));
         if (unlikely (result != MMSYSERR_NOERROR))
-        { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+        { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("%s: failed to waveInAddBuffer(%u): \"%s\", aborting\n"),
                       inherited::mod_->name (),
@@ -453,7 +453,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
 
       result = waveInStart (handle_);
       if (unlikely (result != MMSYSERR_NOERROR))
-      { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+      { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
         ACE_DEBUG ((LM_ERROR,
                     ACE_TEXT ("%s: failed to waveInStart(): \"%s\", aborting\n"),
                     inherited::mod_->name (),
@@ -474,7 +474,7 @@ error:
         waveInReset (handle_);
       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }
@@ -504,7 +504,7 @@ error:
       {
         result = waveInReset (handle_);
         if (unlikely (result != MMSYSERR_NOERROR))
-        { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+        { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("%s: failed to waveInReset(): \"%s\", continuing\n"),
                       inherited::mod_->name (),
@@ -533,7 +533,7 @@ error:
                                           &bufferHeaders_[i],
                                           sizeof (struct wavehdr_tag));
           if (unlikely (result != MMSYSERR_NOERROR))
-          { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+          { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
             ACE_DEBUG ((LM_ERROR,
                         ACE_TEXT ("%s: failed to waveInUnprepareHeader(%u): \"%s\", continuing\n"),
                         inherited::mod_->name (),
@@ -549,7 +549,7 @@ error:
       {
         result = waveInClose (handle_);
         if (unlikely (result != MMSYSERR_NOERROR))
-        { waveInGetErrorText (result, error_msg_a, BUFSIZ - 1);
+        { waveInGetErrorTextA (result, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("%s: failed to waveInClose(): \"%s\", continuing\n"),
                       inherited::mod_->name (),

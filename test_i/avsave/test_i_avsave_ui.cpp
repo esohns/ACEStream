@@ -622,7 +622,11 @@ error:
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
 //wxIMPLEMENT_DYNAMIC_CLASS (Stream_AVSave_DirectShow_WxWidgetsDialog_t, dialog_main)
 wxClassInfo
+#if (wxUSE_UNICODE)
+Stream_AVSave_DirectShow_WxWidgetsDialog_t::ms_classInfo (ACE_TEXT_ALWAYS_WCHAR ("Stream_AVSave_DirectShow_WxWidgetsDialog_t"),
+#else
 Stream_AVSave_DirectShow_WxWidgetsDialog_t::ms_classInfo (ACE_TEXT_ALWAYS_CHAR ("Stream_AVSave_DirectShow_WxWidgetsDialog_t"),
+#endif // wxUSE_UNICODE
                                                           &wxDialog_main::ms_classInfo,
                                                           NULL,
                                                           (int) sizeof (Stream_AVSave_DirectShow_WxWidgetsDialog_t),
@@ -641,7 +645,11 @@ Stream_AVSave_DirectShow_WxWidgetsDialog_t::wxCreateObject ()
 
 //wxIMPLEMENT_DYNAMIC_CLASS (Stream_AVSave_MediaFoundation_WxWidgetsDialog_t, dialog_main)
 wxClassInfo
+#if (wxUSE_UNICODE)
+Stream_AVSave_MediaFoundation_WxWidgetsDialog_t::ms_classInfo (ACE_TEXT_ALWAYS_WCHAR ("Stream_AVSave_MediaFoundation_WxWidgetsDialog_t"),
+#else
 Stream_AVSave_MediaFoundation_WxWidgetsDialog_t::ms_classInfo (ACE_TEXT_ALWAYS_CHAR ("Stream_AVSave_MediaFoundation_WxWidgetsDialog_t"),
+#endif // wxUSE_UNICODE
                                                                &wxDialog_main::ms_classInfo,
                                                                NULL,
                                                                (int) sizeof (Stream_AVSave_MediaFoundation_WxWidgetsDialog_t),

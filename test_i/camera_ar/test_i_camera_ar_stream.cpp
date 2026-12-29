@@ -892,6 +892,14 @@ Stream_CameraAR_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
   Stream_CameraAR_MediaFoundation_Source* source_impl_p = NULL;
   Test_I_MediaFoundation_SessionManager_t* session_manager_p =
     Test_I_MediaFoundation_SessionManager_t::SINGLETON_T::instance ();
+  bool graph_loaded = false;
+  bool COM_initialized = false;
+  HRESULT result_2 = E_FAIL;
+  IMFTopology* topology_p = NULL;
+  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
+    MFSESSION_GETFULLTOPOLOGY_CURRENT;
+  IMFMediaType* media_type_p = NULL;
+  TOPOID node_id = 0, node_id_2 = 0;
 
   // sanity check(s)
   ACE_ASSERT (iterator != configuration_in.end ());
@@ -929,15 +937,6 @@ Stream_CameraAR_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
                 ACE_TEXT (stream_name_string_)));
     goto error;
   } // end IF
-
-  bool graph_loaded = false;
-  bool COM_initialized = false;
-  HRESULT result_2 = E_FAIL;
-  IMFTopology* topology_p = NULL;
-  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
-    MFSESSION_GETFULLTOPOLOGY_CURRENT;
-  IMFMediaType* media_type_p = NULL;
-  TOPOID node_id = 0, node_id_2 = 0;
 
   result_2 = CoInitializeEx (NULL,
                              (COINIT_MULTITHREADED    |

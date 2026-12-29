@@ -683,6 +683,9 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   IMFMediaSource* media_source_p = NULL;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   IMFTopology* topology_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
+  IMFAttributes* attributes_p = NULL;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   // sanity check(s)
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
@@ -734,7 +737,6 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
 
 //continue_2:
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
-  IMFAttributes* attributes_p = NULL;
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
   {

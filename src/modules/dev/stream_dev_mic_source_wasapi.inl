@@ -475,7 +475,7 @@ error:
       } // end IF
       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }
@@ -738,8 +738,8 @@ Stream_Dev_Mic_Source_WASAPI_T<ACE_SYNCH_USE,
         if (unlikely (!inherited::configuration_->hasReentrantSynchronousSubDownstream))
         { ACE_ASSERT (streamLock_);
           try {
-            release_lock = streamLock_->lock (true,  // block ?
-                                              true); // forward upstream (if any) ?
+            release_lock = inherited::streamLock_->lock (true,  // block ?
+                                                         true); // forward upstream (if any) ?
           } catch (...) {
             ACE_DEBUG ((LM_ERROR,
                         ACE_TEXT ("%s: caught exception in Stream_ILock_T::lock(true,true), continuing\n"),
@@ -758,10 +758,10 @@ Stream_Dev_Mic_Source_WASAPI_T<ACE_SYNCH_USE,
           session_data_p = &const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
 
         if (unlikely (release_lock))
-        { ACE_ASSERT (streamLock_);
+        { ACE_ASSERT (inherited::streamLock_);
           try {
-            streamLock_->unlock (false, // unlock ?
-                                 true); // forward upstream (if any) ?
+            inherited::streamLock_->unlock (false, // unlock ?
+                                            true); // forward upstream (if any) ?
           } catch (...) {
             ACE_DEBUG ((LM_ERROR,
                         ACE_TEXT ("%s: caught exception in Stream_ILock_T::unlock(false,true), continuing\n"),
@@ -792,9 +792,9 @@ Stream_Dev_Mic_Source_WASAPI_T<ACE_SYNCH_USE,
         //         modify put()), and 'filter-sort' the remaining messages when
         //         enqueueing the session end message; there would be no need
         //         to 'flush'
-        if (unlikely (sessionEndProcessed_ && result))
+        if (unlikely (inherited::sessionEndProcessed_ && result))
         {
-          result_2 = queue_.flush (true); // flush session messages ?
+          result_2 = inherited::queue_.flush (true); // flush session messages ?
           if (result_2 == -1)
             ACE_DEBUG ((LM_ERROR,
                         ACE_TEXT ("%s: failed to Stream_IMessageQueue::flush(true): \"%m\", aborting\n"),

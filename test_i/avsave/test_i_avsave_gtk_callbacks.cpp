@@ -1435,10 +1435,11 @@ load_audio_capture_devices (GtkListStore* listStore_in,
                                      sizeof (WAVEINCAPS));
         if (unlikely (result_3 != MMSYSERR_NOERROR))
         { char error_msg_a[BUFSIZ];
-          waveInGetErrorText (result_3, error_msg_a, BUFSIZ - 1);
+          waveInGetErrorTextA (result_3, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
                       ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                      i, ACE_TEXT (error_msg_a)));
+                      i,
+                      ACE_TEXT (error_msg_a)));
           return false;
         } // end IF
         //ACE_DEBUG ((LM_DEBUG,

@@ -995,6 +995,14 @@ Stream_CameraML_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
   Stream_CameraML_MediaFoundation_Source* source_impl_p = NULL;
   Test_I_MediaFoundation_SessionManager_t* session_manager_p =
     Test_I_MediaFoundation_SessionManager_t::SINGLETON_T::instance ();
+  bool graph_loaded = false;
+  bool COM_initialized = false;
+  HRESULT result_2 = E_FAIL;
+  IMFTopology* topology_p = NULL;
+  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
+    MFSESSION_GETFULLTOPOLOGY_CURRENT;
+  IMFMediaType* media_type_p = NULL;
+  TOPOID node_id = 0, node_id_2 = 0;
 
   // sanity check(s)
   ACE_ASSERT (iterator != configuration_in.end ());
@@ -1033,15 +1041,6 @@ Stream_CameraML_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
     goto error;
   } // end IF
 
-  bool graph_loaded = false;
-  bool COM_initialized = false;
-  HRESULT result_2 = E_FAIL;
-  IMFTopology* topology_p = NULL;
-  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
-    MFSESSION_GETFULLTOPOLOGY_CURRENT;
-  IMFMediaType* media_type_p = NULL;
-  TOPOID node_id = 0, node_id_2 = 0;
-
   result_2 = CoInitializeEx (NULL,
                              (COINIT_MULTITHREADED    |
                               COINIT_DISABLE_OLE1DDE  |
@@ -1056,7 +1055,7 @@ Stream_CameraML_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
   } // end IF
   COM_initialized = true;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if ((*iterator).second.second->session)
   {
     ULONG reference_count = (*iterator).second.second->session->AddRef ();
@@ -1089,7 +1088,7 @@ Stream_CameraML_MediaFoundation_Stream::initialize (const inherited::CONFIGURATI
                   ACE_TEXT (Common_Error_Tools::errorToString (result_2).c_str ())));
       goto error;
     } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
     ACE_ASSERT (topology_p);
 
     //if ((*iterator).second.second->sampleGrabberNodeId)

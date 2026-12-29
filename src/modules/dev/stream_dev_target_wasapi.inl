@@ -51,7 +51,7 @@ Stream_Dev_Target_WASAPI_T<ACE_SYNCH_USE,
                            SessionControlType,
                            SessionEventType,
                            UserDataType,
-                           MediaType>::Stream_Dev_Target_WASAPI_T (ISTREAM_T* stream_in)
+                           MediaType>::Stream_Dev_Target_WASAPI_T (typename inherited::TASK_BASE_T::ISTREAM_T* stream_in)
  : inherited (stream_in) // stream handle
  , inherited2 ()
  , audioClient_ (NULL)
@@ -547,7 +547,7 @@ error:
       } // end IF
       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }
@@ -1086,7 +1086,7 @@ retry:
                   ACE_TEXT ("%s: failed to IAudioRenderClient::GetBuffer(): \"%s\", aborting\n"),
                   inherited::mod_->name (),
                   ACE_TEXT (Common_Error_Tools::errorToString (result_3, false, false).c_str ())));
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
       result = -1;
       goto done;
     } // end IF

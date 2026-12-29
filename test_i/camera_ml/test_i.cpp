@@ -672,6 +672,10 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   IMFMediaSource* media_source_p = NULL;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   IMFTopology* topology_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
+  IMFAttributes* attributes_p = NULL;
+  DWORD topology_flags = 0;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   // sanity check(s)
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
@@ -720,7 +724,6 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
 
 continue_2:
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
-  IMFAttributes* attributes_p = NULL;
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
   {
@@ -752,9 +755,9 @@ continue_2:
   attributes_p->Release (); attributes_p = NULL;
 
   ACE_ASSERT (topology_p);
-  DWORD topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
-                          //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
-                          //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
+  topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
+                    //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
+                    //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
   result = IMFMediaSession_out->SetTopology (topology_flags,
                                              topology_p);
   if (FAILED (result))
