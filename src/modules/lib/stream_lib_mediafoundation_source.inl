@@ -1366,6 +1366,8 @@ Stream_MediaFramework_MediaFoundation_Source_T<ACE_SYNCH_USE,
   HRESULT result = E_FAIL;
   bool release_media_session = false;
   bool release_media_source = false;
+  DWORD topology_flags = 0;
+
   if (!IMFMediaSource_inout)
   {
     if (!Stream_Device_MediaFoundation_Tools::getMediaSource (deviceIdentifier_in,
@@ -1396,7 +1398,7 @@ Stream_MediaFramework_MediaFoundation_Source_T<ACE_SYNCH_USE,
   //} // end IF
   ACE_ASSERT (topology_p);
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if (!IMFMediaSession_inout)
   {
     IMFAttributes* attributes_p = NULL;
@@ -1415,10 +1417,10 @@ Stream_MediaFramework_MediaFoundation_Source_T<ACE_SYNCH_USE,
     ACE_ASSERT (SUCCEEDED (result));
     //result = attributes_p->SetGUID (MF_SESSION_TOPOLOADER, );
     //ACE_ASSERT (SUCCEEDED (result));
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
     result = attributes_p->SetUINT32 (MF_LOW_LATENCY, TRUE);
     ACE_ASSERT (SUCCEEDED (result));
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
     result = MFCreateMediaSession (attributes_p,
                                    &IMFMediaSession_inout);
     if (FAILED (result))
@@ -1434,9 +1436,9 @@ Stream_MediaFramework_MediaFoundation_Source_T<ACE_SYNCH_USE,
     attributes_p->Release (); attributes_p = NULL;
   } // end IF
 
-  DWORD topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
-                          //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
-                          //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
+  topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
+                    //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
+                    //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
   result = IMFMediaSession_inout->SetTopology (topology_flags,
                                                topology_p);
   if (FAILED (result))
@@ -1447,7 +1449,7 @@ Stream_MediaFramework_MediaFoundation_Source_T<ACE_SYNCH_USE,
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   topology_p->Release (); topology_p = NULL;
 
   return true;

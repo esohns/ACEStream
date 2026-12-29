@@ -10697,6 +10697,12 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #endif // GTK_CHECK_VERSION (2,30,0)
   std::string device_identifier_string;
   std::ostringstream converter;
+  bool result_2 = false;
+  GtkScale* scale_p = NULL, *scale_2 = NULL;
+  gint n_rows = 0;
+  GtkToggleButton* toggle_button_p = NULL;
+  GtkListStore* list_store_2 = NULL;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   std::string format_string;
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
@@ -10707,6 +10713,22 @@ combobox_device_changed_cb (GtkWidget* widget_in,
   struct _GUID GUID_s;
   float min_level_f = 0.0F, max_level_f = 0.0F, stepping_f = 0.0F, boost_f = 0.0F;
   IAudioVolumeLevel* i_audio_volume_level_p = NULL;
+  float volume_level_f = 0.0;
+  IAudioEndpointVolume* i_audio_endpoint_volume_p = NULL;
+  Test_U_Dev_Mic_Source_DirectShow* directshow_source_impl_p = NULL;
+  Test_U_MicVisualize_DirectShow_Source* directshow_source_impl_2 = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
+  IMFSampleGrabberSinkCallback2* sample_grabber_p = NULL;
+#else
+  IMFSampleGrabberSinkCallback* sample_grabber_p = NULL;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
+  IMFTopology* topology_p = NULL;
+  HRESULT result = E_FAIL;
+#if defined (_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602) // _WIN32_WINNT_WIN8
+  IMFMediaSourceEx* media_source_p = NULL;
+#else
+  IMFMediaSource* media_source_p = NULL;
+#endif // _WIN32_WINNT && (_WIN32_WINNT >= 0x0602)
 
   switch (ui_cb_data_base_p->mediaFramework)
   {
@@ -10787,19 +10809,12 @@ combobox_device_changed_cb (GtkWidget* widget_in,
   card_id_i = g_value_get_uint (&value_2);
   g_value_unset (&value_2);
 
-  gint n_rows = 0;
-  GtkToggleButton* toggle_button_p = NULL;
-  GtkListStore* list_store_2 =
+  list_store_2 =
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_LISTSTORE_FORMAT_NAME)));
   ACE_ASSERT (list_store_2);
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-#if defined (_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602) // _WIN32_WINNT_WIN8
-  IMFMediaSourceEx* media_source_p = NULL;
-#else
-  IMFMediaSource* media_source_p = NULL;
-#endif // _WIN32_WINNT && (_WIN32_WINNT >= 0x0602)
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -10923,19 +10938,7 @@ combobox_device_changed_cb (GtkWidget* widget_in,
     (*modulehandler_configuration_iterator).second.second->deviceIdentifier.identifier = device_identifier_string;
 #endif // ACE_WIN32 || ACE_WIN64
 
-  bool result_2 = false;
-  GtkScale* scale_p = NULL, *scale_2 = NULL;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-  Test_U_Dev_Mic_Source_DirectShow* directshow_source_impl_p = NULL;
-  Test_U_MicVisualize_DirectShow_Source* directshow_source_impl_2 = NULL;
-#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
-  IMFSampleGrabberSinkCallback2* sample_grabber_p = NULL;
-#else
-  IMFSampleGrabberSinkCallback* sample_grabber_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
-  IMFTopology* topology_p = NULL;
-  HRESULT result = E_FAIL;
- 
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -11030,7 +11033,7 @@ combobox_device_changed_cb (GtkWidget* widget_in,
       sample_grabber_p = writer_p;
 
       struct _MFRatio pixel_aspect_ratio = { 1, 1 };
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
       if (!Stream_Device_MediaFoundation_Tools::loadDeviceTopology ((*mediafoundation_modulehandler_configuration_iterator).second.second->deviceIdentifier,
                                                                     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_AUDCAP_GUID,
                                                                     media_source_p,
@@ -11045,11 +11048,11 @@ combobox_device_changed_cb (GtkWidget* widget_in,
       ACE_ASSERT (false);
       ACE_NOTSUP;
       ACE_NOTREACHED (return;)
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
       ACE_ASSERT (topology_p);
 
       // sanity check(s)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
       ACE_ASSERT (!(*mediafoundation_modulehandler_configuration_iterator).second.second->session);
       if (!Stream_MediaFramework_MediaFoundation_Tools::setTopology (topology_p,
                                                                      (*mediafoundation_modulehandler_configuration_iterator).second.second->session,
@@ -11060,7 +11063,7 @@ combobox_device_changed_cb (GtkWidget* widget_in,
                     ACE_TEXT ("failed to Stream_MediaFramework_MediaFoundation_Tools::setTopology(), aborting\n")));
         goto error;
       } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
       topology_p->Release (); topology_p = NULL;
 
       //if (!load_formats (data_p->configuration->moduleHandlerConfiguration.sourceReader,
@@ -11230,7 +11233,7 @@ retry:
     Stream_MediaFramework_DirectSound_Tools::waveDeviceIdToDirectSoundGUID (card_id_i,
                                                                             true); // capture
   ACE_ASSERT (!InlineIsEqualGUID (GUID_s, GUID_NULL));
-  IAudioEndpointVolume* i_audio_endpoint_volume_p =
+  i_audio_endpoint_volume_p =
     Stream_MediaFramework_DirectSound_Tools::getMasterVolumeControl (GUID_s);
   if (!i_audio_endpoint_volume_p)
   {
@@ -11240,7 +11243,6 @@ retry:
                 card_id_i));
     goto error_2;
   } // end IF
-  float volume_level_f = 0.0;
   result =
     i_audio_endpoint_volume_p->GetMasterVolumeLevelScalar (&volume_level_f);
   ACE_ASSERT (SUCCEEDED (result));

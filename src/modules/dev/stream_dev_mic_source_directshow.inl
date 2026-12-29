@@ -1253,6 +1253,10 @@ Stream_Dev_Mic_Source_DirectShow_T<ACE_SYNCH_USE,
   ACE_ASSERT (!ISampleGrabber_out);
 
   HRESULT result = E_FAIL;
+  IBaseFilter* filter_p = NULL;
+  IBaseFilter* filter_2 = NULL;
+  IBaseFilter* filter_3 = NULL;
+  IBaseFilter* filter_4 = NULL;
 
   if (!ICaptureGraphBuilder2_out)
   {
@@ -1348,7 +1352,6 @@ continue_:
   //  goto error;
   //} // end IF
 
-  IBaseFilter* filter_p = NULL;
   result =
     graph_builder_p->FindFilterByName (STREAM_LIB_DIRECTSHOW_FILTER_NAME_CAPTURE_AUDIO_L,
                                        &filter_p);
@@ -1401,7 +1404,7 @@ continue_:
   //              ACE_TEXT (Stream_Device_Tools::mediaSubTypeToString (media_subtype).c_str ())));
   //  goto error;
   //} // end ELSE
-  IBaseFilter* filter_2 = NULL;
+
   //if (!windowHandle_in) goto continue_2;
   //result =
   //  graph_builder_p->FindFilterByName (converter_name,
@@ -1450,7 +1453,6 @@ continue_:
   //ACE_ASSERT (filter_2);
 
   // grab
-  IBaseFilter* filter_3 = NULL;
   result =
     graph_builder_p->FindFilterByName (STREAM_LIB_DIRECTSHOW_FILTER_NAME_GRAB_L,
                                        &filter_3);
@@ -1508,7 +1510,6 @@ continue_:
 
   // render to a sound card ?
 //continue_2:
-  IBaseFilter* filter_4 = NULL;
   result =
     graph_builder_p->FindFilterByName ((audioOutput_in >= 0 ? STREAM_LIB_DIRECTSHOW_FILTER_NAME_RENDER_AUDIO_L
                                                             : STREAM_LIB_DIRECTSHOW_FILTER_NAME_RENDER_NULL_L),

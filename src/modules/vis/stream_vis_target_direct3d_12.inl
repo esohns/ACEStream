@@ -169,10 +169,13 @@ Stream_Vis_Target_Direct3D12_T<ACE_SYNCH_USE,
 
   // Create the GPU upload buffer.
   ID3D12Resource* textureUploadHeap = NULL;
+  struct CD3DX12_HEAP_PROPERTIES heap_properties_s (D3D12_HEAP_TYPE_UPLOAD);
+  struct CD3DX12_RESOURCE_DESC resource_descriptor_s =
+    CD3DX12_RESOURCE_DESC::Buffer (GetRequiredIntermediateSize (texture_, 0, 1));
   HRESULT result_2 =
-    device_->CreateCommittedResource (&CD3DX12_HEAP_PROPERTIES (D3D12_HEAP_TYPE_UPLOAD),
+    device_->CreateCommittedResource (&heap_properties_s,
                                       D3D12_HEAP_FLAG_NONE,
-                                      &CD3DX12_RESOURCE_DESC::Buffer (GetRequiredIntermediateSize (texture_, 0, 1)),
+                                      &resource_descriptor_s,
                                       D3D12_RESOURCE_STATE_GENERIC_READ,
                                       NULL,
                                       IID_PPV_ARGS (&textureUploadHeap));
@@ -242,6 +245,8 @@ Stream_Vis_Target_Direct3D12_T<ACE_SYNCH_USE,
   barriers_a[0].Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
   commandList_->ResourceBarrier (_countof (barriers_a), barriers_a);
 
+  ID3D12CommandList* ppCommandLists[] = { commandList_ };
+
   // Close the command list and execute it to begin the initial GPU setup.
   result_2 = commandList_->Close ();
   if (FAILED (result_2))
@@ -253,7 +258,6 @@ Stream_Vis_Target_Direct3D12_T<ACE_SYNCH_USE,
     goto error;
   } // end IF
 
-  ID3D12CommandList* ppCommandLists[] = { commandList_ };
   commandQueue_->ExecuteCommandLists (_countof (ppCommandLists), ppCommandLists);
 
   result_2 = swapChain_->Present (1, 0);

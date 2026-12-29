@@ -283,7 +283,7 @@ retry:
   return;
 
 error:
-  notify (STREAM_SESSION_MESSAGE_ABORT);
+  this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 }
 
 template <ACE_SYNCH_DECL,

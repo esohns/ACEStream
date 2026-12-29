@@ -307,6 +307,8 @@ Stream_Module_Window_Source_T<ACE_SYNCH_USE,
       unsigned int frames_per_second_i = 0;
       suseconds_t frame_time_us = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
+      HWND window_h = NULL;
+      struct tagVIDEOINFOHEADER* video_info_header_p = NULL;
 #else
       struct Stream_MediaFramework_FFMPEG_VideoMediaType media_type_s;
 #endif // ACE_WIN32 || ACE_WIN64
@@ -352,7 +354,7 @@ Stream_Module_Window_Source_T<ACE_SYNCH_USE,
                                 media_type_s);
       ACE_ASSERT (InlineIsEqualGUID (media_type_s.formattype, FORMAT_VideoInfo));
       ACE_ASSERT (media_type_s.cbFormat == sizeof (struct tagVIDEOINFOHEADER));
-      struct tagVIDEOINFOHEADER* video_info_header_p =
+      video_info_header_p =
         reinterpret_cast<struct tagVIDEOINFOHEADER*> (media_type_s.pbFormat);
       ACE_ASSERT (video_info_header_p->AvgTimePerFrame);
       frames_per_second_i = 10000000 / static_cast<int> (video_info_header_p->AvgTimePerFrame);
@@ -360,7 +362,7 @@ Stream_Module_Window_Source_T<ACE_SYNCH_USE,
       ACE_ASSERT (inherited::configuration_->allocatorConfiguration->defaultBufferSize && inherited::configuration_->allocatorConfiguration->defaultBufferSize >= video_info_header_p->bmiHeader.biSizeImage);
 
       ACE_ASSERT (inherited::configuration_->window.type != Common_UI_Window::TYPE_INVALID);
-      HWND window_h = inherited3::convert (inherited::configuration_->window);
+      window_h = inherited3::convert (inherited::configuration_->window);
       ACE_DEBUG ((LM_DEBUG,
                   ACE_TEXT ("%s: window handle: 0x%@\n"),
                   inherited::mod_->name (),
