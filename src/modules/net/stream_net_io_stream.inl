@@ -243,13 +243,8 @@ Stream_Module_Net_IO_Stream_T<ACE_SYNCH_USE,
   handle_ = handle_in;
 
   // update module handle configuration(s)
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-  for (typename CONFIGURATION_T::ITERATOR_T iterator = const_cast<CONFIGURATION_T&> (configuration_in).begin ();
-       iterator != const_cast<CONFIGURATION_T&> (configuration_in).end ();
-#else
   for (typename inherited::CONFIGURATION_T::ITERATOR_T iterator = const_cast<typename inherited::CONFIGURATION_T&> (configuration_in).begin ();
        iterator != const_cast<typename inherited::CONFIGURATION_T&> (configuration_in).end ();
-#endif // ACE_WIN32 || ACE_WIN64
        ++iterator)
     (*iterator).second.second->socketHandle = handle_in;
 

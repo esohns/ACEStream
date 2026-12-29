@@ -35,6 +35,9 @@ extern "C"
 #include "stream_defines.h"
 #include "stream_macros.h"
 
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+#include "stream_lib_directshow_tools.h"
+#endif // ACE_WIN32 || ACE_WIN64
 
 template <ACE_SYNCH_DECL,
           typename TimePolicyType,
@@ -779,7 +782,7 @@ Stream_Module_SplitterH_T<ACE_SYNCH_USE,
   PDUSize_ = media_type_p->lSampleSize;
 
   // clean up
-  Stream_Module_Device_DirectShow_Tools::delete_ (media_type_p);
+  Stream_MediaFramework_DirectShow_Tools::delete_ (media_type_p, true);
 #else
   PDUSize_ = configuration_in.format.fmt.pix.sizeimage;
 #endif // ACE_WIN32 || ACE_WIN64
