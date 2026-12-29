@@ -395,6 +395,9 @@ do_initialize_directshow (IGraphBuilder*& IGraphBuilder_out,
 
   Stream_MediaFramework_Tools::initialize (STREAM_MEDIAFRAMEWORK_DIRECTSHOW);
 
+  struct tagVIDEOINFOHEADER* video_info_header_p = NULL;
+  HRESULT result;
+
   // generate default media type: PCM 32bit float @ 48000Hz
   struct tWAVEFORMATEX waveformatex_s;
   ACE_OS::memset (&waveformatex_s, 0, sizeof (struct tWAVEFORMATEX));
@@ -425,11 +428,11 @@ do_initialize_directshow (IGraphBuilder*& IGraphBuilder_out,
   videoOutputFormat_inout.cbFormat = sizeof (struct tagVIDEOINFOHEADER);
   videoOutputFormat_inout.pbFormat = (BYTE*)CoTaskMemAlloc (videoOutputFormat_inout.cbFormat);
   ACE_ASSERT (videoOutputFormat_inout.pbFormat);
-  struct tagVIDEOINFOHEADER* video_info_header_p =
+  video_info_header_p =
     reinterpret_cast<struct tagVIDEOINFOHEADER*> (videoOutputFormat_inout.pbFormat);
   ACE_OS::memset (video_info_header_p, 0, sizeof (struct tagVIDEOINFOHEADER));
   // *NOTE*: empty --> use entire video
-  HRESULT result = SetRectEmpty (&video_info_header_p->rcSource);
+  result = SetRectEmpty (&video_info_header_p->rcSource);
   ACE_ASSERT (SUCCEEDED (result));
   result = SetRectEmpty (&video_info_header_p->rcTarget);
   // *NOTE*: empty --> fill entire buffer
@@ -490,6 +493,10 @@ do_initialize_mediafoundation (HWND windowHandle_in
   IMFMediaSource* media_source_p = NULL;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   IMFTopology* topology_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
+  IMFAttributes* attributes_p = NULL;
+  DWORD topology_flags = 0;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   // sanity check(s)
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
@@ -508,8 +515,7 @@ do_initialize_mediafoundation (HWND windowHandle_in
 
   Stream_MediaFramework_Tools::initialize (STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION);
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
-  IMFAttributes* attributes_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
   {
@@ -524,10 +530,10 @@ do_initialize_mediafoundation (HWND windowHandle_in
   ACE_ASSERT (SUCCEEDED (result));
   //result = attributes_p->SetGUID (MF_SESSION_TOPOLOADER, );
   //ACE_ASSERT (SUCCEEDED (result));
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
   result = attributes_p->SetUINT32 (MF_LOW_LATENCY, TRUE);
   ACE_ASSERT (SUCCEEDED (result));
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   result = MFCreateMediaSession (attributes_p,
                                  &IMFMediaSession_out);
   if (FAILED (result))
@@ -541,9 +547,9 @@ do_initialize_mediafoundation (HWND windowHandle_in
   attributes_p->Release (); attributes_p = NULL;
 
   ACE_ASSERT (topology_p);
-  DWORD topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
-                          //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
-                          //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
+  topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
+                    //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
+                    //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
   result = IMFMediaSession_out->SetTopology (topology_flags,
                                              topology_p);
   if (FAILED (result))
@@ -553,7 +559,7 @@ do_initialize_mediafoundation (HWND windowHandle_in
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   topology_p->Release (); topology_p = NULL;
 
 //continue_3:

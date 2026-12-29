@@ -371,7 +371,7 @@ Stream_Dev_Mic_Source_WaveIn_T<ACE_SYNCH_USE,
         &const_cast<typename SessionMessageType::DATA_T::DATA_T&> (inherited::sessionData_->getR ());
       ACE_ASSERT (!session_data_p->formats.empty ());
       ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
-      inherited2::getMediaType (session_data_r.formats.back (),
+      inherited2::getMediaType (session_data_p->formats.back (),
                                 STREAM_MEDIATYPE_AUDIO,
                                 media_type_s);
       ACE_ASSERT (media_type_s.majortype == MEDIATYPE_Audio);
