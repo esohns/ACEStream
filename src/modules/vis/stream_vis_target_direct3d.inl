@@ -2369,6 +2369,8 @@ Stream_Vis_MediaFoundation_Target_Direct3D_T<ACE_SYNCH_USE,
       TOPOID node_id = 0;
       bool COM_initialized = Common_Tools::initializeCOM ();
       MediaType media_type_s;
+      UINT32 width_i = 0, height_i = 0;
+      HRESULT result;
 
       // sanity check(s)
       ACE_ASSERT (session_data_r.session);
@@ -2415,8 +2417,7 @@ Stream_Vis_MediaFoundation_Target_Direct3D_T<ACE_SYNCH_USE,
                                media_type_2);
 
       // sanity check(s)
-      UINT32 width_i = 0, height_i = 0;
-      HRESULT result =
+      result =
         MFGetAttributeSize (media_type_p,
                             MF_MT_FRAME_SIZE,
                             &width_i, &height_i);
