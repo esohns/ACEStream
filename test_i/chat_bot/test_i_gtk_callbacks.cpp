@@ -88,21 +88,22 @@ load_capture_devices (GtkListStore* listStore_in)
     case STREAM_DEVICE_CAPTURER_WAVEIN:
     {
       MMRESULT result_3 = MMSYSERR_NOERROR;
-      WAVEINCAPS capabilities_s;
+      WAVEINCAPSA capabilities_s;
       UINT num_devices_i = waveInGetNumDevs ();
       for (UINT i = 0;
            i < num_devices_i;
            ++i)
       {
-        result_3 = waveInGetDevCaps (i,
-                                     &capabilities_s,
-                                     sizeof (WAVEINCAPS));
+        result_3 = waveInGetDevCapsA (i,
+                                      &capabilities_s,
+                                      sizeof (WAVEINCAPSA));
         if (unlikely (result_3 != MMSYSERR_NOERROR))
         { char error_msg_a[BUFSIZ];
-          waveInGetErrorText (result_3, error_msg_a, BUFSIZ - 1);
+          waveInGetErrorTextA (result_3, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                      i, ACE_TEXT (error_msg_a)));
+                      ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                      i,
+                      ACE_TEXT (error_msg_a)));
           return false;
         } // end IF
         //ACE_DEBUG ((LM_DEBUG,
@@ -824,6 +825,15 @@ stream_processing_function (void* arg_in)
   Common_UI_GTK_State_t* state_p = NULL;
   std::ostringstream converter;
   Test_I_SessionData* session_data_p = NULL;
+  bool result_2 = false;
+  Stream_IStream_t* istream_p = NULL;
+  Stream_IStreamControlBase* istream_control_p = NULL;
+  const Stream_Module_t* module_p = NULL;
+  Common_IDispatch* dispatch_p = NULL;
+  Test_I_Common_ISet_t* resize_notification_p = NULL;
+  guint event_source_id = 0;
+  GtkStatusbar* statusbar_p = NULL;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
   struct Test_I_MediaFoundation_UI_CBData* mediafoundation_ui_cb_data_p =
@@ -902,7 +912,7 @@ stream_processing_function (void* arg_in)
 #else
   GDK_THREADS_ENTER ();
 #endif // GTK_CHECK_VERSION (3,6,0)
-  GtkStatusbar* statusbar_p =
+  statusbar_p =
     GTK_STATUSBAR (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_STATUSBAR_NAME)));
   ACE_ASSERT (statusbar_p);
@@ -911,13 +921,6 @@ stream_processing_function (void* arg_in)
   GDK_THREADS_LEAVE ();
 #endif // GTK_CHECK_VERSION (3,6,0)
 
-  bool result_2 = false;
-  Stream_IStream_t* istream_p = NULL;
-  Stream_IStreamControlBase* istream_control_p = NULL;
-  const Stream_Module_t* module_p = NULL;
-  Common_IDispatch* dispatch_p = NULL;
-  Test_I_Common_ISet_t* resize_notification_p = NULL;
-  guint event_source_id = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   switch (thread_data_base_p->mediaFramework)
   {
@@ -3262,6 +3265,10 @@ combobox_source_changed_cb (GtkWidget* widget_in,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Test_I_Mic_Source_DirectShow* directshow_source_impl_p = NULL;
   Test_I_DirectShow_Source* directshow_source_impl_2 = NULL;
+  IAudioEndpointVolume* i_audio_endpoint_volume_p = NULL;
+  float volume_level_f = 0.0;
+  float min_level_f = 0.0F, max_level_f = 0.0F, stepping_f = 0.0F, boost_f = 0.0F;
+  IAudioVolumeLevel* i_audio_volume_level_p = NULL;
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
   IMFSampleGrabberSinkCallback2* sample_grabber_p = NULL;
 #else
@@ -3457,7 +3464,7 @@ continue_:
     Stream_MediaFramework_DirectSound_Tools::waveDeviceIdToDirectSoundGUID (card_id_i,
                                                                             true); // capture
   ACE_ASSERT (!InlineIsEqualGUID (GUID_s, GUID_NULL));
-  IAudioEndpointVolume* i_audio_endpoint_volume_p =
+  i_audio_endpoint_volume_p =
     Stream_MediaFramework_DirectSound_Tools::getMasterVolumeControl (GUID_s);
   if (!i_audio_endpoint_volume_p)
   {
@@ -3467,13 +3474,11 @@ continue_:
                 card_id_i));
     goto error_2;
   } // end IF
-  float volume_level_f = 0.0;
   result =
     i_audio_endpoint_volume_p->GetMasterVolumeLevelScalar (&volume_level_f);
   ACE_ASSERT (SUCCEEDED (result));
 
-  float min_level_f = 0.0F, max_level_f = 0.0F, stepping_f = 0.0F, boost_f = 0.0F;
-  IAudioVolumeLevel* i_audio_volume_level_p =
+  i_audio_volume_level_p =
     Stream_MediaFramework_DirectSound_Tools::getMicrophoneBoostControl (GUID_s);
   if (unlikely (!i_audio_volume_level_p))
   { // *NOTE*: the stereo mix device does not have a boost control

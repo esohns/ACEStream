@@ -1316,6 +1316,9 @@ Stream_Vis_Target_MediaFoundation_T<ACE_SYNCH_USE,
   IMFVideoPresenter* video_presenter_p = NULL;
   HWND window_handle = windowHandle_in;
   IUnknown* unknown_p = NULL;
+  DWORD rendering_preferences = 0;
+  IMFGetService* get_service_p = NULL;
+
   if (!node_id || !window_handle)
   {
     DWORD window_style = (WS_CAPTION     |
@@ -1609,7 +1612,6 @@ continue_:
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-  IMFGetService* get_service_p = NULL;
   result = video_presenter_p->QueryInterface (IID_PPV_ARGS (&get_service_p));
   if (FAILED (result))
   {
@@ -1664,7 +1666,7 @@ continue_:
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-  DWORD rendering_preferences =
+  rendering_preferences =
     (MFVideoRenderPrefs_DoNotRenderBorder     |
      MFVideoRenderPrefs_DoNotClipToDevice     |
      MFVideoRenderPrefs_AllowOutputThrottling |

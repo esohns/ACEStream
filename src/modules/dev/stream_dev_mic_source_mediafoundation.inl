@@ -67,10 +67,10 @@ Stream_Dev_Mic_Source_MediaFoundation_T<ACE_SYNCH_USE,
  , presentationClock_ (NULL)
  , referenceCount_ (0)
  , sampleGrabberSinkNodeId_ (0)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
  , mediaSession_ (NULL)
  , releaseSessionSession_ (false)
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Dev_Mic_Source_MediaFoundation_T::Stream_Dev_Mic_Source_MediaFoundation_T"));
 
@@ -1868,14 +1868,14 @@ error:
   {
     IMFMediaSource_inout->Release (); IMFMediaSource_inout = NULL;
   } // end IF
-  if (symbolicLinkSize_out)
-  {
-    // sanity check(s)
-    ACE_ASSERT (symbolicLink_out);
+  //if (symbolicLinkSize_out)
+  //{
+  //  // sanity check(s)
+  //  ACE_ASSERT (symbolicLink_out);
 
-    CoTaskMemFree (symbolicLink_out); symbolicLink_out = NULL;
-    symbolicLinkSize_out = 0;
-  } // end IF
+  //  CoTaskMemFree (symbolicLink_out); symbolicLink_out = NULL;
+  //  symbolicLinkSize_out = 0;
+  //} // end IF
   //if (IMFSourceReaderEx_out)
   //{
   //  IMFSourceReaderEx_out->Release (); IMFSourceReaderEx_out = NULL;

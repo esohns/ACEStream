@@ -270,9 +270,9 @@ Stream_Vis_Target_Win32_Base_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Vis_Target_Win32_Base_T::createWindow"));
 
-  WNDCLASSEX window_class_ex_s;
-  ACE_OS::memset (&window_class_ex_s, 0, sizeof (WNDCLASSEX));
-  window_class_ex_s.cbSize = sizeof (WNDCLASSEX);
+  WNDCLASSEXA window_class_ex_s;
+  ACE_OS::memset (&window_class_ex_s, 0, sizeof (WNDCLASSEXA));
+  window_class_ex_s.cbSize = sizeof (WNDCLASSEXA);
   //window_class_ex_s.style = CS_HREDRAW | CS_VREDRAW;
   window_class_ex_s.lpfnWndProc = proc_in;
   window_class_ex_s.cbClsExtra = 0;
@@ -283,14 +283,14 @@ Stream_Vis_Target_Win32_Base_T<ACE_SYNCH_USE,
   //window_class_ex_s.hCursor = NULL;
   window_class_ex_s.hbrBackground = (HBRUSH)COLOR_WINDOW;
   //window_class_ex_s.lpszMenuName = NULL;
-  ACE_TCHAR szClassName[256] = ACE_TEXT ("ACEStream Visualization Win32 Base WindowClass");
-#if defined (UNICODE)
-  window_class_ex_s.lpszClassName = ACE_TEXT_ALWAYS_WCHAR (szClassName);
-#else
+  char szClassName[256] = ACE_TEXT_ALWAYS_CHAR ("ACEStream Visualization Win32 Base WindowClass");
+//#if defined (UNICODE)
+//  window_class_ex_s.lpszClassName = ACE_TEXT_ALWAYS_WCHAR (szClassName);
+//#else
   window_class_ex_s.lpszClassName = ACE_TEXT_ALWAYS_CHAR (szClassName);
-#endif // UNICODE
+//#endif // UNICODE
   //window_class_ex_s.hIconSm = NULL;
-  ATOM atom = RegisterClassEx (&window_class_ex_s);
+  ATOM atom = RegisterClassExA (&window_class_ex_s);
   if (unlikely (atom == 0)) // most likely reason: already registered this window class
   { DWORD error_i = ::GetLastError ();
     if (unlikely (error_i != ERROR_CLASS_ALREADY_EXISTS))
@@ -318,14 +318,17 @@ Stream_Vis_Target_Win32_Base_T<ACE_SYNCH_USE,
   ACE_ASSERT (result == TRUE);
 
   HWND handle_p =
-    CreateWindowEx (window_style_ex_i,                                // dwExStyle
-#if defined (UNICODE)
-                    ACE_TEXT_ALWAYS_WCHAR (szClassName),              // lpClassName
-                    ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
-#else
+//    CreateWindowEx (window_style_ex_i,                                // dwExStyle
+//#if defined (UNICODE)
+//                    ACE_TEXT_ALWAYS_WCHAR (szClassName),              // lpClassName
+//                    ACE_TEXT_ALWAYS_WCHAR (inherited::mod_->name ()), // lpWindowName
+//#else
+//                    ACE_TEXT_ALWAYS_CHAR (szClassName),               // lpClassName
+//                    ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
+//#endif // UNICODE
+    CreateWindowExA (window_style_ex_i,                                // dwExStyle
                     ACE_TEXT_ALWAYS_CHAR (szClassName),               // lpClassName
                     ACE_TEXT_ALWAYS_CHAR (inherited::mod_->name ()),  // lpWindowName
-#endif // UNICODE
                     window_style_i,                                   // dwStyle
                     CW_USEDEFAULT,                                    // x
                     CW_USEDEFAULT,                                    // y
@@ -338,7 +341,7 @@ Stream_Vis_Target_Win32_Base_T<ACE_SYNCH_USE,
   if (unlikely (!handle_p))
   { // ERROR_INVALID_PARAMETER: 87
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to CreateWindowEx(): \"%s\", aborting\n"),
+                ACE_TEXT ("%s: failed to CreateWindowExA(): \"%s\", aborting\n"),
                 inherited::mod_->name (),
                 ACE_TEXT (Common_Error_Tools::errorToString (::GetLastError (), false, false).c_str ())));
     return NULL;

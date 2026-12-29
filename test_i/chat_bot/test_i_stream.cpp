@@ -482,6 +482,7 @@ Test_I_DirectShow_Stream::initialize (const CONFIGURATION_T& configuration_in)
   int render_device_id_i = -1;
   //bool has_directshow_source_filter_b = false;
   bool grab_samples_b = false;
+  struct _AMMediaType* media_type_p = NULL;
 
   //has_directshow_source_filter_b =
   //  (inherited::configuration_->configuration_->capturer != STREAM_DEVICE_CAPTURER_DIRECTSHOW) &&
@@ -777,7 +778,7 @@ Test_I_DirectShow_Stream::initialize (const CONFIGURATION_T& configuration_in)
     (*iterator_2).second.second->builder = (*iterator).second.second->builder;
   } // end IF
 
-  struct _AMMediaType* media_type_p =
+  media_type_p =
     Stream_MediaFramework_DirectShow_Tools::copy (configuration_in.configuration_->format);
   ACE_ASSERT (media_type_p);
   ACE_ASSERT (session_data_r.formats.empty ());
@@ -1287,6 +1288,7 @@ Test_I_MediaFoundation_Stream::initialize (const CONFIGURATION_T& configuration_
   bool use_framework_renderer_b = false;
   int render_device_id_i = -1;
   std::string effect_options; // *TODO*
+  Stream_Module_t* module_p = NULL;
 
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   // *TODO*: reusing media sessions is harder than it seems...
@@ -1322,7 +1324,7 @@ Test_I_MediaFoundation_Stream::initialize (const CONFIGURATION_T& configuration_
     } // end IF
   } // end IF
 
-  Stream_Module_t* module_p =
+  module_p =
     const_cast<Stream_Module_t*> (inherited::find (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_MEDIAFOUNDATION_SOURCE_DEFAULT_NAME_STRING)));
   if (module_p)
   {
