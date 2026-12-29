@@ -12,6 +12,7 @@
       "platform": "windows"
     },
     "ffmpeg",
+    "fftw3",
     "freeglut",
     "glew",
     "glfw3",
