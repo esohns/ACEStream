@@ -1309,8 +1309,9 @@ Stream_Vis_Target_Direct3D12_T<ACE_SYNCH_USE,
     textureDesc.SampleDesc.Quality = 0;
     textureDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
 
+    struct CD3DX12_HEAP_PROPERTIES heap_properties_s (D3D12_HEAP_TYPE_DEFAULT);
     result_2 =
-      device_->CreateCommittedResource (&CD3DX12_HEAP_PROPERTIES (D3D12_HEAP_TYPE_DEFAULT),
+      device_->CreateCommittedResource (&heap_properties_s,
                                         D3D12_HEAP_FLAG_NONE,
                                         &textureDesc,
                                         D3D12_RESOURCE_STATE_COPY_DEST,
