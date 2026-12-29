@@ -806,17 +806,21 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   STREAM_TRACE (ACE_TEXT ("::do_initialize_mediafoundation"));
 
   HRESULT result = E_FAIL;
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
   IMFMediaSourceEx* media_source_p = NULL;
 #else
   IMFMediaSource* media_source_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   IMFTopology* topology_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
+  IMFAttributes* attributes_p = NULL;
+  DWORD topology_flags = 0;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   // sanity check(s)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   ACE_ASSERT (!IMFMediaSession_out);
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   result = MFStartup (MF_VERSION,
                       MFSTARTUP_LITE);
@@ -873,8 +877,7 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
 
 continue_2:
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
-  IMFAttributes* attributes_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
   {
@@ -889,10 +892,10 @@ continue_2:
   ACE_ASSERT (SUCCEEDED (result));
   //result = attributes_p->SetGUID (MF_SESSION_TOPOLOADER, );
   //ACE_ASSERT (SUCCEEDED (result));
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
   result = attributes_p->SetUINT32 (MF_LOW_LATENCY, TRUE);
   ACE_ASSERT (SUCCEEDED (result));
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   result = MFCreateMediaSession (attributes_p,
                                  &IMFMediaSession_out);
   if (FAILED (result))
@@ -906,9 +909,9 @@ continue_2:
   attributes_p->Release (); attributes_p = NULL;
 
   ACE_ASSERT (topology_p);
-  DWORD topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
-                          //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
-                          //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
+  topology_flags = (MFSESSION_SETTOPOLOGY_IMMEDIATE);// |
+                    //MFSESSION_SETTOPOLOGY_NORESOLUTION);// |
+                    //MFSESSION_SETTOPOLOGY_CLEAR_CURRENT);
   result = IMFMediaSession_out->SetTopology (topology_flags,
                                              topology_p);
   if (FAILED (result))
@@ -918,7 +921,7 @@ continue_2:
                 ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
     goto error;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   topology_p->Release (); topology_p = NULL;
 
 //continue_3:

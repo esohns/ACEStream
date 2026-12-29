@@ -3787,6 +3787,23 @@ togglebutton_record_toggled_cb (GtkToggleButton* toggleButton_in,
 
   Stream_IStreamControlBase* stream_p = NULL;
   std::string filename_string;
+  GtkEntry* entry_p = NULL;
+  GtkFileChooserButton* file_chooser_button_p = NULL;
+  GtkToggleButton* toggle_button_p = NULL;
+  GtkProgressBar* progress_bar_p = NULL;
+  struct Stream_CamSave_UI_ThreadData* thread_data_p = NULL;
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  ACE_thread_t thread_id = std::numeric_limits<unsigned long>::max ();
+#else
+  ACE_thread_t thread_id = -1;
+#endif // ACE_WIN32 || ACE_WIN64
+  ACE_hthread_t thread_handle = ACE_INVALID_HANDLE;
+  const char* thread_name_2 = NULL;
+  ACE_Thread_Manager* thread_manager_p = NULL;
+  GtkButton* button_p = NULL;
+  GtkFrame* frame_p = NULL;
+  GtkComboBox* combo_box_p = NULL;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Stream_CamSave_DirectShow_UI_CBData* directshow_cb_data_p = NULL;
   Stream_CamSave_DirectShow_StreamConfiguration_t::ITERATOR_T directshow_stream_iterator;
@@ -3853,21 +3870,7 @@ togglebutton_record_toggled_cb (GtkToggleButton* toggleButton_in,
     return;
   } // end IF
 
-  GtkButton* button_p = NULL;
-  GtkFrame* frame_p = NULL;
-  GtkComboBox* combo_box_p = NULL;
-
   // --> user pressed record
-
-  struct Stream_CamSave_UI_ThreadData* thread_data_p = NULL;
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-  ACE_thread_t thread_id = std::numeric_limits<unsigned long>::max ();
-#else
-  ACE_thread_t thread_id = -1;
-#endif // ACE_WIN32 || ACE_WIN64
-  ACE_hthread_t thread_handle = ACE_INVALID_HANDLE;
-  const char* thread_name_2 = NULL;
-  ACE_Thread_Manager* thread_manager_p = NULL;
 
 //  GtkSpinButton* spin_button_p = NULL;
 //  unsigned int buffer_size_i = 0;
@@ -3900,7 +3903,7 @@ togglebutton_record_toggled_cb (GtkToggleButton* toggleButton_in,
   ACE_OS::memset (&ui_cb_data_base_p->progressData.statistic,
                   0,
                   sizeof (struct Stream_CamSave_StatisticData));
-  GtkProgressBar* progress_bar_p =
+  progress_bar_p =
     GTK_PROGRESS_BAR (gtk_builder_get_object ((*iterator).second.second,
                                               ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_PROGRESSBAR_NAME)));
   ACE_ASSERT (progress_bar_p);
@@ -3913,13 +3916,11 @@ togglebutton_record_toggled_cb (GtkToggleButton* toggleButton_in,
 
   // step2: update configuration
   // *NOTE*: the source device configuration is kept up-to-date automatically
-  GtkToggleButton* toggle_button_p =
+  toggle_button_p =
     GTK_TOGGLE_BUTTON (gtk_builder_get_object ((*iterator).second.second,
                                                ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_TOGGLEBUTTON_SAVE_NAME)));
   ACE_ASSERT (toggle_button_p);
-  GtkFileChooserButton* file_chooser_button_p = NULL;
 //  GError* error_p = NULL;
-  GtkEntry* entry_p = NULL;
   if (!gtk_toggle_button_get_active (toggle_button_p))
     goto continue_;
   file_chooser_button_p =

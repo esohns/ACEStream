@@ -294,6 +294,7 @@ Stream_Dev_Target_WavOut_T<ACE_SYNCH_USE,
       struct tWAVEFORMATEX* waveformatex_p =
         reinterpret_cast<struct tWAVEFORMATEX*> (media_type_s.pbFormat);
       ACE_ASSERT (waveformatex_p);
+      DWORD flags_u = 0;
 
       if (!allocateBuffers ())
       {
@@ -303,11 +304,11 @@ Stream_Dev_Target_WavOut_T<ACE_SYNCH_USE,
         goto error;
       } // end IF
 
-      DWORD flags_u = CALLBACK_FUNCTION |
-                      //WAVE_ALLOWSYNC    |
-                      //WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE |
-                      WAVE_FORMAT_DIRECT;
-                      //WAVE_MAPPED;
+      flags_u = CALLBACK_FUNCTION |
+                //WAVE_ALLOWSYNC    |
+                //WAVE_MAPPED_DEFAULT_COMMUNICATION_DEVICE |
+                WAVE_FORMAT_DIRECT;
+                //WAVE_MAPPED;
       result =
         waveOutOpen (&handle_,
                      //WAVE_MAPPER,

@@ -585,6 +585,8 @@ do_initialize_directshow (const struct Stream_Device_Identifier& deviceIdentifie
   BOOL result_2 = false;
   IMediaFilter* media_filter_p = NULL;
   struct _AMMediaType* media_type_p = NULL;
+  struct tagVIDEOINFOHEADER* video_info_header_p = NULL;
+  struct tagVIDEOINFOHEADER2* video_info_header_2 = NULL;
 
   // sanity check(s)
   ACE_ASSERT (!IGraphBuilder_out);
@@ -760,8 +762,6 @@ continue_:
   ACE_ASSERT (InlineIsEqualGUID (displayFormat_out.majortype, MEDIATYPE_Video));
   displayFormat_out.bFixedSizeSamples = TRUE;
   displayFormat_out.bTemporalCompression = FALSE;
-  struct tagVIDEOINFOHEADER* video_info_header_p = NULL;
-  struct tagVIDEOINFOHEADER2* video_info_header_2 = NULL;
   switch (renderer_in)
   {
 #if defined (GTK_USE)
@@ -1000,12 +1000,15 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   STREAM_TRACE (ACE_TEXT ("::do_initialize_mediafoundation"));
 
   HRESULT result = E_FAIL;
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
   IMFMediaSourceEx* media_source_p = NULL;
 #else
   IMFMediaSource* media_source_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   IMFTopology* topology_p = NULL;
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
+  IMFAttributes* attributes_p = NULL;
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   // sanity check(s)
 #if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
@@ -1060,7 +1063,6 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
 
 //continue_2:
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
-  IMFAttributes* attributes_p = NULL;
   result = MFCreateAttributes (&attributes_p, 4);
   if (FAILED (result))
   {

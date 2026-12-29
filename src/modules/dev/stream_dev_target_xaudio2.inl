@@ -388,7 +388,7 @@ Stream_Dev_Target_XAudio2_T<ACE_SYNCH_USE,
 error:
       Stream_MediaFramework_DirectShow_Tools::free (media_type_s);
 
-      notify (STREAM_SESSION_MESSAGE_ABORT);
+      this->notify (STREAM_SESSION_MESSAGE_ABORT, true);
 
       break;
     }

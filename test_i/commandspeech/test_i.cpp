@@ -819,6 +819,9 @@ do_initialize_mediafoundation (const struct Stream_Device_Identifier& deviceIden
   std::string effect_options; // *TODO*
   UINT32 channel_mask_i = (SPEAKER_FRONT_LEFT |
                            SPEAKER_FRONT_RIGHT);
+  int device_id = 0;
+  Test_I_MediaFoundation_Target* writer_p = NULL;
+  struct tWAVEFORMATEX* waveformatex_p = NULL;
 
 #if defined (SOX_SUPPORT)
   int result_2 = sox_init ();
@@ -854,7 +857,7 @@ continue_2:
     targetMediaType_out->Release (); targetMediaType_out = NULL;
   } // end IF
 
-  struct tWAVEFORMATEX* waveformatex_p =
+  waveformatex_p =
     Stream_MediaFramework_DirectSound_Tools::getAudioEngineMixFormat (deviceIdentifier_in);
   targetMediaType_out =
     Stream_MediaFramework_MediaFoundation_Tools::to (*waveformatex_p);
@@ -881,7 +884,7 @@ continue_2:
   if (!makeSession_in)
     goto continue_4;
 
-  Test_I_MediaFoundation_Target* writer_p =
+  writer_p =
     &const_cast<Test_I_MediaFoundation_Target&> (stream_in.getR_5 ());
   if (!writer_p->initialize (configuration_in.mediaFoundationConfiguration))
   {
@@ -914,7 +917,7 @@ continue_2:
   media_source_p->Release (); media_source_p = NULL;
 
   ACE_ASSERT (deviceIdentifier_in.identifierDiscriminator == Stream_Device_Identifier::GUID);
-  int device_id =
+  device_id =
     Stream_MediaFramework_DirectSound_Tools::directSoundGUIDToWaveDeviceId (deviceIdentifier_in.identifier._guid);
   if (unlikely (!Stream_Module_Decoder_Tools::loadAudioRendererTopology (deviceIdentifier_in.identifier._guid,
                                                                          MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_AUDCAP_GUID,

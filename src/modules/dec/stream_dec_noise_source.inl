@@ -330,6 +330,9 @@ Stream_Dec_Noise_Source_T<ACE_SYNCH_USE,
       suseconds_t buffer_time_us = 0;
       long double a = 1.0l;
       REAL_DISTRIBUTION_T::param_type parameters_s (0.0l, 1.0l);
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+      struct tWAVEFORMATEX* waveformatex_p = NULL;
+#endif // ACE_WIN32 || ACE_WIN64
 
       // schedule regular statistic collection
       if (inherited::configuration_->statisticCollectionInterval != ACE_Time_Value::zero)
@@ -362,7 +365,7 @@ Stream_Dec_Noise_Source_T<ACE_SYNCH_USE,
                                 STREAM_MEDIATYPE_AUDIO,
                                 mediaType_);
       ACE_ASSERT (InlineIsEqualGUID (mediaType_.formattype, FORMAT_WaveFormatEx));
-      struct tWAVEFORMATEX* waveformatex_p =
+      waveformatex_p =
         reinterpret_cast<struct tWAVEFORMATEX*> (mediaType_.pbFormat);
       frameSize_ =
         (waveformatex_p->wBitsPerSample / 8) * waveformatex_p->nChannels;

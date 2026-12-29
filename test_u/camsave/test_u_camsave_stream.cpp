@@ -1092,6 +1092,14 @@ Stream_CamSave_MediaFoundation_Stream::initialize (const inherited::CONFIGURATIO
   Stream_CamSave_MediaFoundation_Source* source_impl_p = NULL;
   Test_U_MediaFoundation_SessionManager_t* session_manager_p =
     Test_U_MediaFoundation_SessionManager_t::SINGLETON_T::instance ();
+  bool graph_loaded = false;
+  bool COM_initialized = false;
+  HRESULT result_2 = E_FAIL;
+  IMFTopology* topology_p = NULL;
+  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
+    MFSESSION_GETFULLTOPOLOGY_CURRENT;
+  IMFMediaType* media_type_p = NULL;
+  TOPOID node_id = 0, node_id_2 = 0;
 
   // allocate a new session state, reset stream
   const_cast<inherited::CONFIGURATION_T&> (configuration_in).configuration_->setupPipeline =
@@ -1129,15 +1137,6 @@ Stream_CamSave_MediaFoundation_Stream::initialize (const inherited::CONFIGURATIO
                 ACE_TEXT (stream_name_string_)));
     goto error;
   } // end IF
-
-  bool graph_loaded = false;
-  bool COM_initialized = false;
-  HRESULT result_2 = E_FAIL;
-  IMFTopology* topology_p = NULL;
-  enum MFSESSION_GETFULLTOPOLOGY_FLAGS flags =
-    MFSESSION_GETFULLTOPOLOGY_CURRENT;
-  IMFMediaType* media_type_p = NULL;
-  TOPOID node_id = 0, node_id_2 = 0;
 
   result_2 = CoInitializeEx (NULL,
                              (COINIT_MULTITHREADED    |

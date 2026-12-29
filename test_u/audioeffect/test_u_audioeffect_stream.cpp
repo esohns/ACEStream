@@ -1657,6 +1657,7 @@ Test_U_AudioEffect_MediaFoundation_Stream::initialize (const inherited::CONFIGUR
   IMFMediaType* media_type_p = NULL;
   bool use_framework_renderer_b = false;
   int render_device_id_i = -1;
+  Stream_Module_t* module_p = NULL;
 
 #if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   // *TODO*: reusing media sessions is harder than it seems...
@@ -1692,7 +1693,7 @@ Test_U_AudioEffect_MediaFoundation_Stream::initialize (const inherited::CONFIGUR
     } // end IF
   } // end IF
 
-  Stream_Module_t* module_p =
+  module_p =
     const_cast<Stream_Module_t*> (inherited::find (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_MEDIAFOUNDATION_SOURCE_DEFAULT_NAME_STRING)));
   if (module_p)
   {

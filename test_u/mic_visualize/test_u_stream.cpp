@@ -1607,8 +1607,9 @@ Test_U_MediaFoundation_Stream::initialize (const inherited::CONFIGURATION_T& con
   IMFMediaType* media_type_p = NULL;
   bool use_framework_renderer_b = false;
   int render_device_id_i = -1;
+  Stream_Module_t* module_p = NULL;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   // *TODO*: reusing media sessions is harder than it seems...
   //         --> use a fresh one every time
   if (mediaSession_)
@@ -1642,16 +1643,16 @@ Test_U_MediaFoundation_Stream::initialize (const inherited::CONFIGURATION_T& con
     } // end IF
   } // end IF
 
-  Stream_Module_t* module_p =
+  module_p =
     const_cast<Stream_Module_t*> (inherited::find (ACE_TEXT_ALWAYS_CHAR (STREAM_LIB_MEDIAFOUNDATION_SOURCE_DEFAULT_NAME_STRING)));
   if (module_p)
   {
     sample_grabber_p =
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
       dynamic_cast<IMFSampleGrabberSinkCallback2*> (mediaFoundationSource_.writer ());
 #else
       dynamic_cast<IMFSampleGrabberSinkCallback*> (mediaFoundationSource_.writer ());
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
     ACE_ASSERT (sample_grabber_p);
 
     // set sample grabber output format ?
@@ -1727,7 +1728,7 @@ Test_U_MediaFoundation_Stream::initialize (const inherited::CONFIGURATION_T& con
     goto error;
   } // end IF
 continue_3:
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   use_framework_renderer_b =
     ((configuration_in.configuration_->renderer == STREAM_DEVICE_RENDERER_MEDIAFOUNDATION) &&
      !(*iterator).second.second->mute);
@@ -1776,7 +1777,7 @@ continue_3:
   ACE_ASSERT (topology_p);
   graph_loaded = true;
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if (!Stream_MediaFramework_MediaFoundation_Tools::setTopology (topology_p,
                                                                  mediaSession_,
                                                                  false,  // is partial ?
@@ -1834,7 +1835,7 @@ continue_3:
   } // end IF
   reference_count = mediaSession_->AddRef ();
   session_data_r.session = mediaSession_;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
   ACE_ASSERT (topology_p);
   topology_p->Release (); topology_p = NULL;
 
@@ -1881,7 +1882,7 @@ error:
   if (topology_p)
     topology_p->Release ();
   //session_data_r.resetToken = 0;
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0600) // _WIN32_WINNT_VISTA
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0600) // _WIN32_WINNT_VISTA
   if (session_data_r.session)
   {
     session_data_r.session->Release (); session_data_r.session = NULL;
@@ -1890,7 +1891,7 @@ error:
   {
     mediaSession_->Release (); mediaSession_ = NULL;
   } // end IF
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0600)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0600)
 
   return false;
 }

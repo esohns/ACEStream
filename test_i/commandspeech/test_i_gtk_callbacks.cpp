@@ -353,21 +353,22 @@ load_playback_devices (GtkListStore* listStore_in)
     case STREAM_DEVICE_RENDERER_WAVEOUT:
     {
       MMRESULT result_3 = MMSYSERR_NOERROR;
-      WAVEOUTCAPS capabilities_s;
+      WAVEOUTCAPSA capabilities_s;
       UINT num_devices_i = waveOutGetNumDevs ();
       for (UINT i = 0;
            i < num_devices_i;
            ++i)
       {
-        result_3 = waveOutGetDevCaps (i,
-                                      &capabilities_s,
-                                      sizeof (WAVEOUTCAPS));
+        result_3 = waveOutGetDevCapsA (i,
+                                       &capabilities_s,
+                                       sizeof (WAVEOUTCAPSA));
         if (unlikely (result_3 != MMSYSERR_NOERROR))
         { char error_msg_a[BUFSIZ];
-          waveInGetErrorText (result_3, error_msg_a, BUFSIZ - 1);
+          waveInGetErrorTextA (result_3, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to waveOutGetDevCaps(%d): \"%s\", aborting\n"),
-                      i, ACE_TEXT (error_msg_a)));
+                      ACE_TEXT ("failed to waveOutGetDevCapsA(%d): \"%s\", aborting\n"),
+                      i,
+                      ACE_TEXT (error_msg_a)));
           return false;
         } // end IF
         //ACE_DEBUG ((LM_DEBUG,
@@ -924,6 +925,15 @@ stream_processing_function (void* arg_in)
   Common_UI_GTK_State_t* state_p = NULL;
   std::ostringstream converter;
   Test_I_SessionData* session_data_p = NULL;
+  bool result_2 = false;
+  Stream_IStream_t* istream_p = NULL;
+  Stream_IStreamControlBase* istream_control_p = NULL;
+  const Stream_Module_t* module_p = NULL;
+  Common_IDispatch* dispatch_p = NULL;
+  Test_I_Common_ISet_t* resize_notification_p = NULL;
+  guint event_source_id = 0;
+  GtkStatusbar* statusbar_p = NULL;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
   struct Test_I_MediaFoundation_UI_CBData* mediafoundation_ui_cb_data_p =
@@ -996,7 +1006,7 @@ stream_processing_function (void* arg_in)
 #else
   GDK_THREADS_ENTER ();
 #endif // GTK_CHECK_VERSION (3,6,0)
-  GtkStatusbar* statusbar_p =
+  statusbar_p =
     GTK_STATUSBAR (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_STATUSBAR_NAME)));
   ACE_ASSERT (statusbar_p);
@@ -1005,13 +1015,6 @@ stream_processing_function (void* arg_in)
   GDK_THREADS_LEAVE ();
 #endif // GTK_CHECK_VERSION (3,6,0)
 
-  bool result_2 = false;
-  Stream_IStream_t* istream_p = NULL;
-  Stream_IStreamControlBase* istream_control_p = NULL;
-  const Stream_Module_t* module_p = NULL;
-  Common_IDispatch* dispatch_p = NULL;
-  Test_I_Common_ISet_t* resize_notification_p = NULL;
-  guint event_source_id = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   switch (thread_data_base_p->mediaFramework)
   {
@@ -3000,6 +3003,9 @@ combobox_target_changed_cb (GtkWidget* widget_in,
   IMFMediaSource* media_source_p = NULL;
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   bool make_topology_b = false;
+  IAudioEndpointVolume* i_audio_endpoint_volume_p = NULL;
+  float volume_level_f = 0.0;
+
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -3319,15 +3325,15 @@ combobox_target_changed_cb (GtkWidget* widget_in,
 
   // get/set playback volume
   hscale_p =
-        GTK_SCALE (gtk_builder_get_object ((*iterator).second.second,
-                                           ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_HSCALE_VOLUME_NAME)));
+    GTK_SCALE (gtk_builder_get_object ((*iterator).second.second,
+                                       ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_HSCALE_VOLUME_NAME)));
   ACE_ASSERT (hscale_p);
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   // retrieve volume control handle
   // step1: retrieve DirectSound device GUID from wave device id
   GUID_s = Common_OS_Tools::StringToGUID (device_identifier_string);
   ACE_ASSERT (!InlineIsEqualGUID (GUID_s, GUID_NULL));
-  IAudioEndpointVolume* i_audio_endpoint_volume_p =
+  i_audio_endpoint_volume_p =
     Stream_MediaFramework_DirectSound_Tools::getMasterVolumeControl (GUID_s);
   if (!i_audio_endpoint_volume_p)
   {
@@ -3337,7 +3343,6 @@ combobox_target_changed_cb (GtkWidget* widget_in,
                 card_id_i));
     goto error_2;
   } // end IF
-  float volume_level_f = 0.0;
   result =
     i_audio_endpoint_volume_p->GetMasterVolumeLevelScalar (&volume_level_f);
   ACE_ASSERT (SUCCEEDED (result));

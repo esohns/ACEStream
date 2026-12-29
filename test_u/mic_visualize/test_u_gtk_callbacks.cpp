@@ -156,21 +156,22 @@ load_capture_devices (GtkListStore* listStore_in,
     case STREAM_DEVICE_CAPTURER_WAVEIN:
     {
       MMRESULT result_3 = MMSYSERR_NOERROR;
-      WAVEINCAPS capabilities_s;
+      WAVEINCAPSA capabilities_s;
       UINT num_devices_i = waveInGetNumDevs ();
       for (UINT i = 0;
            i < num_devices_i;
            ++i)
       {
-        result_3 = waveInGetDevCaps (i,
-                                     &capabilities_s,
-                                     sizeof (WAVEINCAPS));
+        result_3 = waveInGetDevCapsA (i,
+                                      &capabilities_s,
+                                      sizeof (WAVEINCAPSA));
         if (unlikely (result_3 != MMSYSERR_NOERROR))
         { char error_msg_a[BUFSIZ];
-          waveInGetErrorText (result_3, error_msg_a, BUFSIZ - 1);
+          waveInGetErrorTextA (result_3, error_msg_a, BUFSIZ - 1);
           ACE_DEBUG ((LM_ERROR,
-                      ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                      i, ACE_TEXT (error_msg_a)));
+                      ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                      i,
+                      ACE_TEXT (error_msg_a)));
           return false;
         } // end IF
         //ACE_DEBUG ((LM_DEBUG,
@@ -882,17 +883,18 @@ load_formats (UINT deviceId_in,
   // initialize result
   gtk_list_store_clear (listStore_in);
 
-  WAVEINCAPS capabilities_s;
-  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPS));
-  MMRESULT result_2 = waveInGetDevCaps (deviceId_in,
-                                        &capabilities_s,
-                                        sizeof (WAVEINCAPS));
+  WAVEINCAPSA capabilities_s;
+  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPSA));
+  MMRESULT result_2 = waveInGetDevCapsA (deviceId_in,
+                                         &capabilities_s,
+                                         sizeof (WAVEINCAPSA));
   if (unlikely (result_2 != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result_2, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result_2, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                deviceId_in, ACE_TEXT (error_msg_a)));
+                ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                deviceId_in,
+                ACE_TEXT (error_msg_a)));
     return false;
   } // end IF
   if (unlikely (!capabilities_s.dwFormats))
@@ -1146,17 +1148,18 @@ load_sample_rates (UINT deviceId_in,
   // initialize result
   gtk_list_store_clear (listStore_in);
 
-  WAVEINCAPS capabilities_s;
-  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPS));
-  MMRESULT result_2 = waveInGetDevCaps (deviceId_in,
-                                        &capabilities_s,
-                                        sizeof (WAVEINCAPS));
+  WAVEINCAPSA capabilities_s;
+  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPSA));
+  MMRESULT result_2 = waveInGetDevCapsA (deviceId_in,
+                                         &capabilities_s,
+                                         sizeof (WAVEINCAPSA));
   if (unlikely (result_2 != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result_2, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result_2, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                deviceId_in, ACE_TEXT (error_msg_a)));
+                ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                deviceId_in,
+                ACE_TEXT (error_msg_a)));
     return false;
   } // end IF
 
@@ -1512,17 +1515,18 @@ load_sample_resolutions (UINT deviceId_in,
   // initialize result
   gtk_list_store_clear (listStore_in);
 
-  WAVEINCAPS capabilities_s;
-  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPS));
-  MMRESULT result_2 = waveInGetDevCaps (deviceId_in,
-                                        &capabilities_s,
-                                        sizeof (WAVEINCAPS));
+  WAVEINCAPSA capabilities_s;
+  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPSA));
+  MMRESULT result_2 = waveInGetDevCapsA (deviceId_in,
+                                         &capabilities_s,
+                                         sizeof (WAVEINCAPS));
   if (unlikely (result_2 != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result_2, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result_2, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                deviceId_in, ACE_TEXT (error_msg_a)));
+                ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                deviceId_in,
+                ACE_TEXT (error_msg_a)));
     return false;
   } // end IF
 
@@ -2032,17 +2036,18 @@ load_channels (UINT deviceId_in,
   // initialize result
   gtk_list_store_clear (listStore_in);
 
-  WAVEINCAPS capabilities_s;
-  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPS));
-  MMRESULT result_2 = waveInGetDevCaps (deviceId_in,
-                                        &capabilities_s,
-                                        sizeof (WAVEINCAPS));
+  WAVEINCAPSA capabilities_s;
+  ACE_OS::memset (&capabilities_s, 0, sizeof (WAVEINCAPSA));
+  MMRESULT result_2 = waveInGetDevCapsA (deviceId_in,
+                                         &capabilities_s,
+                                         sizeof (WAVEINCAPSA));
   if (unlikely (result_2 != MMSYSERR_NOERROR))
   { char error_msg_a[BUFSIZ];
-    waveInGetErrorText (result_2, error_msg_a, BUFSIZ - 1);
+    waveInGetErrorTextA (result_2, error_msg_a, BUFSIZ - 1);
     ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("failed to waveInGetDevCaps(%d): \"%s\", aborting\n"),
-                deviceId_in, ACE_TEXT (error_msg_a)));
+                ACE_TEXT ("failed to waveInGetDevCapsA(%d): \"%s\", aborting\n"),
+                deviceId_in,
+                ACE_TEXT (error_msg_a)));
     return false;
   } // end IF
 
@@ -3865,6 +3870,18 @@ stream_processing_function (void* arg_in)
   Common_UI_GTK_State_t* state_p = NULL;
   std::ostringstream converter;
   Test_U_MicVisualize_SessionData* session_data_p = NULL;
+  bool result_2 = false;
+  Stream_IStream_t* istream_p = NULL;
+  Stream_IStreamControlBase* istream_control_p = NULL;
+  const Stream_Module_t* module_p = NULL;
+  Test_U_Common_ISet_t* resize_notification_p = NULL;
+  Common_Math_FFT_t* fft_p = NULL;
+  Common_IDispatch* dispatch_p = NULL;
+  ACE_Thread_Mutex* mutex_p = NULL;
+  guint event_source_id = 0;
+  struct Test_U_MicVisualize_UI_CBDataBase* ui_data_base_p = NULL;
+  GtkStatusbar* statusbar_p = NULL;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
   struct Test_U_MicVisualize_MediaFoundation_UI_CBData* mediafoundation_ui_cb_data_p =
@@ -3936,9 +3953,6 @@ stream_processing_function (void* arg_in)
   ACE_ASSERT (iterator != state_p->builders.end ());
 #endif // ACE_WIN32 || ACE_WIN64
 
-//  GtkProgressBar* progress_bar_p = NULL;
-  GtkStatusbar* statusbar_p = NULL;
-
   // retrieve progress bar handle
 #if GTK_CHECK_VERSION (3,6,0)
 #else
@@ -3959,17 +3973,6 @@ stream_processing_function (void* arg_in)
 #else
   gdk_threads_leave ();
 #endif // GTK_CHECK_VERSION (3,6,0)
-
-  bool result_2 = false;
-  Stream_IStream_t* istream_p = NULL;
-  Stream_IStreamControlBase* istream_control_p = NULL;
-  const Stream_Module_t* module_p = NULL;
-  Test_U_Common_ISet_t* resize_notification_p = NULL;
-  Common_Math_FFT_t* fft_p = NULL;
-  Common_IDispatch* dispatch_p = NULL;
-  ACE_Thread_Mutex* mutex_p = NULL;
-  guint event_source_id = 0;
-  struct Test_U_MicVisualize_UI_CBDataBase* ui_data_base_p = NULL;
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   switch (thread_data_base_p->mediaFramework)
@@ -4343,6 +4346,7 @@ idle_initialize_UI_cb (gpointer userData_in)
   gint tooltip_timeout = COMMON_UI_GTK_TIMEOUT_DEFAULT_WIDGET_TOOLTIP_DELAY_MS;
   GtkProgressBar* progress_bar_p = NULL;
   GtkAllocation allocation_s;
+
 #if defined (GTKGL_SUPPORT)
   GtkBox* box_p = NULL;
   Common_UI_GTK_GLContextsIterator_t opengl_contexts_iterator;
@@ -4396,6 +4400,12 @@ idle_initialize_UI_cb (gpointer userData_in)
   gulong result_2 = 0;
   bool desensitize_device_combobox_b = false;
   std::string device_identifier_string;
+  GtkCellRenderer* cell_renderer_p = NULL;
+  GtkComboBox* combo_box_p = NULL;
+  GtkListStore* list_store_p = NULL;
+  GtkDialog* dialog_p = NULL;
+  GtkSpinButton* spin_button_p = NULL;
+  gdouble buffer_size = 0.0;
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
@@ -4410,6 +4420,11 @@ idle_initialize_UI_cb (gpointer userData_in)
   struct _GUID GUID_s = GUID_NULL;
   struct _GUID GUID_2 = CLSID_ACEStream_MediaFramework_WASAPI_AudioSession_Render;
   struct _GUID effect_id = GUID_NULL;
+  float volume_level_f = 0.0;
+  HRESULT result_4;
+  ISimpleAudioVolume* i_simple_audio_volume_p = NULL;
+  enum Stream_Device_Capturer capturer_e = STREAM_DEVICE_CAPTURER_INVALID;
+
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -4500,7 +4515,7 @@ idle_initialize_UI_cb (gpointer userData_in)
 #endif // ACE_WIN32 || ACE_WIN64
 
   // step1: initialize widgets
-  GtkDialog* dialog_p =
+  dialog_p =
     GTK_DIALOG (gtk_builder_get_object ((*iterator).second.second,
                                         ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_DIALOG_MAIN_NAME)));
   ACE_ASSERT (dialog_p);
@@ -4509,7 +4524,7 @@ idle_initialize_UI_cb (gpointer userData_in)
   //  gtk_window_set_icon (GTK_WINDOW (dialog_p),
   //                       gtk_image_get_pixbuf (GTK_IMAGE (image_icon_p)));
 
-  GtkSpinButton* spin_button_p =
+  spin_button_p =
     GTK_SPIN_BUTTON (gtk_builder_get_object ((*iterator).second.second,
                                              ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_SPINBUTTON_CAPTUREDSAMPLES_NAME)));
   ACE_ASSERT (spin_button_p);
@@ -4546,9 +4561,7 @@ idle_initialize_UI_cb (gpointer userData_in)
   gtk_spin_button_set_range (spin_button_p,
                              0.0,
                              std::numeric_limits<unsigned int>::max ());
-  gdouble buffer_size = 0.0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-  enum Stream_Device_Capturer capturer_e = STREAM_DEVICE_CAPTURER_INVALID;
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -4588,7 +4601,7 @@ idle_initialize_UI_cb (gpointer userData_in)
                              std::numeric_limits<unsigned int>::max ());
   gtk_spin_button_set_value (spin_button_p, buffer_size);
 
-  GtkListStore* list_store_p =
+  list_store_p =
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_LISTSTORE_SOURCE_NAME)));
   ACE_ASSERT (list_store_p);
@@ -4610,11 +4623,11 @@ idle_initialize_UI_cb (gpointer userData_in)
                       -1);
   gtk_tree_sortable_set_sort_column_id (GTK_TREE_SORTABLE (list_store_p),
                                         1, GTK_SORT_ASCENDING);
-  GtkComboBox* combo_box_p =
+  combo_box_p =
     GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
                                            ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_COMBOBOX_SOURCE_NAME)));
   ACE_ASSERT (combo_box_p);
-  GtkCellRenderer* cell_renderer_p = gtk_cell_renderer_text_new ();
+  cell_renderer_p = gtk_cell_renderer_text_new ();
   if (!cell_renderer_p)
   {
     ACE_DEBUG ((LM_CRITICAL,
@@ -4628,7 +4641,7 @@ idle_initialize_UI_cb (gpointer userData_in)
   //         passed to combo_box_p by the gtk_cell_layout_pack_start() call
   gtk_cell_layout_set_attributes (GTK_CELL_LAYOUT (combo_box_p), cell_renderer_p,
                                   //"cell-background", 0,
-                                  "text", 0,
+                                  ACE_TEXT_ALWAYS_CHAR ("text"), 0,
                                   NULL);
 
   list_store_p =
@@ -5170,7 +5183,7 @@ continue_:
       goto error;
     }
   } // end SWITCH
-  ISimpleAudioVolume* i_simple_audio_volume_p =
+  i_simple_audio_volume_p =
     Stream_MediaFramework_DirectSound_Tools::getSessionVolumeControl (GUID_s,
                                                                       GUID_2);
   if (!i_simple_audio_volume_p)
@@ -5202,8 +5215,7 @@ continue_:
       goto error;
     }
   } // end SWITCH
-  float volume_level_f = 0.0;
-  HRESULT result_4 =
+  result_4 =
     i_simple_audio_volume_p->GetMasterVolume (&volume_level_f);
   ACE_ASSERT (SUCCEEDED (result_4));
   gtk_range_set_value (GTK_RANGE (scale_p),
@@ -7427,7 +7439,7 @@ button_cut_clicked_cb (GtkButton* button_in,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   HWND fg_hwnd = GetForegroundWindow ();
   ACE_ASSERT (fg_hwnd);
-  HWND hwnd = FindWindow (NULL, ACE_TEXT (TEST_U_GLUT_DEFAULT_WINDOW_TITLE));
+  HWND hwnd = FindWindowA (NULL, ACE_TEXT_ALWAYS_CHAR (TEST_U_GLUT_DEFAULT_WINDOW_TITLE));
   ACE_ASSERT (hwnd);
   SetForegroundWindow (hwnd);
 #endif // ACE_WIN32 || ACE_WIN64
@@ -10693,6 +10705,9 @@ combobox_device_changed_cb (GtkWidget* widget_in,
   Test_U_MicVisualize_DirectShow_StreamConfiguration_t::ITERATOR_T directshow_modulehandler_configuration_iterator;
   bool use_framework_source_b = false;
   struct _GUID GUID_s;
+  float min_level_f = 0.0F, max_level_f = 0.0F, stepping_f = 0.0F, boost_f = 0.0F;
+  IAudioVolumeLevel* i_audio_volume_level_p = NULL;
+
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
@@ -10877,7 +10892,7 @@ combobox_device_changed_cb (GtkWidget* widget_in,
       //    NULL;
       //} // end IF
 
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
       if (!Stream_Device_MediaFoundation_Tools::getMediaSource ((*mediafoundation_modulehandler_configuration_iterator).second.second->deviceIdentifier,
                                                                 MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_AUDCAP_GUID,
                                                                 media_source_p))
@@ -10890,7 +10905,7 @@ combobox_device_changed_cb (GtkWidget* widget_in,
       ACE_ASSERT (false);
       ACE_NOTSUP;
       ACE_NOTREACHED (return;)
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
       ACE_ASSERT (media_source_p);
       break;
     }
@@ -10913,11 +10928,11 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Test_U_Dev_Mic_Source_DirectShow* directshow_source_impl_p = NULL;
   Test_U_MicVisualize_DirectShow_Source* directshow_source_impl_2 = NULL;
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0601) // _WIN32_WINNT_WIN7
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0601) // _WIN32_WINNT_WIN7
   IMFSampleGrabberSinkCallback2* sample_grabber_p = NULL;
 #else
   IMFSampleGrabberSinkCallback* sample_grabber_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0601)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
   IMFTopology* topology_p = NULL;
   HRESULT result = E_FAIL;
  
@@ -11230,8 +11245,7 @@ retry:
     i_audio_endpoint_volume_p->GetMasterVolumeLevelScalar (&volume_level_f);
   ACE_ASSERT (SUCCEEDED (result));
 
-  float min_level_f = 0.0F, max_level_f = 0.0F, stepping_f = 0.0F, boost_f = 0.0F;
-  IAudioVolumeLevel* i_audio_volume_level_p =
+  i_audio_volume_level_p =
     Stream_MediaFramework_DirectSound_Tools::getMicrophoneBoostControl (GUID_s);
   if (!i_audio_volume_level_p)
   {

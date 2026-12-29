@@ -297,6 +297,13 @@ Stream_Dev_Mic_Source_DirectShow_T<ACE_SYNCH_USE,
 #if defined (_DEBUG)
       std::string log_file_name;
 #endif // _DEBUG
+      bool COM_initialized = Common_Tools::initializeCOM ();
+      struct _AMMediaType media_type_s;
+      ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
+      bool is_running = false;
+      bool is_active = false;
+      ISampleGrabber* sample_grabber_p = NULL;
+      ULONG reference_count = 0;
 
       if (inherited::configuration_->statisticCollectionInterval != ACE_Time_Value::zero)
       {
@@ -320,14 +327,6 @@ Stream_Dev_Mic_Source_DirectShow_T<ACE_SYNCH_USE,
 //                    inherited::timerId_,
 //                    &inherited::configuration_->statisticCollectionInterval));
       } // end IF
-
-      bool COM_initialized = Common_Tools::initializeCOM ();
-      struct _AMMediaType media_type_s;
-      ACE_OS::memset (&media_type_s, 0, sizeof (struct _AMMediaType));
-      bool is_running = false;
-      bool is_active = false;
-      ISampleGrabber* sample_grabber_p = NULL;
-      ULONG reference_count = 0;
 
       if (inherited::configuration_->builder)
       {
@@ -578,6 +577,7 @@ error:
       } // end lock scope
 
       bool COM_initialized = Common_Tools::initializeCOM ();
+      IMediaEventSink* event_sink_p = NULL;
 
       if (IGraphBuilder_)
         Stream_MediaFramework_DirectShow_Tools::debug (IGraphBuilder_,
@@ -646,7 +646,6 @@ error:
           !IGraphBuilder_)
         goto continue_4;
 
-      IMediaEventSink* event_sink_p = NULL;
       result_2 = IGraphBuilder_->QueryInterface (IID_PPV_ARGS (&event_sink_p));
       if (unlikely (FAILED (result_2)))
       {

@@ -158,7 +158,7 @@ Stream_CamSave_WxWidgetsDialog_T<WidgetBaseClassType,
       case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
       {
         index_i =
-          choice_source->Append (Stream_Device_DirectShow_Tools::devicePathToString (*iterator).c_str ());
+          inherited::choice_source->Append (Stream_Device_DirectShow_Tools::devicePathToString (*iterator).c_str ());
         break;
       }
       case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:

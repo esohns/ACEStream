@@ -69,8 +69,8 @@ template <typename WidgetBaseClassType,
           typename StreamType>
 bool
 Stream_ImageScreen_WxWidgetsDialog_T<WidgetBaseClassType,
-                                 InterfaceType,
-                                 StreamType>::OnInit_2 (IAPPLICATION_T* iapplication_in)
+                                     InterfaceType,
+                                     StreamType>::OnInit_2 (IAPPLICATION_T* iapplication_in)
 {
   STREAM_TRACE (ACE_TEXT ("Stream_ImageScreen_WxWidgetsDialog_T::OnInit_2"));
 
@@ -165,7 +165,7 @@ Stream_ImageScreen_WxWidgetsDialog_T<WidgetBaseClassType,
       case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
       {
         index_i =
-          choice_source->Append (Stream_Device_DirectShow_Tools::devicePathToString (*iterator).c_str ());
+          inherited::choice_source->Append (Stream_Device_DirectShow_Tools::devicePathToString (*iterator).c_str ());
         break;
       }
       case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
