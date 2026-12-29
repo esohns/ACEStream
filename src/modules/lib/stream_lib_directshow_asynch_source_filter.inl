@@ -18,6 +18,7 @@
 *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
 ***************************************************************************/
 
+#include "amvideo.h"
 #include "dvdmedia.h"
 #include "vfwmsgs.h"
 
@@ -184,8 +185,6 @@ Stream_MediaFramework_DirectShow_Asynch_Source_Filter_T<MessageType,
  : inherited ()
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
  , filterConfiguration_ (NULL)
- //, hasCOMReference_ (false)
- , lock_ ()
 {
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Asynch_Source_Filter_T::Stream_MediaFramework_DirectShow_Asynch_Source_Filter_T"));
 
@@ -195,7 +194,7 @@ Stream_MediaFramework_DirectShow_Asynch_Source_Filter_T<MessageType,
   ACE_NEW_NORETURN (pin_p,
                     OUTPUT_PIN_T (NULL,
                                   this,
-                                  MODULE_MISC_DS_WIN32_FILTER_PIN_OUTPUT_NAME));
+                                  STREAM_LIB_DIRECTSHOW_FILTER_PIN_OUTPUT_NAME_L));
   if (unlikely (!pin_p || FAILED (result)))
   {
     ACE_DEBUG ((LM_CRITICAL,
@@ -441,18 +440,41 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::NonDelegatingQueryInterface"));
 
   // sanity check(s)
-  CheckPointer (interface_out, E_POINTER);
+  if (unlikely (!interface_out))
+    return E_POINTER;
 
   if (InlineIsEqualGUID (riid_in, IID_IKsPropertySet))
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     return GetInterface ((IKsPropertySet*)this, interface_out);
+#else
+  {
+    *interface_out = this; this->AddRef ();
+  } // end IF
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
   else if (InlineIsEqualGUID (riid_in, IID_IAMBufferNegotiation))
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     return GetInterface ((IAMBufferNegotiation*)this, interface_out);
+#else
+  {
+    *interface_out = this; this->AddRef ();
+  } // end IF
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
   else if (InlineIsEqualGUID (riid_in, IID_IAMStreamConfig))
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     return GetInterface ((IAMStreamConfig*)this, interface_out);
+#else
+  {
+    *interface_out = this; this->AddRef ();
+  } // end IF
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
   else if (InlineIsEqualGUID (riid_in, IID_IAsyncReader))
   {
     queriedForIAsyncReader_ = true;
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     return GetInterface ((IAsyncReader*)this, interface_out);
+#else
+    *interface_out = this; this->AddRef ();
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
   } // end ELSE IF
 
   return inherited::NonDelegatingQueryInterface (riid_in, interface_out);
@@ -467,12 +489,14 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::InitAllocator"));
 
   // sanity check(s)
-  CheckPointer (allocator_out, E_POINTER);
+  if (unlikely (!allocator_out))
+    return E_POINTER;
 
   // initialize return value(s)
   *allocator_out = NULL;
 
   HRESULT result = NOERROR;
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   CMemAllocator* allocator_p = NULL;
 
   /* Create a default memory allocator */
@@ -500,6 +524,20 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
     delete allocator_p;
     return result;
   } // end IF
+#else
+  result = CoCreateInstance (CLSID_MemoryAllocator,
+                             NULL,
+                             CLSCTX_INPROC_SERVER,
+                             IID_IMemAllocator,
+                             reinterpret_cast<void**> (allocator_out));
+  if (unlikely (FAILED (result)))
+  {
+    ACE_DEBUG ((LM_ERROR,
+                ACE_TEXT ("failed to CoCreateInstance(CLSID_MemoryAllocator): \"%s\", aborting\n"),
+                ACE_TEXT (Common_Error_Tools::errorToString (result).c_str ())));
+    return result;
+  } // end IF
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
   ACE_ASSERT (*allocator_out);
 
   return NOERROR;
@@ -571,7 +609,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::SuggestAllocatorProperties"));
 
   // sanity check(s)
-  CheckPointer (properties_in, E_POINTER);
+  if (unlikely (!properties_in))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
 
   *configuration_->allocatorProperties = *properties_in;
@@ -586,7 +625,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::GetAllocatorProperties"));
 
   // sanity check(s)
-  CheckPointer (properties_out, E_POINTER);
+  if (unlikely (!properties_out))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
   ACE_ASSERT (configuration_->allocatorProperties);
 
@@ -612,6 +652,7 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   IBaseFilter* filter_p =
     Stream_MediaFramework_DirectShow_Tools::toFilter (this);
   ACE_ASSERT (filter_p);
+#if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   CMediaType media_type, media_type_2;
   HRESULT result = media_type.Set (*pmt_in);
   ACE_ASSERT (SUCCEEDED (result));
@@ -619,23 +660,21 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   ACE_ASSERT (SUCCEEDED (result));
   if (unlikely (!media_type.MatchesPartial (&media_type_2)))
   {
-#if defined (_DEBUG)
     ACE_DEBUG ((LM_DEBUG,
                 ACE_TEXT ("%s: incompatible media types:\n%s\n%s\n, refusing\n"),
                 ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::name (filter_p).c_str ()),
                 ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::toString (*pmt_in, true).c_str ()),
                 ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::toString (*mediaType_, true).c_str ())));
-#endif // _DEBUG
     filter_p->Release (); filter_p = NULL;
     return VFW_E_INVALIDMEDIATYPE;
   } // end IF
+#endif // DIRECTSHOW_BASECLASSES_SUPPORT
 
   if (pmt_in == mediaType_)
     goto continue_;
   if (mediaType_)
-    Stream_MediaFramework_DirectShow_Tools::delete_ (mediaType_);
-  mediaType_ =
-    Stream_MediaFramework_DirectShow_Tools::copy (*pmt_in);
+    Stream_MediaFramework_DirectShow_Tools::delete_ (mediaType_, false);
+  mediaType_ = Stream_MediaFramework_DirectShow_Tools::copy (*pmt_in);
   if (unlikely (!mediaType_))
   {
     ACE_DEBUG ((LM_ERROR,
@@ -675,8 +714,9 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::GetFormat"));
 
   // sanity check(s)
-  CheckPointer (ppmt_inout, E_POINTER);
-  IPin* pin_p = NULL;
+  if (unlikely (!ppmt_inout))
+    return E_POINTER;
+  //IPin* pin_p = NULL;
   //HRESULT result = inherited::ConnectedTo (&pin_p);
   //if (FAILED (result)) return result;
   //pin_p->Release ();
@@ -704,8 +744,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::GetNumberOfCapabilities"));
 
   // sanity check(s)
-  CheckPointer (piCount_inout, E_POINTER);
-  CheckPointer (piSize_inout, E_POINTER);
+  if (unlikely (!piCount_inout))
+    return E_POINTER;
+  if (unlikely (!piSize_inout))
+    return E_POINTER;
 
   *piCount_inout = 1;
   *piSize_inout = sizeof (struct _VIDEO_STREAM_CONFIG_CAPS);
@@ -1016,7 +1058,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::Request"));
 
   // sanity check(s)
-  CheckPointer (mediaSample_in, E_POINTER);
+  if (unlikely (!mediaSample_in))
+    return E_POINTER;
   if (flushing_)
     return VFW_E_WRONG_STATE;
 
@@ -1039,9 +1082,12 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::RequestAllocator"));
 
   // sanity check(s)
-  CheckPointer (allocator_in, E_POINTER);
-  CheckPointer (properties_in, E_POINTER);
-  CheckPointer (allocator_out, E_POINTER);
+  if (unlikely (!allocator_in))
+    return E_POINTER;
+  if (unlikely (properties_in))
+    return E_POINTER;
+  if (unlikely (allocator_out))
+    return E_POINTER;
   //ACE_ASSERT (parentFilter_);
 
   HRESULT result = E_FAIL;
@@ -1198,8 +1244,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T::WaitForNext"));
 
   // sanity check(s)
-  CheckPointer (mediaSample_out, E_POINTER);
-  CheckPointer (userContext_out, E_POINTER);
+  if (unlikely (mediaSample_out))
+    return E_POINTER;
+  if (unlikely (userContext_out))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
   ACE_ASSERT (configuration_->queue);
   ACE_ASSERT (!requestQueue_.empty ());
@@ -1319,9 +1367,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_AsynchOutputPin_T<ConfigurationTy
   //ACE_ASSERT (parentFilter_);
 
   if (mediaType_)
-    Stream_MediaFramework_DirectShow_Tools::delete_ (mediaType_);
-  mediaType_ =
-    Stream_MediaFramework_DirectShow_Tools::copy (mediaType_in);
+  {
+    Stream_MediaFramework_DirectShow_Tools::delete_ (mediaType_, false); mediaType_ = NULL;
+  } // end IF
+  mediaType_ = Stream_MediaFramework_DirectShow_Tools::copy (mediaType_in);
   if (unlikely (!mediaType_))
   {
     ACE_DEBUG ((LM_ERROR,

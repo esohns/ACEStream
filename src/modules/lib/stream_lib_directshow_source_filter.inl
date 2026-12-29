@@ -1563,7 +1563,7 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::D
 
     number_of_buffers_i = STREAM_LIB_DIRECTSHOW_AUDIO_DEFAULT_SOURCE_BUFFERS;
     properties_inout->cbBuffer =
-      std::max (static_cast<long> ((audio_info_p->nAvgBytesPerSec * STREAM_LIB_DIRECTSHOW_FILTER_SOURCE_MAX_LATENCY_MS) / (float)MILLISECONDS),
+      std::max (static_cast<long> ((audio_info_p->nAvgBytesPerSec * STREAM_LIB_DIRECTSHOW_FILTER_SOURCE_MAX_LATENCY_MS) / (float)1000),
                 configuration_->allocatorProperties->cbBuffer);
   } // end ELSE IF
   else
@@ -1694,7 +1694,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::F
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::FillBuffer"));
 
   // sanity check(s)
-  CheckPointer (mediaSample_in, E_POINTER);
+  if (unlikely (!mediaSample_in))
+    return E_POINTER;
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   ACE_ASSERT (inherited::m_pFilter);
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
@@ -2479,7 +2480,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::S
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::SuggestAllocatorProperties"));
 
   // sanity check(s)
-  CheckPointer (properties_in, E_POINTER);
+  if (unlikely (!properties_in))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
 
   *configuration_->allocatorProperties = *properties_in;
@@ -2494,7 +2496,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetAllocatorProperties"));
 
   // sanity check(s)
-  CheckPointer (properties_out, E_POINTER);
+  if (unlikely (!properties_out))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
   ACE_ASSERT (configuration_->allocatorProperties);
 
@@ -2512,7 +2515,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::S
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::SetFormat"));
 
   // sanity check(s)
-  CheckPointer (pmt_in, E_POINTER);
+  if (unlikely (!pmt_in))
+    return E_POINTER;
   ACE_ASSERT (mediaType_);
 
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
@@ -2609,7 +2613,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetFormat"));
 
   // sanity check(s)
-  CheckPointer (ppmt_inout, E_POINTER);
+  if (unlikely (!ppmt_inout))
+    return E_POINTER;
   IPin* pin_p = NULL;
   //HRESULT result = inherited::ConnectedTo (&pin_p);
   //if (FAILED (result)) return result;
@@ -2648,8 +2653,10 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetNumberOfCapabilities"));
 
   // sanity check(s)
-  CheckPointer (piCount_inout, E_POINTER);
-  CheckPointer (piSize_inout, E_POINTER);
+  if (unlikely (!piCount_inout))
+    return E_POINTER;
+  if (unlikely (!piSize_inout))
+    return E_POINTER;
 
   *piCount_inout = 1;
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
@@ -2675,9 +2682,11 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   // sanity check(s)
   if (iIndex_in > 0)
     return S_FALSE; // E_INVALIDARG
-  CheckPointer (ppmt_inout, E_POINTER);
+  if (unlikely (!ppmt_inout))
+    return E_POINTER;
   ACE_ASSERT (!*ppmt_inout);
-  CheckPointer (pSCC_in, E_POINTER);
+  if (unlikely (!pSCC_in))
+    return E_POINTER;
 
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
   *ppmt_inout = Stream_MediaFramework_DirectShow_Tools::copy (inherited::m_mt);
@@ -2794,13 +2803,14 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetLatency"));
 
   // sanity check(s)
-  CheckPointer (prtLatency_out, E_POINTER);
+  if (unlikely (!prtLatency_out))
+    return E_POINTER;
 
   *prtLatency_out =
 #if defined (DIRECTSHOW_BASECLASSES_SUPPORT)
     MILLISECONDS_TO_100NS_UNITS (STREAM_LIB_DIRECTSHOW_FILTER_SOURCE_MAX_LATENCY_MS);
 #else
-    Int32x32To64((STREAM_LIB_DIRECTSHOW_FILTER_SOURCE_MAX_LATENCY_MS), (UNITS / MILLISECONDS));
+    Int32x32To64 ((STREAM_LIB_DIRECTSHOW_FILTER_SOURCE_MAX_LATENCY_MS), ((1000000000 / 100) / 1000));
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
 
   return NOERROR;
@@ -2813,7 +2823,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetPushSourceFlags"));
 
   // sanity check(s)
-  CheckPointer (pFlags_out, E_POINTER);
+  if (unlikely (!pFlags_out))
+    return E_POINTER;
   ACE_ASSERT (configuration_);
 
   //ULONG flags_i = AM_PUSHSOURCECAPS_PRIVATE_CLOCK;
@@ -2859,7 +2870,7 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::S
               ACE_TEXT ("%s/%s: setting stream offset to %qms, continuing\n"),
               ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::name (filter_p).c_str ()),
               ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::name (this).c_str ()),
-              (rtOffset_in / (UNITS / MILLISECONDS))));
+              (rtOffset_in / ((1000000000 / 100) / 1000))));
   filter_p->Release (); filter_p = NULL;
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
 
@@ -2875,7 +2886,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetStreamOffset"));
 
   // sanity check(s)
-  CheckPointer (prtOffset_out, E_POINTER);
+  if (unlikely (!prtOffset_out))
+    return E_POINTER;
 
   //*prtOffset_out = sampleTime_;
   *prtOffset_out = 0;
@@ -2890,7 +2902,8 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::G
   STREAM_TRACE (ACE_TEXT ("Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T::GetStreamOffset"));
 
   // sanity check(s)
-  CheckPointer (prtMaxOffset_out, E_POINTER);
+  if (unlikely (!prtMaxOffset_out))
+    return E_POINTER;
 
   *prtMaxOffset_out = frameInterval_;
 
@@ -2915,7 +2928,7 @@ Stream_MediaFramework_DirectShow_Source_Filter_OutputPin_T<ConfigurationType>::S
               ACE_TEXT ("%s/%s: setting max stream offset to %qms, continuing\n"),
               ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::name (filter_p).c_str ()),
               ACE_TEXT (Stream_MediaFramework_DirectShow_Tools::name (this).c_str ()),
-              (rtMaxOffset_in / (UNITS / MILLISECONDS))));
+              (rtMaxOffset_in / ((1000000000 / 100) / 1000))));
   filter_p->Release (); filter_p = NULL;
 #endif // DIRECTSHOW_BASECLASSES_SUPPORT
 
