@@ -11084,6 +11084,12 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #endif // GTK_CHECK_VERSION (2,30,0)
   std::string device_identifier_string;
   std::ostringstream converter;
+  gint n_rows = 0;
+  GtkToggleButton* toggle_button_p = NULL;
+  GtkListStore* list_store_p = NULL;
+  GtkListStore* list_store_2 = NULL;
+  unsigned int card_id_i = std::numeric_limits<unsigned int>::max ();
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   std::string format_string;
   struct Test_U_AudioEffect_DirectShow_UI_CBData* directshow_ui_cb_data_p = NULL;
@@ -11105,6 +11111,11 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0601)
   IMFTopology* topology_p = NULL;
   HRESULT result = E_FAIL;
+#if defined (_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602) // _WIN32_WINNT_WIN8
+  IMFMediaSourceEx* media_source_p = NULL;
+#else
+  IMFMediaSource* media_source_p = NULL;
+#endif // _WIN32_WINNT && (_WIN32_WINNT >= 0x0602)
 
   switch (ui_cb_data_base_p->mediaFramework)
   {
@@ -11164,11 +11175,10 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #endif // ACE_WIN32 || ACE_WIN64
   ACE_ASSERT (stream_p);
 
-  GtkListStore* list_store_p =
+  list_store_p =
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_LISTSTORE_DEVICE_NAME)));
   ACE_ASSERT (list_store_p);
-  unsigned int card_id_i = std::numeric_limits<unsigned int>::max ();
   gtk_tree_model_get_value (GTK_TREE_MODEL (list_store_p),
                             &iterator_2,
                             1, &value);
@@ -11182,19 +11192,12 @@ combobox_device_changed_cb (GtkWidget* widget_in,
   card_id_i = g_value_get_uint (&value_2);
   g_value_unset (&value_2);
 
-  gint n_rows = 0;
-  GtkToggleButton* toggle_button_p = NULL;
-  GtkListStore* list_store_2 =
+  list_store_2 =
       GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                               ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_LISTSTORE_FORMAT_NAME)));
   ACE_ASSERT (list_store_2);
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-#if defined (_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602) // _WIN32_WINNT_WIN8
-  IMFMediaSourceEx* media_source_p = NULL;
-#else
-  IMFMediaSource* media_source_p = NULL;
-#endif // _WIN32_WINNT && (_WIN32_WINNT >= 0x0602)
   switch (ui_cb_data_base_p->mediaFramework)
   {
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:

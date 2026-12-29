@@ -1259,10 +1259,13 @@ Stream_Vis_Target_Direct3D12_T<ACE_SYNCH_USE,
     // recommended. Every time the GPU needs it, the upload heap will be marshalled 
     // over. Please read up on Default Heap usage. An upload heap is used here for 
     // code simplicity and because there are very few verts to actually transfer.
+    struct CD3DX12_HEAP_PROPERTIES heap_properties_s (D3D12_HEAP_TYPE_UPLOAD);
+    struct CD3DX12_RESOURCE_DESC resource_descriptor_s =
+      CD3DX12_RESOURCE_DESC::Buffer (vertexBufferSize);
     result_2 =
-      device_->CreateCommittedResource (&CD3DX12_HEAP_PROPERTIES (D3D12_HEAP_TYPE_UPLOAD),
+      device_->CreateCommittedResource (&heap_properties_s,
                                         D3D12_HEAP_FLAG_NONE,
-                                        &CD3DX12_RESOURCE_DESC::Buffer (vertexBufferSize),
+                                        &resource_descriptor_s,
                                         D3D12_RESOURCE_STATE_GENERIC_READ,
                                         NULL,
                                         IID_PPV_ARGS (&vertexBuffer_));

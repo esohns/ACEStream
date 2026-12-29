@@ -10699,9 +10699,11 @@ combobox_device_changed_cb (GtkWidget* widget_in,
   std::ostringstream converter;
   bool result_2 = false;
   GtkScale* scale_p = NULL, *scale_2 = NULL;
-  gint n_rows = 0;
+  gint n_rows = -1;
   GtkToggleButton* toggle_button_p = NULL;
+  GtkListStore* list_store_p = NULL;
   GtkListStore* list_store_2 = NULL;
+  unsigned int card_id_i = std::numeric_limits<unsigned int>::max ();
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   std::string format_string;
@@ -10791,11 +10793,10 @@ combobox_device_changed_cb (GtkWidget* widget_in,
 #endif // ACE_WIN32 || ACE_WIN64
   ACE_ASSERT (stream_p);
 
-  GtkListStore* list_store_p =
+  list_store_p =
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_LISTSTORE_DEVICE_NAME)));
   ACE_ASSERT (list_store_p);
-  unsigned int card_id_i = std::numeric_limits<unsigned int>::max ();
   gtk_tree_model_get_value (GTK_TREE_MODEL (list_store_p),
                             &iterator_2,
                             1, &value);
@@ -11165,7 +11166,7 @@ retry:
 
   n_rows =
     gtk_tree_model_iter_n_children (GTK_TREE_MODEL (list_store_2), NULL);
-  if (n_rows)
+  if (n_rows > 0)
   {
     GtkComboBox* combo_box_p =
       GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
@@ -11490,6 +11491,8 @@ combobox_format_changed_cb (GtkWidget* widget_in,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_LISTSTORE_FORMAT_NAME)));
   ACE_ASSERT (list_store_p);
   bool load_all_formats_b = false;
+  gint n_rows = -1;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p =
     NULL;
@@ -11812,16 +11815,16 @@ combobox_format_changed_cb (GtkWidget* widget_in,
 #endif // ACE_WIN32 || ACE_WIN64
   } // end IF
 
-  gint n_rows =
+  n_rows =
     gtk_tree_model_iter_n_children (GTK_TREE_MODEL (list_store_p), NULL);
-  if (n_rows)
+  if (n_rows > 0)
   {
     GtkComboBox* combo_box_p =
       GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
                                              ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_COMBOBOX_FREQUENCY_NAME)));
     ACE_ASSERT (combo_box_p);
     gtk_widget_set_sensitive (GTK_WIDGET (combo_box_p), true);
-#if GTK_CHECK_VERSION(2,30,0)
+#if GTK_CHECK_VERSION (2,30,0)
     GValue value = G_VALUE_INIT;
 #else
     GValue value;
@@ -11903,6 +11906,8 @@ combobox_frequency_changed_cb (GtkWidget* widget_in,
   ACE_ASSERT (gtk_manager_p);
   const Common_UI_GTK_State_t& state_r = gtk_manager_p->getR ();
   bool load_all_formats_b = false;
+  gint n_rows = -1;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p =
     NULL;
@@ -11986,7 +11991,7 @@ combobox_frequency_changed_cb (GtkWidget* widget_in,
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_LISTSTORE_FORMAT_NAME)));
   ACE_ASSERT (list_store_p);
-#if GTK_CHECK_VERSION(2,30,0)
+#if GTK_CHECK_VERSION (2,30,0)
   GValue value = G_VALUE_INIT;
 #else
   GValue value;
@@ -12064,7 +12069,7 @@ combobox_frequency_changed_cb (GtkWidget* widget_in,
                 ACE_TEXT ("failed to gtk_combo_box_get_active_iter(), returning\n")));
     return;
   } // end IF
-#if GTK_CHECK_VERSION(2,30,0)
+#if GTK_CHECK_VERSION (2,30,0)
   GValue value_2 = G_VALUE_INIT;
   GValue value_3 = G_VALUE_INIT;
 #else
@@ -12271,9 +12276,9 @@ combobox_frequency_changed_cb (GtkWidget* widget_in,
 #endif // ACE_WIN32 || ACE_WIN64
   } // end IF
 
-  gint n_rows =
+  n_rows =
     gtk_tree_model_iter_n_children (GTK_TREE_MODEL (list_store_p), NULL);
-  if (n_rows)
+  if (n_rows > 0)
   {
     GtkComboBox* combo_box_p =
       GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
@@ -12366,6 +12371,8 @@ combobox_resolution_changed_cb (GtkWidget* widget_in,
   ACE_ASSERT (gtk_manager_p);
   const Common_UI_GTK_State_t& state_r = gtk_manager_p->getR ();
   bool load_all_formats_b = false;
+  gint n_rows = -1;
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_U_MicVisualize_DirectShow_UI_CBData* directshow_ui_cb_data_p =
     NULL;
@@ -12531,11 +12538,11 @@ combobox_resolution_changed_cb (GtkWidget* widget_in,
   bool result_2 = false;
   unsigned int channels_i = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
-#if COMMON_OS_WIN32_TARGET_PLATFORM(0x0602) // _WIN32_WINNT_WIN8
+#if COMMON_OS_WIN32_TARGET_PLATFORM (0x0602) // _WIN32_WINNT_WIN8
   IMFMediaSourceEx* media_source_p = NULL;
 #else
   IMFMediaSource* media_source_p = NULL;
-#endif // COMMON_OS_WIN32_TARGET_PLATFORM(0x0602)
+#endif // COMMON_OS_WIN32_TARGET_PLATFORM (0x0602)
   GtkComboBox* combo_box_2 =
     GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_COMBOBOX_DEVICE_NAME)));
@@ -12551,7 +12558,7 @@ combobox_resolution_changed_cb (GtkWidget* widget_in,
                 ACE_TEXT ("failed to gtk_combo_box_get_active_iter(), returning\n")));
     return;
   } // end IF
-#if GTK_CHECK_VERSION(2,30,0)
+#if GTK_CHECK_VERSION (2,30,0)
   GValue value_2 = G_VALUE_INIT;
   GValue value_3 = G_VALUE_INIT;
 #else
@@ -12760,9 +12767,9 @@ combobox_resolution_changed_cb (GtkWidget* widget_in,
 #endif // ACE_WIN32 || ACE_WIN64
   } // end IF
 
-  gint n_rows =
+  n_rows =
     gtk_tree_model_iter_n_children (GTK_TREE_MODEL (list_store_p), NULL);
-  if (n_rows)
+  if (n_rows > 0)
   {
     GtkComboBox* combo_box_p =
       GTK_COMBO_BOX (gtk_builder_get_object ((*iterator).second.second,
