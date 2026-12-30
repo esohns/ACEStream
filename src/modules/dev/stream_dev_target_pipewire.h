@@ -36,10 +36,21 @@
 
 #include "stream_dev_common.h"
 
-void acestream_dev_target_pw_on_stream_param_changed_cb (void* , uint32_t, const struct spa_pod*);
-void acestream_dev_target_pw_on_process_cb (void*);
-
 extern const char libacestream_default_dev_target_pipewire_module_name_string[];
+
+//////////////////////////////////////////
+
+void
+acestream_dev_target_pw_on_stream_state_changed_cb (void*,
+                                                    enum pw_stream_state,
+                                                    enum pw_stream_state,
+                                                    const char*);
+void
+acestream_dev_target_pw_on_stream_param_changed_cb (void* ,
+                                                    uint32_t,
+                                                    const struct spa_pod*);
+void
+acestream_dev_target_pw_on_process_cb (void*);
 
 template <ACE_SYNCH_DECL,
           typename TimePolicyType,
@@ -105,7 +116,7 @@ class Stream_Dev_Target_Pipewire_T
   struct spa_hook                               listener_;
   struct pw_main_loop*                          loop_;
   bool                                          ourLoop_;
-  uint8_t                                       PODBuffer_[STREAM_DEV_PIPEWIRE_DEFAULT_POD_BUFFER_SIZE];
+  alignas (8) uint8_t                           PODBuffer_[STREAM_DEV_PIPEWIRE_DEFAULT_POD_BUFFER_SIZE];
   typename inherited::MESSAGE_QUEUE_T           queue_;
 };
 

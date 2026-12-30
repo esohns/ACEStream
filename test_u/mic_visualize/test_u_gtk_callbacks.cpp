@@ -11147,6 +11147,10 @@ retry:
                         1, snd_pcm_format_name (SND_PCM_FORMAT_FLOAT),
                         2, SND_PCM_FORMAT_FLOAT,
                         -1);
+
+    ui_cb_data_p->configuration->streamConfiguration.configuration_->format.format =
+      SND_PCM_FORMAT_FLOAT;
+
     result_2 = true;
   } // end IF
   else
@@ -13290,6 +13294,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
                 << ACE_TEXT_ALWAYS_CHAR (" Hz");
       break;
     }
+    case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM:
+      return TRUE; // *TODO*
     default:
     {
       ACE_DEBUG ((LM_ERROR,

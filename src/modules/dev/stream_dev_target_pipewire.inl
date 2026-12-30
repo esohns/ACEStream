@@ -18,6 +18,10 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+// #if defined (_DEBUG)
+// #include "spa/debug/pod.h"
+// #endif // _DEBUG
+
 #include "ace/Log_Msg.h"
 #include "ace/Message_Block.h"
 
@@ -62,6 +66,7 @@ Stream_Dev_Target_Pipewire_T<ACE_SYNCH_USE,
   ACE_ASSERT (CBData_.queue);
 
   events_.version = PW_VERSION_STREAM_EVENTS;
+  // events_.state_changed = acestream_dev_target_pw_on_stream_state_changed_cb,
   events_.param_changed = acestream_dev_target_pw_on_stream_param_changed_cb;
   events_.process = acestream_dev_target_pw_on_process_cb;
 
@@ -368,7 +373,7 @@ Stream_Dev_Target_Pipewire_T<ACE_SYNCH_USE,
       bool lock_activate_was_b =
         inherited::TASK_BASE_T::TASK_BASE_T::lockActivate_;
       struct spa_pod_builder POD_builder_s =
-        SPA_POD_BUILDER_INIT (PODBuffer_, sizeof (uint8_t[STREAM_DEV_PIPEWIRE_DEFAULT_POD_BUFFER_SIZE]));
+        SPA_POD_BUILDER_INIT (PODBuffer_, sizeof (PODBuffer_));
       const struct spa_pod* parameters_a[1];
       struct spa_audio_info_raw audio_info_raw_s;
       enum pw_stream_flags stream_flags_e =
@@ -399,6 +404,9 @@ Stream_Dev_Target_Pipewire_T<ACE_SYNCH_USE,
                                                     SPA_PARAM_EnumFormat,
                                                     &audio_info_raw_s);
       ACE_ASSERT (parameters_a[0]);
+// #if defined (_DEBUG)
+//       spa_debug_pod (0, NULL, parameters_a[0]);
+// #endif // _DEBUG
       ACE_ASSERT (CBData_.stream);
       result = pw_stream_connect (CBData_.stream,
                                   PW_DIRECTION_OUTPUT,

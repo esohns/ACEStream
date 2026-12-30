@@ -26,6 +26,23 @@
 const char libacestream_default_dev_target_pipewire_module_name_string[] =
   ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_TARGET_PIPEWIRE_DEFAULT_NAME_STRING);
 
+//////////////////////////////////////////
+
+void
+acestream_dev_target_pw_on_stream_state_changed_cb (void* userData_in,
+                                                    enum pw_stream_state old_in,
+                                                    enum pw_stream_state state_in,
+                                                    const char* error_in)
+{
+  STREAM_TRACE (ACE_TEXT ("acestream_dev_target_pw_on_stream_state_changed_cb"));
+
+  ACE_DEBUG ((LM_DEBUG,
+              ACE_TEXT ("pipewire stream state: %s -> %s (error: \"%s\")\n"),
+              ACE_TEXT (pw_stream_state_as_string (old_in)),
+              ACE_TEXT (pw_stream_state_as_string (state_in)),
+              ACE_TEXT (error_in ? error_in : ACE_TEXT_ALWAYS_CHAR ("none"))));
+}
+
 void
 acestream_dev_target_pw_on_stream_param_changed_cb (void* userData_in,
                                                     uint32_t id_in,
@@ -42,7 +59,10 @@ acestream_dev_target_pw_on_stream_param_changed_cb (void* userData_in,
   switch (id_in)
   {
     case SPA_PARAM_Format:
-    { ACE_ASSERT (parameters_in); /* *TODO*: NULL means to clear the format */
+    {
+      if (!parameters_in)
+        return; /* *TODO*: NULL means to clear the format */
+
       result = spa_format_parse (parameters_in,
                                  &cb_data_p->format.media_type,
                                  &cb_data_p->format.media_subtype);
@@ -73,13 +93,13 @@ acestream_dev_target_pw_on_stream_param_changed_cb (void* userData_in,
 
       break;
     }
-    case SPA_PARAM_Props:
-    {
-      result = pw_stream_update_params (cb_data_p->stream,
-                                        &parameters_in, 1);
-      ACE_ASSERT (result >= 0);
-      break;
-    }
+    // case SPA_PARAM_Props:
+    // {
+    //   result = pw_stream_update_params (cb_data_p->stream,
+    //                                     &parameters_in, 1);
+    //   ACE_ASSERT (result >= 0);
+    //   break;
+    // }
     default:
       break;
   } // end SWITCH

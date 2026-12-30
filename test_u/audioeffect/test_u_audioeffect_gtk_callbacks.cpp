@@ -13634,6 +13634,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
                 << ACE_TEXT_ALWAYS_CHAR (" Hz");
       break;
     }
+    case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM:
+      return TRUE; // *TODO*
     default:
     {
       ACE_DEBUG ((LM_ERROR,

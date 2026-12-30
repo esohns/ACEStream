@@ -1329,8 +1329,9 @@ do_work (int argc_in,
     ALSA_configuration_2.asynch = false;
   ALSA_configuration_2.rateResample = true;
 #if defined (LIBPIPEWIRE_SUPPORT)
-  struct Stream_MediaFramework_Pipewire_Configuration pipewire_configuration_s;
-  CBData_in.pipewireConfiguration = &pipewire_configuration_s;
+  struct Stream_MediaFramework_Pipewire_Configuration pipewire_configuration_capture_s;
+  struct Stream_MediaFramework_Pipewire_Configuration pipewire_configuration_renderer_s;
+  CBData_in.pipewireConfiguration = &pipewire_configuration_capture_s;
 #endif // LIBPIPEWIRE_SUPPORT
 
   struct Test_U_MicVisualize_ALSA_ModuleHandlerConfiguration modulehandler_configuration;
@@ -1684,7 +1685,7 @@ do_work (int argc_in,
   modulehandler_configuration.mute = mute_in;
 #if defined (LIBPIPEWIRE_SUPPORT)
   modulehandler_configuration.pipewireConfiguration =
-    &pipewire_configuration_s;
+    &pipewire_configuration_capture_s;
 #endif // LIBPIPEWIRE_SUPPORT
   modulehandler_configuration.printProgressDot = UIDefinitionFile_in.empty ();
   modulehandler_configuration.statisticReportingInterval =
@@ -1708,9 +1709,15 @@ do_work (int argc_in,
   modulehandler_configuration_2.ALSAConfiguration = &ALSA_configuration_2;
   modulehandler_configuration_2.deviceIdentifier.identifier =
     playbackDeviceIdentifier_in;
+  modulehandler_configuration_2.pipewireConfiguration =
+    &pipewire_configuration_renderer_s;
   configuration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_TARGET_ALSA_DEFAULT_NAME_STRING),
                                                                std::make_pair (&module_configuration,
                                                                                &modulehandler_configuration_2)));
+  if (usePipewire_in)
+    configuration_in.streamConfiguration.insert (std::make_pair (ACE_TEXT_ALWAYS_CHAR (STREAM_DEV_TARGET_PIPEWIRE_DEFAULT_NAME_STRING),
+                                                                 std::make_pair (&module_configuration,
+                                                                                 &modulehandler_configuration_2)));
 
   modulehandler_configuration_3 = modulehandler_configuration;
   modulehandler_configuration_3.fileIdentifier.clear ();

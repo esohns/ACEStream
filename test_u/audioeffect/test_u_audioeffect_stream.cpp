@@ -2447,6 +2447,16 @@ Test_U_AudioEffect_ALSA_Stream::load (Stream_ILayout* layout_in,
 #endif // SOX_SUPPORT
   } // end IF
 
+  if (add_delay_b)
+  {
+    ACE_NEW_RETURN (module_p,
+                    Test_U_ALSA_Delay_Module (this,
+                                              ACE_TEXT_ALWAYS_CHAR (STREAM_MISC_DELAY_DEFAULT_NAME_STRING)),
+                    false);
+    layout_in->append (module_p, NULL, 0);
+    module_p = NULL;
+  } // end IF
+
   // *NOTE*: this processing stream may have branches, depending on:
   //         - whether the output is muted
   //         - whether the output is saved to file
@@ -2477,16 +2487,6 @@ Test_U_AudioEffect_ALSA_Stream::load (Stream_ILayout* layout_in,
 
   if (add_renderer_branch_b)
   {
-    if (add_delay_b)
-    {
-      ACE_NEW_RETURN (module_p,
-                      Test_U_ALSA_Delay_Module (this,
-                                                ACE_TEXT_ALWAYS_CHAR (STREAM_MISC_DELAY_DEFAULT_NAME_STRING)),
-                      false);
-      layout_in->append (module_p, branch_p, index_i);
-      module_p = NULL;
-    } // end IF
-
     switch (inherited::configuration_->configuration_->renderer)
     {
       case STREAM_DEVICE_RENDERER_ALSA:
