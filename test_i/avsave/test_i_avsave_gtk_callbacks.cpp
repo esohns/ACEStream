@@ -4231,30 +4231,61 @@ idle_update_display_cb (gpointer userData_in)
   // sanity check(s)
   struct Stream_AVSave_UI_CBData* ui_cb_data_base_p =
     static_cast<struct Stream_AVSave_UI_CBData*> (userData_in);
-  ACE_ASSERT (userData_in);
+  ACE_ASSERT (ui_cb_data_base_p);
+  ACE_ASSERT (ui_cb_data_base_p->UIState);
   Common_UI_GTK_BuildersIterator_t iterator =
     ui_cb_data_base_p->UIState->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
   ACE_ASSERT (iterator != ui_cb_data_base_p->UIState->builders.end ());
-
   GtkToggleButton* toggle_button_p =
     GTK_TOGGLE_BUTTON (gtk_builder_get_object ((*iterator).second.second,
                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_TOGGLEBUTTON_FULLSCREEN_NAME)));
   ACE_ASSERT (toggle_button_p);
 
   // trigger refresh of the 2D areas
-  GtkDrawingArea* drawing_area_p =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              (gtk_toggle_button_get_active (toggle_button_p) ? ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_FULLSCREEN_NAME)
-                                                                                              : ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_VIDEO_NAME))));
-  ACE_ASSERT (drawing_area_p);
-  GtkDrawingArea* drawing_area_2 =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_AUDIO_NAME)));
-  ACE_ASSERT (drawing_area_2);
-  gdk_window_invalidate_rect (gtk_widget_get_window (GTK_WIDGET (drawing_area_p)),
+  static GdkWindow* window_p = NULL;
+  static GdkWindow* fullscreen_window_p = NULL;
+  if (unlikely (!window_p || !fullscreen_window_p))
+  {
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_VIDEO_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+    ACE_ASSERT (window_p);
+
+    GtkDrawingArea* drawing_area_2 =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_FULLSCREEN_NAME)));
+    ACE_ASSERT (drawing_area_2);
+    fullscreen_window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_2));
+    ACE_ASSERT (fullscreen_window_p);
+  } // end IF
+  if (unlikely (!window_p || !fullscreen_window_p))
+    goto continue_2; // not realized yet
+
+  gdk_window_invalidate_rect (gtk_toggle_button_get_active (toggle_button_p) ? fullscreen_window_p : window_p,
                               NULL,   // whole window
                               FALSE); // invalidate children ?
-  gdk_window_invalidate_rect (gtk_widget_get_window (GTK_WIDGET (drawing_area_2)),
+
+continue_2:
+  static GdkWindow* window_2 = NULL;
+  if (unlikely (!window_2))
+  {
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_AUDIO_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_2 =
+      gtk_widget_get_window (ui_cb_data_base_p->spectrumAnalyzerCBData.widget);
+    ACE_ASSERT (window_2);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.window = window_2;
+  } // end IF
+  if (unlikely (!window_2))
+    return G_SOURCE_CONTINUE; // not realized yet
+
+  gdk_window_invalidate_rect (window_2,
                               NULL,   // whole window
                               FALSE); // invalidate children ?
 
