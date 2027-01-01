@@ -13469,7 +13469,7 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
 
   Stream_IStream_t* istream_p = NULL;
   enum Stream_Visualization_SpectrumAnalyzer_2DMode mode =
-      STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
+    STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
   unsigned int sample_size = 0; // bytes
   bool is_signed_format = true;
   bool is_float_format = false;
@@ -13510,7 +13510,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
-      is_float_format = Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
+      is_float_format =
+        Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
