@@ -50,14 +50,19 @@ struct acestream_visualization_gtk_cairo_cbdata
 {
   acestream_visualization_gtk_cairo_cbdata ()
    : context (NULL)
+   , contextIsOurs (false)
    , dispatch (NULL)
+   , idleUpdate (0)
    , resizeNotification (NULL)
    , window (NULL)
+   , widget (NULL)
   {}
 
   // *TODO*: in gtk4, use a GdkDrawingContext*
   cairo_t*                    context;
+  bool                        contextIsOurs;
   Common_IDispatch*           dispatch;
+  guint                       idleUpdate;
 #if GTK_CHECK_VERSION (4,0,0)
   Common_ISetP_T<GdkSurface>* resizeNotification;
   GdkSurface*                 window;
@@ -65,6 +70,7 @@ struct acestream_visualization_gtk_cairo_cbdata
   Common_ISetP_T<GdkWindow>*  resizeNotification;
   GdkWindow*                  window;
 #endif // GTK_CHECK_VERSION (4,0,0)
+  GtkWidget*                  widget;
 };
 
 //////////////////////////////////////////
@@ -201,7 +207,6 @@ class Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T
 #if GTK_CHECK_VERSION (3,22,0)
   cairo_region_t*                                 cairoRegion_;
 #endif // GTK_CHECK_VERSION (3,22,0)
-  guint                                           idleUpdate_;
   bool                                            inSession_;
 
   double                                          scaleFactorX_;

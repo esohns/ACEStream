@@ -56,6 +56,7 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
 // #if GTK_CHECK_VERSION (3,22,0)
 //  , cairo_region_ (NULL)
 // #endif // GTK_CHECK_VERSION (4,0,0)
+ , CBData_ ()
 #if GTK_CHECK_VERSION (3,0,0)
  , context_ (NULL)
 #endif // GTK_CHECK_VERSION (3,0,0)
@@ -64,6 +65,8 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Module_Vis_GTK_Window_T::Stream_Module_Vis_GTK_Window_T"));
 
+  CBData_.ibase = this;
+  CBData_.inotify = this;
 }
 
 template <ACE_SYNCH_DECL,
@@ -363,6 +366,7 @@ error:
 #else
         gtk_widget_destroy (GTK_WIDGET (window_)); window_ = NULL;
 #endif // GTK_CHECK_VERSION (3,10,0)
+        CBData_.widget = NULL;
       } // end IF
 
       if (inherited::thr_count_ > 0)
@@ -433,6 +437,7 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
       gtk_widget_destroy (GTK_WIDGET (window_)); window_ = NULL;
 #endif // GTK_CHECK_VERSION (3,10,0)
     } // end IF
+    CBData_.widget = NULL;
 
 #if GTK_CHECK_VERSION (4,0,0)
     if (context_)
@@ -478,9 +483,19 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Module_Vis_GTK_Window_T::toggle"));
 
-  ACE_ASSERT (false); // *TODO*
-  ACE_NOTSUP;
-  ACE_NOTREACHED (return;)
+  // sanity check(s)
+  ACE_ASSERT (window_);
+
+  GdkWindow* window_p = gtk_widget_get_window (GTK_WIDGET (window_));
+  ACE_ASSERT (window_p);
+  GdkWindowState state_e = gdk_window_get_state (window_p);
+  if (state_e & GDK_WINDOW_STATE_FULLSCREEN)
+    gtk_window_unfullscreen (window_);
+  else
+  {
+    //gtk_window_maximize (window_);
+    gtk_window_fullscreen (window_);
+  } // end ELSE
 }
 
 template <ACE_SYNCH_DECL,
@@ -521,10 +536,15 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
                 inherited::mod_->name ()));
     return false;
   } // end IF
+  CBData_.widget = GTK_WIDGET (window_);
+  ACE_ASSERT (CBData_.widget);
+
   gtk_window_set_title (window_,
                         ACE_TEXT_ALWAYS_CHAR (STREAM_VIS_DEFAULT_WINDOW_TITLE));
-  gtk_widget_set_size_request (GTK_WIDGET (window_),
+  gtk_window_set_default_size (window_,
                                width_i, height_i);
+  gtk_widget_set_app_paintable (GTK_WIDGET (window_), TRUE);
+  //gtk_widget_set_double_buffered (GTK_WIDGET (window_), FALSE);
 
   // *NOTE*: subscribe to more signals (realize, configure, expose, ...) in svc()
   g_signal_connect (G_OBJECT (window_),
@@ -535,7 +555,7 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
   g_signal_connect (G_OBJECT (window_),
                     ACE_TEXT_ALWAYS_CHAR ("delete-event"),
                     G_CALLBACK (acestream_gtk_window_delete_event_cb),
-                    (gpointer)inotify_p);
+                    &CBData_);
 
   return true;
 }
@@ -621,24 +641,27 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
   // cairo_region_ = gdk_window_get_clip_region (window_2_);
   // ACE_ASSERT (cairo_region_);
 #elif GTK_CHECK_VERSION (3,0,0)
-  ACE_ASSERT (!context_);
-  context_ = gdk_cairo_create (gtk_widget_get_window (GTK_WIDGET (window_)));
-  if (unlikely (!context_))
-  {
-    ACE_DEBUG ((LM_ERROR,
-                ACE_TEXT ("%s: failed to gdk_cairo_create(), aborting\n"),
-                inherited::mod_->name ()));
-    g_object_unref (pixbuf_); pixbuf_ = NULL;
-    return -1;
-  } // end IF
+  // *WARNING*: calling gdk_cairo_create() seems to break window resizing...
+  //ACE_ASSERT (!context_);
+  //context_ = gdk_cairo_create (gtk_widget_get_window (GTK_WIDGET (window_)));
+  //if (unlikely (!context_))
+  //{
+  //  ACE_DEBUG ((LM_ERROR,
+  //              ACE_TEXT ("%s: failed to gdk_cairo_create(), aborting\n"),
+  //              inherited::mod_->name ()));
+  //  g_object_unref (pixbuf_); pixbuf_ = NULL;
+  //  return -1;
+  //} // end IF
 #endif // GTK_CHECK_VERSION (3,22,0)
 
+  g_signal_connect (G_OBJECT (window_), ACE_TEXT_ALWAYS_CHAR ("size-allocate"), G_CALLBACK (acestream_gtk_window_size_allocate_cb), &CBData_);
 #if GTK_CHECK_VERSION (3,22,0)
   g_signal_connect (G_OBJECT (window_), ACE_TEXT_ALWAYS_CHAR ("draw"), G_CALLBACK (acestream_gtk_window_draw_cb), pixbuf_);
 #elif GTK_CHECK_VERSION (3,0,0)
 #else
   g_signal_connect (G_OBJECT (window_), ACE_TEXT_ALWAYS_CHAR ("expose"), G_CALLBACK (acestream_gtk_window_expose_event_cb), pixbuf_);
 #endif // GTK_CHECK_VERSION (3,22,0)
+  g_signal_connect (G_OBJECT (window_), ACE_TEXT_ALWAYS_CHAR ("key-press-event"), G_CALLBACK (acestream_gtk_window_key_press_event_cb), &CBData_);
 
   gtk_main ();
 
@@ -648,4 +671,39 @@ Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
 #endif // GTK_CHECK_VERSION (3,6,0)
 
   return 0;
+}
+
+template <ACE_SYNCH_DECL,
+          typename TimePolicyType,
+          typename ConfigurationType,
+          typename ControlMessageType,
+          typename DataMessageType,
+          typename SessionMessageType,
+          typename MediaType>
+void
+Stream_Module_Vis_GTK_Window_T<ACE_SYNCH_USE,
+                               TimePolicyType,
+                               ConfigurationType,
+                               ControlMessageType,
+                               DataMessageType,
+                               SessionMessageType,
+                               MediaType>::resize (const Common_Image_Resolution_t& resolution_in)
+{
+  STREAM_TRACE (ACE_TEXT ("Stream_Module_Vis_GTK_Window_T::resize"));
+
+  ACE_UNUSED_ARG (resolution_in);
+
+  //// sanity check(s)
+  //ACE_ASSERT (inherited::configuration_);
+
+  //if (inherited::configuration_->resize)
+  //{
+  //  try {
+  //    inherited::configuration_->resize->resize (resolution_in);
+  //  } catch (...) {
+  //    ACE_DEBUG ((LM_ERROR,
+  //               ACE_TEXT ("%s: failed to resize, continuing\n"),
+  //               inherited::mod_->name ()));
+  //  }
+  //} // end IF
 }

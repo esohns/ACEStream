@@ -60,6 +60,7 @@ class Test_I_Stream
                         Test_I_Stream_Message,
                         Test_I_Stream_SessionMessage,
                         struct Stream_UserData>
+ , public Stream_Visualization_IResize
 {
   typedef Stream_Base_T<ACE_MT_SYNCH,
                         Common_TimePolicy_t,
@@ -93,12 +94,13 @@ class Test_I_Stream
   virtual bool collect (struct Stream_Statistic&); // return value: statistic data
   virtual void report () const;
 
+  // implement Stream_Visualization_IResize
+  virtual void resize (const Common_Image_Resolution_t&); // new resolution
+  inline virtual void resizing () { ACE_ASSERT (false); ACE_NOTSUP; ACE_NOTREACHED (return;) }
+
  private:
   ACE_UNIMPLEMENTED_FUNC (Test_I_Stream (const Test_I_Stream&))
   ACE_UNIMPLEMENTED_FUNC (Test_I_Stream& operator= (const Test_I_Stream&))
-
-  // *TODO*: re-consider this API
-  void ping ();
 
   // modules
   Test_I_FileSource_Module               FileSource_;

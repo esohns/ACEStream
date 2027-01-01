@@ -444,6 +444,7 @@ test_u_projectm_glut_draw (void)
     if (cb_data_p->projectMConfiguration->presetIsLocked)
       title_string += ACE_TEXT_ALWAYS_CHAR (" [LOCKED]");
     glutSetWindowTitle (title_string.c_str ());
+    cb_data_p->windowTitle = title_string;
     
     last_second = current_second;
     last_frame_count_i = 0;

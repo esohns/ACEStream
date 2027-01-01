@@ -351,6 +351,7 @@ Test_I_Stream::initialize (const Test_I_StreamConfiguration_t& configuration_in)
                 ACE_TEXT (stream_name_string_)));
     return false;
   } // end IF
+  (*iterator).second.second->resize = this;
 
   // allocate a new session state, reset stream
   const_cast<Test_I_StreamConfiguration_t&> (configuration_in).configuration_->setupPipeline =
@@ -503,12 +504,13 @@ Test_I_Stream::report () const
 }
 
 void
-Test_I_Stream::ping ()
+Test_I_Stream::resize (const Common_Image_Resolution_t& resolution_in)
 {
-  STREAM_TRACE (ACE_TEXT ("Test_I_Stream::ping"));
+  STREAM_TRACE (ACE_TEXT ("Test_I_Stream::resize"));
 
-  ACE_ASSERT (false);
-  ACE_NOTSUP;
+  ACE_UNUSED_ARG (resolution_in);
 
-  ACE_NOTREACHED (return;)
+  inherited::notify (STREAM_SESSION_MESSAGE_RESIZE,
+                     false, // recurse upstream ?
+                     true); // expedite ?
 }

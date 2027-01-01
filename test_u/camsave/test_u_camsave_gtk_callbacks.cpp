@@ -7097,6 +7097,7 @@ drawingarea_key_press_event_cb (GtkWidget* widget_in,
 
   return key_cb (widget_in, eventKey_in, userData_in);
 };
+
 gboolean
 dialog_main_key_press_event_cb (GtkWidget* widget_in,
                                 GdkEventKey* eventKey_in,

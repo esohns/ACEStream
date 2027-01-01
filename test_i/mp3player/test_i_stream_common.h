@@ -61,6 +61,8 @@
 
 #include "stream_misc_common.h"
 
+#include "stream_vis_iresize.h"
+
 #include "test_i_configuration.h"
 #include "test_i_modules.h"
 
@@ -116,8 +118,8 @@ struct Test_I_MP3Player_ModuleHandlerConfiguration
    , pipewireConfiguration (NULL)
 #endif // LIBPIPEWIRE_SUPPORT
    , pushStatisticMessages (true)
+   , resize (NULL)
    , spectrumAnalyzerConfiguration (NULL)
-   //, window ()
   {
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
     ACE_OS::memset (&outputFormat, 0, sizeof (struct _AMMediaType));
@@ -145,12 +147,12 @@ struct Test_I_MP3Player_ModuleHandlerConfiguration
   struct Stream_MediaFramework_Pipewire_Configuration*        pipewireConfiguration;
 #endif // LIBPIPEWIRE_SUPPORT
   bool                                                        pushStatisticMessages;
+  Stream_Visualization_IResize*                               resize;
 #if defined (GTK_SUPPORT)
   struct Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_Configuration* spectrumAnalyzerConfiguration;
 #else
   struct Stream_Visualization_SpectrumAnalyzer_Configuration* spectrumAnalyzerConfiguration;
 #endif // GTK_SUPPORT
-  //struct Common_UI_Window                                     window;
 };
 
 struct Test_I_MP3Player_StreamConfiguration

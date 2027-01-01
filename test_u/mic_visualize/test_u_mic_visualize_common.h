@@ -796,7 +796,8 @@ struct Test_U_GLUT_CBData
   Test_U_GLUT_CBData ()
    : fft (NULL)
    , lock (NULL)
-   , windowId (0)
+   , windowId (-1)
+   , windowTitle ()
    , wireframe (false)
    , camera ()
    , mouseX (0)
@@ -814,6 +815,7 @@ struct Test_U_GLUT_CBData
 
   // window
   int                                                 windowId;
+  std::string                                         windowTitle; // for screenshots
 
   // menu
   bool                                                wireframe;

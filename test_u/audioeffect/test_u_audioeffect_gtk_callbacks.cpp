@@ -6696,15 +6696,21 @@ idle_update_display_cb (gpointer userData_in)
   ACE_ASSERT (iterator != ui_cb_data_base_p->UIState->builders.end ());
 
   // trigger refresh of the 2D area ?
-  GtkDrawingArea* drawing_area_p = NULL;
-  GdkWindow* window_p = NULL;
+  static GdkWindow* window_p = NULL;
   if (!ui_cb_data_base_p->render2d)
     goto continue_2;
-  drawing_area_p =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_DRAWINGAREA_NAME)));
-  ACE_ASSERT (drawing_area_p);
-  window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+  if (unlikely (!window_p))
+  {
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_U_STREAM_UI_GTK_DRAWINGAREA_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_p =
+      gtk_widget_get_window (ui_cb_data_base_p->spectrumAnalyzerCBData.widget);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.window = window_p;
+  } // end IF
   if (unlikely (!window_p))
     goto continue_2; // <-- not realized yet
 
@@ -6715,25 +6721,27 @@ idle_update_display_cb (gpointer userData_in)
 continue_2:
 #if defined (GTKGL_SUPPORT)
   // trigger refresh of the 3D OpenGL area ?
+  static GdkWindow* window_2 = NULL;
   if (!ui_cb_data_base_p->render3d)
     return G_SOURCE_CONTINUE;
-
-  ACE_ASSERT (!ui_cb_data_base_p->UIState->OpenGLContexts.empty ());
-  Common_UI_GTK_GLContextsIterator_t iterator_2 =
-    ui_cb_data_base_p->UIState->OpenGLContexts.begin ();
+  if (unlikely (!window_2))
+  { ACE_ASSERT (!ui_cb_data_base_p->UIState->OpenGLContexts.empty ());
+    Common_UI_GTK_GLContextsIterator_t iterator_2 =
+      ui_cb_data_base_p->UIState->OpenGLContexts.begin ();
 #if GTK_CHECK_VERSION (3,0,0)
 #if GTK_CHECK_VERSION (3,16,0)
-  window_p = gtk_widget_get_window (GTK_WIDGET ((*iterator_2).first));
+    window_2 = gtk_widget_get_window (GTK_WIDGET ((*iterator_2).first));
 #else
-  window_p = gtk_widget_get_window (GTK_WIDGET (&(*iterator_2).first->darea));
+    window_2 = gtk_widget_get_window (GTK_WIDGET (&(*iterator_2).first->darea));
 #endif // GTK_CHECK_VERSION (3,16,0)
 #else
-  window_p = gtk_widget_get_window (GTK_WIDGET (&(*iterator_2).first->darea));
+    window_2 = gtk_widget_get_window (GTK_WIDGET (&(*iterator_2).first->darea));
 #endif // GTK_CHECK_VERSION
-  if (unlikely (!window_p))
+  } // end IF
+  if (unlikely (!window_2))
     goto continue_3; // <-- not realized yet
 
-  gdk_window_invalidate_rect (window_p,
+  gdk_window_invalidate_rect (window_2,
                               NULL,
                               FALSE);
 continue_3:
@@ -13973,14 +13981,13 @@ drawingarea_draw_cb (GtkWidget* widget_in,
   STREAM_TRACE (ACE_TEXT ("::drawingarea_draw_cb"));
 
   // sanity check(s)
-  ACE_ASSERT (widget_in);
+  ACE_UNUSED_ARG (widget_in);
+  ACE_ASSERT (context_in);
   struct Test_U_AudioEffect_UI_CBDataBase* ui_cb_data_base_p =
     static_cast<struct Test_U_AudioEffect_UI_CBDataBase*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
 
   // sanity check(s)
-  ui_cb_data_base_p->spectrumAnalyzerCBData.window =
-    gtk_widget_get_window (widget_in);
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.window)
     return FALSE; // not realized yet
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.dispatch)
@@ -13994,7 +14001,7 @@ drawingarea_draw_cb (GtkWidget* widget_in,
                 ACE_TEXT ("caught exception in Common_IDispatch::dispatch(), continuing\n")));
   }
 
-  return FALSE;
+  return TRUE; // do not propagate event
 }
 #else
 gboolean

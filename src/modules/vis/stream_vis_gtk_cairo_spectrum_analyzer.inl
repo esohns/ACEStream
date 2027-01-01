@@ -83,7 +83,6 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 #if GTK_CHECK_VERSION (3,22,0)
  , cairoRegion_ (NULL)
 #endif // GTK_CHECK_VERSION (3,22,0)
- , idleUpdate_ (0)
  , inSession_ (false)
  , scaleFactorX_ (0.0)
  , scaleFactorX_2 (0.0)
@@ -127,7 +126,9 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 {
   STREAM_TRACE (ACE_TEXT ("Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::~Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T"));
 
-  if (unlikely (CBData_.context))
+  if (unlikely (CBData_.idleUpdate))
+    g_source_remove (CBData_.idleUpdate);
+  if (unlikely (CBData_.context && CBData_.contextIsOurs))
     cairo_destroy (CBData_.context);
 
   if (unlikely (surface_))
@@ -199,18 +200,14 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
     } // end IF
 #endif // GTK_CHECK_VERSION (3,22,0)
 
-    // (re-)activate() the message queue
-    // *NOTE*: as this is a 'passive' object, the queue needs to be explicitly
-    //         (re-)activate()d (see below)
-//    ACE_ASSERT (inherited::msg_queue_);
-//    inherited::msg_queue_->deactivate ();
-
     bufferedSamples_ = 0;
-    if (unlikely (CBData_.context))
+    if (unlikely (CBData_.idleUpdate))
+      g_source_remove (CBData_.idleUpdate);
+    if (unlikely (CBData_.context && CBData_.contextIsOurs))
       cairo_destroy (CBData_.context);
     ACE_OS::memset (&CBData_, 0, sizeof (struct acestream_visualization_gtk_cairo_cbdata));
+
     channelFactor_ = 0.0;
-    idleUpdate_ = 0;
     inSession_ = false;
 
     scaleFactorX_ = 0.0;
@@ -299,18 +296,20 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
                              NULL);
 #endif /* GTK_CHECK_VERSION (x,0,0) */
 
-    if (unlikely (!initialize_Cairo (window_h,
-                                     CBData_.context)))
-    {
-      ACE_DEBUG ((LM_ERROR,
-                  ACE_TEXT ("%s: failed to Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::initialize_Cairo(), aborting\n"),
-                  inherited::mod_->name ()));
-#if GTK_CHECK_VERSION (3,6,0)
-#else
-      gdk_threads_leave ();
-#endif // GTK_CHECK_VERSION (3,6,0)
-      return false;
-    } // end IF
+//    if (unlikely (!initialize_Cairo (window_h,
+//                                     CBData_.context)))
+//    {
+//      ACE_DEBUG ((LM_ERROR,
+//                  ACE_TEXT ("%s: failed to Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::initialize_Cairo(), aborting\n"),
+//                  inherited::mod_->name ()));
+//#if GTK_CHECK_VERSION (3,6,0)
+//#else
+//      gdk_threads_leave ();
+//#endif // GTK_CHECK_VERSION (3,6,0)
+//      return false;
+//    } // end IF
+//    ACE_ASSERT (CBData_.context);
+//    CBData_.contextIsOurs = true;
 
 #if GTK_CHECK_VERSION (3,6,0)
 #else
@@ -793,9 +792,9 @@ error_2:
 end:
       inSession_ = false;
 
-      if (idleUpdate_)
+      if (CBData_.idleUpdate)
       {
-        g_source_remove (idleUpdate_); idleUpdate_ = 0;
+        g_source_remove (CBData_.idleUpdate); CBData_.idleUpdate = 0;
       } // end IF
 
       if (inherited::window_)
@@ -818,31 +817,11 @@ end:
 #else
         gdk_threads_leave ();
 #endif // GTK_CHECK_VERSION (3,6,0)
-
-        if (likely (CBData_.context))
-          cairo_destroy (CBData_.context);
-        ACE_OS::memset (&CBData_, 0, sizeof (struct acestream_visualization_gtk_cairo_cbdata));
       } // end IF
-//      if (likely (inherited::mainLoop_ &&
-//                  g_main_loop_is_running (inherited::mainLoop_)))
-//        g_main_loop_quit (inherited::mainLoop_);
 
-      // *IMPORTANT NOTE*: at this stage no new data should be arriving
-      //                   --> join with the renderer thread
-      //if (inherited::thr_count_ > 0)
-      //{
-      //  Common_ITask* itask_p = this;
-      //  itask_p->stop (true,   // wait ?
-      //                 false); // high priority ?
-      //  ACE_DEBUG ((LM_DEBUG,
-      //              ACE_TEXT ("%s: joined renderer thread\n"),
-      //              inherited::mod_->name ()));
-      //} // end IF
-
-//      if (likely (inherited::mainLoop_))
-//      {
-//        g_main_loop_unref (inherited::mainLoop_); inherited::mainLoop_ = NULL;
-//      } // end IF
+      if (unlikely (CBData_.context && CBData_.contextIsOurs))
+        cairo_destroy (CBData_.context);
+      ACE_OS::memset (&CBData_, 0, sizeof (struct acestream_visualization_gtk_cairo_cbdata));
 
       break;
     }
@@ -912,76 +891,51 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 #else
     gdk_threads_enter ();
 #endif // GTK_CHECK_VERSION (3,6,0)
-    GtkWidget* widget_p = GTK_WIDGET (inherited::window_);
-
-    // *NOTE*: GTK3 seems not to support drawing on a window itself
-    //         --> draw into a drawing area instead
-    // *TODO*: GTK2 does support drawing on a window, but resizing it does not
-    //         extend the canvas...
-#if GTK_CHECK_VERSION (3,0,0)
-    GtkWidget* box_p = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-    gtk_container_add (GTK_CONTAINER (inherited::window_), box_p);
-    GtkWidget* drawing_area_p = gtk_drawing_area_new ();
-    gtk_box_pack_start (GTK_BOX (box_p), drawing_area_p, TRUE, TRUE, 0);
-    widget_p = drawing_area_p;
-#endif // GTK_CHECK_VERSION (3,0,0)
-    gtk_widget_set_app_paintable (widget_p, TRUE);
-    gtk_widget_set_double_buffered (widget_p, FALSE);
-    gtk_widget_show_all (GTK_WIDGET (inherited::window_));
+    CBData_.widget = GTK_WIDGET (inherited::window_);
+    ACE_ASSERT (CBData_.widget);
+    gtk_widget_show_all (CBData_.widget);
 
 #if GTK_CHECK_VERSION (4,0,0)
-    GtkNative* native_p = gtk_widget_get_native (widget_p);
+    GtkNative* native_p = gtk_widget_get_native (CBData_.widget);
     ACE_ASSERT (native_p);
     CBData_.window = gtk_native_get_surface (native_p);
 #else
-    CBData_.window = gtk_widget_get_window (widget_p);
+    CBData_.window = gtk_widget_get_window (CBData_.widget);
 #endif // GTK_CHECK_VERSION (4,0,0)
     ACE_ASSERT (CBData_.window);
-    if (unlikely (!initialize_Cairo (CBData_.window,
-                                     CBData_.context)))
-    {
-      ACE_DEBUG ((LM_ERROR,
-                  ACE_TEXT ("%s: failed to Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::initialize_Cairo(), aborting\n"),
-                  inherited::mod_->name ()));
-#if GTK_CHECK_VERSION (3,6,0)
-#else
-      gdk_threads_leave ();
-#endif // GTK_CHECK_VERSION (3,6,0)
-      result = -1;
-      goto done;
-    } // end IF
     setP (CBData_.window);
 
     gulong result_3 =
 #if GTK_CHECK_VERSION (3,0,0)
-      g_signal_connect (G_OBJECT (widget_p),
+      g_signal_connect (G_OBJECT (CBData_.widget),
                         ACE_TEXT_ALWAYS_CHAR ("draw"),
                         G_CALLBACK (acestream_visualization_gtk_cairo_draw_cb),
                         &CBData_);
     ACE_ASSERT (result_3);
 #else
-      g_signal_connect (G_OBJECT (widget_p),
+      g_signal_connect (G_OBJECT (CBData_.widget),
                         ACE_TEXT_ALWAYS_CHAR ("expose-event"),
                         G_CALLBACK (acestream_visualization_gtk_cairo_expose_event_cb),
                         &CBData_);
     ACE_ASSERT (result_3);
 //    result_3 =
-//      g_signal_connect (G_OBJECT (widget_p),
+//      g_signal_connect (G_OBJECT (CBData_.widget),
 //                        ACE_TEXT_ALWAYS_CHAR ("configure-event"),
 //                        G_CALLBACK (acestream_visualization_gtk_cairo_configure_event_cb),
 //                        &CBData_);
 //    ACE_ASSERT (result_3);
-#endif // GTK_CHECK_VERSION(3,0,0)
+#endif // GTK_CHECK_VERSION´(3,0,0)
     result_3 =
-      g_signal_connect (G_OBJECT (widget_p),
+      g_signal_connect (G_OBJECT (CBData_.widget),
                         ACE_TEXT_ALWAYS_CHAR ("size-allocate"),
                         G_CALLBACK (acestream_visualization_gtk_cairo_size_allocate_cb),
                         &CBData_);
     ACE_ASSERT (result_3);
 
-    idleUpdate_ = g_timeout_add (COMMON_UI_REFRESH_DEFAULT_VIDEO_MS,
-                                 acestream_visualization_gtk_cairo_idle_update_cb,
-                                 &CBData_);
+    CBData_.idleUpdate =
+      g_timeout_add (COMMON_UI_REFRESH_DEFAULT_VIDEO_MS,
+                     acestream_visualization_gtk_cairo_idle_update_cb,
+                     &CBData_);
 #if GTK_CHECK_VERSION (3,6,0)
 #else
     gdk_threads_leave ();
@@ -1081,6 +1035,10 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   // sanity check(s)
   ACE_ASSERT (window_in);
   ACE_ASSERT (!cairoContext_out);
+  //if (cairoContext_out)
+  //{
+  //  cairo_destroy (cairoContext_out); cairoContext_out = NULL;
+  //} // end IF
 
 #if GTK_CHECK_VERSION (3,22,0)
   if (cairoRegion_)
@@ -1109,6 +1067,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   cairoRegion_ = cairo_region_create ();
   ACE_ASSERT (cairoRegion_);
 #else
+  // *WARNING*: calling gdk_cairo_create() seems to break window resizing...
   cairoContext_out = gdk_cairo_create (window_in);
   if (unlikely (!cairoContext_out))
   {
@@ -1166,6 +1125,20 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   ACE_ASSERT (inherited::configuration_);
   if (!inherited::sessionData_)
     return;
+
+  //// initialize cairo
+  //if (unlikely (!initialize_Cairo (window_in,
+  //                                 CBData_.context)))
+  //{
+  //  ACE_DEBUG ((LM_ERROR,
+  //              ACE_TEXT ("%s: failed to Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T::initialize_Cairo(), aborting\n"),
+  //              inherited::mod_->name ()));
+  //  return;
+  //} // end IF
+  //ACE_ASSERT (CBData_.context);
+  //CBData_.contextIsOurs = true;
+
+  // initialize surface
   if (likely (surface_))
   {
     g_object_unref (surface_); surface_ = NULL;
@@ -1221,7 +1194,7 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
                            &height_,
                            NULL);
 #endif /* GTK_CHECK_VERSION (x,0,0) */
-  ACE_ASSERT (height_); ACE_ASSERT (width_);
+  //ACE_ASSERT (height_); ACE_ASSERT (width_);
   halfHeight_ = height_ / 2;
 
   channelFactor_ = width_ / static_cast<double> (inherited2::channels_);
@@ -1423,8 +1396,9 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
   cairo_surface_t* surface_p = NULL;
   context_p = cbdata_p->context;
 #else
+  // *WARNING*: calling gdk_cairo_create() seems to break window resizing...
 /*#define CAIRO_ERROR_WORKAROUND(X)                                \
- if (cairo_status (X) != CAIRO_STATUS_SUCCESS) {                \
+  if (cairo_status (X) != CAIRO_STATUS_SUCCESS) {                \
    cairo_destroy (cbdata_p->context); cbdata_p->context = NULL; \
    cbdata_p->context = gdk_cairo_create (cbdata_p->window);     \
    ACE_ASSERT (cbdata_p->context);                              \
@@ -1435,11 +1409,16 @@ Stream_Visualization_GTK_Cairo_SpectrumAnalyzer_T<ACE_SYNCH_USE,
 #endif // GTK_CHECK_VERSION ()
   ACE_ASSERT (context_p);
 
-  // step1: clear the window(s)
+  // step1: clear the window ?
   // *NOTE*: not required if the widget is double-buffered...
-  cairo_set_source_rgb (context_p, 0.0, 0.0, 0.0);
-  cairo_rectangle (context_p, 0.0, 0.0, width_, height_);
-  cairo_fill (context_p);
+  ACE_ASSERT (cbdata_p->widget);
+  if (unlikely (!gtk_widget_get_double_buffered (cbdata_p->widget)))
+  {
+    cairo_set_source_rgb (context_p, 0.0, 0.0, 0.0);
+    cairo_rectangle (context_p, 0.0, 0.0, width_, height_);
+    cairo_fill (context_p);
+  } // end IF
+  cairo_set_line_width (context_p, 1.0);
 
   // step2a: draw signal graphics
   cairo_set_source_rgb (context_p, 0.0, 1.0, 0.0); // green

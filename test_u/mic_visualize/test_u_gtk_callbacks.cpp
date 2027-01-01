@@ -6756,7 +6756,10 @@ idle_update_display_1_cb (gpointer userData_in)
       GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
                                                 ACE_TEXT_ALWAYS_CHAR (TEST_U_UI_GTK_DRAWINGAREA_NAME)));
     ACE_ASSERT (drawing_area_p);
-    window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+    ui_cb_data_base_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_p =
+      gtk_widget_get_window (ui_cb_data_base_p->spectrumAnalyzerCBData.widget);
     ui_cb_data_base_p->spectrumAnalyzerCBData.window = window_p;
   } // end IF
   if (unlikely (!window_p))
@@ -7430,24 +7433,23 @@ button_cut_clicked_cb (GtkButton* button_in,
 //#endif // ACE_WIN32 || ACE_WIN64
 //  ACE_ASSERT (stream_p);
 
-  //std::string path = Common_File_Tools::getTempDirectory ();
-  //path += ACE_DIRECTORY_SEPARATOR_CHAR_A;
-  //path += ACE_TEXT_ALWAYS_CHAR (TEST_U_DEFAULT_SCREENSHOT_FILE);
-  //Common_GL_Tools::screenShot (path);
 #if defined (GLUT_SUPPORT)
-  // ui_cb_data_base_p->GLUTCBData.screenshot = true;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   HWND fg_hwnd = GetForegroundWindow ();
   ACE_ASSERT (fg_hwnd);
-  HWND hwnd = FindWindowA (NULL, ACE_TEXT_ALWAYS_CHAR (TEST_U_GLUT_DEFAULT_WINDOW_TITLE));
-  ACE_ASSERT (hwnd);
+  HWND hwnd = FindWindowA (NULL,
+                           ui_cb_data_base_p->GLUTCBData.windowTitle.c_str ());
+  if (unlikely (!hwnd))
+    goto continue_;
   SetForegroundWindow (hwnd);
 #endif // ACE_WIN32 || ACE_WIN64
 #endif // GLUT_SUPPORT
+
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   Common_Input_Tools::input (VK_F12,
                              true); // virtual key ?
 #if defined (GLUT_SUPPORT)
+continue_:
   SetForegroundWindow (fg_hwnd);
 #endif // GLUT_SUPPORT
 #else
@@ -13653,7 +13655,7 @@ drawingarea_draw_cb (GtkWidget* widget_in,
                 ACE_TEXT ("caught exception in Common_IDispatch::dispatch(), continuing\n")));
   }
 
-  return FALSE;
+  return TRUE; // do NOT propagate event
 }
 #else
 gboolean

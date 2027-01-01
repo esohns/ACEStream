@@ -41,11 +41,20 @@ extern const char libacestream_default_vis_gtk_window_module_name_string[];
 
 //////////////////////////////////////////
 
+struct acestream_gtk_window_cbdata
+{
+  Stream_Visualization_Base* ibase;   // window control
+  Common_INotify*            inotify; // "window closed" notification
+  GtkWidget*                 widget;  // main
+};
+
+void acestream_gtk_window_size_allocate_cb (GtkWidget*, GdkRectangle*, gpointer);
 #if GTK_CHECK_VERSION (3,0,0)
 gboolean acestream_gtk_window_draw_cb (GtkWidget*, cairo_t*, gpointer);
 #else
 gboolean acestream_gtk_window_expose_event_cb (GtkWidget*, GdkEvent*, gpointer);
 #endif // GTK_CHECK_VERSION (3,0,0)
+gboolean acestream_gtk_window_key_press_event_cb (GtkWidget*, GdkEventKey*, gpointer);
 void acestream_gtk_window_destroy_cb (GtkWidget*, gpointer);
 gboolean acestream_gtk_window_delete_event_cb (GtkWidget*, GdkEvent*, gpointer);
 
@@ -110,7 +119,7 @@ class Stream_Module_Vis_GTK_Window_T
   virtual void toggle ();
 
  protected:
-  GtkWindow*       window_;
+  GtkWindow*        window_;
 #if GTK_CHECK_VERSION (3,22,0)
   // GdkWindow*       window_2_;
 #endif // GTK_CHECK_VERSION (3,22,0)
@@ -126,20 +135,25 @@ class Stream_Module_Vis_GTK_Window_T
  protected:
   // implement Common_INotify
   using inherited::notify;
-  inline virtual void notify () { inherited::notify (STREAM_SESSION_MESSAGE_ABORT); }
+  inline virtual void notify () { inherited::notify (STREAM_SESSION_MESSAGE_ABORT, true); }
+
+  // override (part of) Stream_Visualization_IResize
+  virtual void resize (const Common_Image_Resolution_t&);
 
  private:
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_GTK_Window_T ())
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_GTK_Window_T (const Stream_Module_Vis_GTK_Window_T&))
   ACE_UNIMPLEMENTED_FUNC (Stream_Module_Vis_GTK_Window_T& operator= (const Stream_Module_Vis_GTK_Window_T&))
 
+  struct acestream_gtk_window_cbdata CBData_;
+
 #if GTK_CHECK_VERSION (4,0,0)
-  GdkCairoContext* context_;
+  GdkCairoContext*  context_;
 #elif GTK_CHECK_VERSION (3,0,0)
-  cairo_t*         context_;
+  cairo_t*          context_;
 #endif // GTK_CHECK_VERSION
-  GdkPixbuf*       pixbuf_;
-  ACE_Thread_Mutex pixbufLock_; // support resizing the window
+  GdkPixbuf*        pixbuf_;
+  ACE_Thread_Mutex  pixbufLock_; // support resizing the window
 };
 
 // include template definition
