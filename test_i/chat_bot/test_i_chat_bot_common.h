@@ -371,7 +371,6 @@ struct Test_I_ChatBot_UI_CBData
 #endif // GTK_SUPPORT
 #if defined (GTK_SUPPORT)
    , resizeNotification (NULL)
-   , spectrumAnalyzer (NULL)
    , spectrumAnalyzerCBData ()
 #endif // GTK_SUPPORT
    , stream (NULL)
@@ -393,7 +392,6 @@ struct Test_I_ChatBot_UI_CBData
 #endif // GTK_SUPPORT
 #if defined (GTK_SUPPORT)
   Test_I_Common_ISet_t*                           resizeNotification;
-  Common_IDispatch*                               spectrumAnalyzer;
   struct acestream_visualization_gtk_cairo_cbdata spectrumAnalyzerCBData;
 #endif // GTK_SUPPORT
   Stream_IStreamControlBase*                      stream;

@@ -13269,26 +13269,18 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
     (is_float_format ? 1 : Common_Tools::max<uint64_t> (sample_size,
                                                         is_signed_format));
   std::ostringstream converter;
+  if (is_float_format)
+    converter << static_cast<float> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
+  else if (is_signed_format)
+    converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
+  else
+    converter << (static_cast<uint64_t> (allocation.height - y_in) * maximum_value) / static_cast<uint64_t> (allocation.height);
   switch (mode)
   {
     case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE:
-    {
-      // *TODO*: the value type depends on the format, so this isn't accurate
-      if (is_signed_format)
-        converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
-      else
-        converter << static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
       break;
-    }
     case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM:
     {
-      // *TODO*: the value type depends on the format, so this isn't accurate
-      if (is_float_format)
-        converter << (static_cast<float> (allocation.height - y_in) * maximum_value) / static_cast<float> (allocation.height);
-      else if (is_signed_format)
-        converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
-      else
-        converter << static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
       unsigned int allocation_per_channel = (allocation.width / channels);
       unsigned int slot =
         static_cast<unsigned int> ((x_in % allocation_per_channel) * (fft_p->Slots () / static_cast<double> (allocation_per_channel)));

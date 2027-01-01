@@ -1030,13 +1030,14 @@ stream_processing_function (void* arg_in)
     case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
     {
       directshow_ui_cb_data_p->resizeNotification = resize_notification_p;
-      directshow_ui_cb_data_p->spectrumAnalyzer = dispatch_p;
+      directshow_ui_cb_data_p->spectrumAnalyzerCBData.dispatch = dispatch_p;
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
     {
       mediafoundation_ui_cb_data_p->resizeNotification = resize_notification_p;
-      mediafoundation_ui_cb_data_p->spectrumAnalyzer = dispatch_p;
+      mediafoundation_ui_cb_data_p->spectrumAnalyzerCBData.dispatch =
+        dispatch_p;
       break;
     }
     default:
@@ -1049,7 +1050,7 @@ stream_processing_function (void* arg_in)
   } // end SWITCH
 #else
   ui_cb_data_p->resizeNotification = resize_notification_p;
-  ui_cb_data_p->spectrumAnalyzer = dispatch_p;
+  ui_cb_data_p->spectrumAnalyzerCBData.dispatch = dispatch_p;
 #endif // ACE_WIN32 || ACE_WIN64
 
   // generate context id
@@ -1071,6 +1072,32 @@ stream_processing_function (void* arg_in)
   istream_control_p->wait (true,   // wait for any worker thread(s) ?
                            false,  // wait for upstream (if any) ?
                            false); // wait for downstream (if any) ?
+
+#if defined (ACE_WIN32) || defined (ACE_WIN64)
+  switch (thread_data_base_p->mediaFramework)
+  {
+    case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
+    {
+      directshow_ui_cb_data_p->spectrumAnalyzerCBData.dispatch = NULL;
+      break;
+    }
+    case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
+    {
+      mediafoundation_ui_cb_data_p->spectrumAnalyzerCBData.dispatch =
+        NULL;
+      break;
+    }
+    default:
+    {
+      ACE_DEBUG ((LM_ERROR,
+                  ACE_TEXT ("invalid/unknown media framework (was: %d), aborting\n"),
+                  thread_data_base_p->mediaFramework));
+      goto error;
+    }
+  } // end SWITCH
+#else
+  ui_cb_data_p->spectrumAnalyzerCBData.dispatch = NULL;
+#endif // ACE_WIN32 || ACE_WIN64
 
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   result = 0;
@@ -2510,29 +2537,34 @@ idle_update_progress_cb (gpointer userData_in)
 gboolean
 idle_update_display_cb (gpointer userData_in)
 {
-  STREAM_TRACE (ACE_TEXT ("::idle_update_display_cb"));
+  //STREAM_TRACE (ACE_TEXT ("::idle_update_display_cb"));
 
   // sanity check(s)
-  struct Test_I_UI_CBData* ui_cb_data_base_p =
-    static_cast<struct Test_I_UI_CBData*> (userData_in);
+  struct Test_I_ChatBot_UI_CBData* ui_cb_data_base_p =
+    static_cast<struct Test_I_ChatBot_UI_CBData*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
-  Common_UI_GTK_Manager_t* gtk_manager_p =
-    COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
-  ACE_ASSERT (gtk_manager_p);
-  Common_UI_GTK_State_t& state_r =
-    const_cast<Common_UI_GTK_State_t&> (gtk_manager_p->getR ());
-  Common_UI_GTK_BuildersConstIterator_t iterator = state_r.builders.find (
-    ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
-  ACE_ASSERT (iterator != state_r.builders.end ());
-
-  GdkWindow* window_p = NULL;
+  ACE_ASSERT (ui_cb_data_base_p->UIState);
+  Common_UI_GTK_BuildersConstIterator_t iterator =
+    ui_cb_data_base_p->UIState->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
+  ACE_ASSERT (iterator != ui_cb_data_base_p->UIState->builders.end ());
 
   // trigger refresh of the 2D area
-  GtkDrawingArea* drawing_area_p =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_NAME)));
-  ACE_ASSERT (drawing_area_p);
-  window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+  static GdkWindow* window_p = NULL;
+  if (unlikely (!window_p))
+  {
+    Common_UI_GTK_BuildersConstIterator_t iterator =
+      ui_cb_data_base_p->UIState->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
+    ACE_ASSERT (iterator != ui_cb_data_base_p->UIState->builders.end ());
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_p =
+      gtk_widget_get_window (ui_cb_data_base_p->spectrumAnalyzerCBData.widget);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.window = window_p;
+  } // end IF
   if (unlikely (!window_p))
     goto continue_2; // <-- not realized yet
 
@@ -4963,6 +4995,7 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
   unsigned int sample_size = 0; // bytes
   bool is_signed_format = true;
+  bool is_float_format = false;
   unsigned int channels = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p =
@@ -5000,6 +5033,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
+      is_float_format =
+        Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
@@ -5043,6 +5078,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
+      is_float_format =
+        Stream_MediaFramework_MediaFoundation_Tools::isFloat ((*mediafoundation_modulehandler_configuration_iterator).second.second->outputFormat);
       break;
     }
     default:
@@ -5069,6 +5106,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
     (*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode;
   is_signed_format =
       snd_pcm_format_signed (ui_cb_data_p->configuration->streamConfiguration.configuration_->format.format);
+  is_float_format =
+    snd_pcm_format_float (ui_cb_data_p->configuration->streamConfiguration.configuration_->format.format);
   sample_size =
       (snd_pcm_format_width (ui_cb_data_p->configuration->streamConfiguration.configuration_->format.format) / 8);
   channels =
@@ -5086,9 +5125,9 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
                 ACE_TEXT (STREAM_VIS_GTK_SPECTRUM_ANALYZER_DEFAULT_NAME_STRING)));
     return FALSE;
   } // end IF
-  Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>* math_fft_p =
+  Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>* fft_p =
     dynamic_cast<Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>*> (const_cast<Stream_Module_t*> (module_p)->writer ());
-  if (!math_fft_p)
+  if (!fft_p)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to dynamic_cast<Common_Math_FFT_T<float>*>(%@), returning\n"),
@@ -5100,39 +5139,32 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
   gtk_widget_get_allocation (widget_in,
                              &allocation);
   double half_height = allocation.height / 2.0;
-  uint64_t maximum_value = Common_Tools::max<uint64_t> (sample_size,
-                                                        is_signed_format);
+  uint64_t maximum_value =
+    (is_float_format ? 1 : Common_Tools::max<uint64_t> (sample_size,
+                                                        is_signed_format));
   std::ostringstream converter;
+  if (is_float_format)
+    converter << static_cast<float> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
+  else if (is_signed_format)
+    converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
+  else
+    converter << (static_cast<uint64_t> (allocation.height - y_in) * maximum_value) / static_cast<uint64_t> (allocation.height);
   switch (mode)
   {
     case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_OSCILLOSCOPE:
-    {
-      // *TODO*: the value type depends on the format, so this isn't accurate
-      if (is_signed_format)
-        converter <<
-          static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
-      else
-        converter <<
-          static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
       break;
-    }
     case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM:
     {
-      // *TODO*: the value type depends on the format, so this isn't accurate
-      if (is_signed_format)
-        converter <<
-          static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
-      else
-        converter <<
-          static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
       unsigned int allocation_per_channel = (allocation.width / channels);
       unsigned int slot =
-        static_cast<unsigned int> ((x_in % allocation_per_channel) * (math_fft_p->Slots () / static_cast<double> (allocation_per_channel)));
+        static_cast<unsigned int> ((x_in % allocation_per_channel) * (fft_p->Slots () / static_cast<double> (allocation_per_channel)));
       converter << ACE_TEXT_ALWAYS_CHAR (", ")
-                << math_fft_p->Frequency (slot)
+                << fft_p->Frequency (slot)
                 << ACE_TEXT_ALWAYS_CHAR (" Hz");
       break;
     }
+    case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTROGRAM:
+      return TRUE; // *TODO*
     default:
     {
       ACE_DEBUG ((LM_ERROR,
@@ -5324,63 +5356,14 @@ drawingarea_draw_cb (GtkWidget* widget_in,
   struct Test_I_ChatBot_UI_CBData* ui_cb_data_base_p =
     static_cast<struct Test_I_ChatBot_UI_CBData*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
-  ui_cb_data_base_p->spectrumAnalyzerCBData.context = context_in;
-  ui_cb_data_base_p->spectrumAnalyzerCBData.window =
-    gtk_widget_get_window (widget_in);
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.window)
     return FALSE; // not realized yet
-  if (!ui_cb_data_base_p->spectrumAnalyzer)
+  if (!ui_cb_data_base_p->spectrumAnalyzerCBData.dispatch)
     return FALSE; // stream not running (yet)
-  Stream_IStreamControlBase* stream_p = NULL;
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-  struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p =
-    NULL;
-  struct Test_I_MediaFoundation_UI_CBData* mediafoundation_ui_cb_data_p =
-    NULL;
-  switch (ui_cb_data_base_p->mediaFramework)
-  {
-    case STREAM_MEDIAFRAMEWORK_DIRECTSHOW:
-    {
-      // sanity check(s)
-      directshow_ui_cb_data_p =
-        static_cast<struct Test_I_DirectShow_UI_CBData*> (userData_in);
-      ACE_ASSERT (directshow_ui_cb_data_p);
-      ACE_ASSERT (directshow_ui_cb_data_p->stream);
-      stream_p = directshow_ui_cb_data_p->stream;
-      break;
-    }
-    case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
-    {
-      // sanity check(s)
-      mediafoundation_ui_cb_data_p =
-        static_cast<struct Test_I_MediaFoundation_UI_CBData*> (userData_in);
-      ACE_ASSERT (mediafoundation_ui_cb_data_p);
-      ACE_ASSERT (mediafoundation_ui_cb_data_p->stream);
-      stream_p = mediafoundation_ui_cb_data_p->stream;
-      break;
-    }
-    default:
-    {
-      ACE_DEBUG ((LM_ERROR,
-                  ACE_TEXT ("invalid/unknown media framework (was: %d), returning\n"),
-                  ui_cb_data_base_p->mediaFramework));
-      return FALSE;
-    }
-  } // end SWITCH
-#else
-  // sanity check(s)
-  struct Test_I_ALSA_UI_CBData* ui_cb_data_p =
-    static_cast<struct Test_I_ALSA_UI_CBData*> (userData_in);
-  ACE_ASSERT (ui_cb_data_p);
-  ACE_ASSERT (ui_cb_data_p->stream);
-  stream_p = ui_cb_data_p->stream;
-#endif // ACE_WIN32 || ACE_WIN64
-  ACE_ASSERT (stream_p);
-  if (!stream_p->isRunning ())
-    return FALSE; // stream not running (yet)
+  ui_cb_data_base_p->spectrumAnalyzerCBData.context = context_in;
 
   try {
-    ui_cb_data_base_p->spectrumAnalyzer->dispatch (&ui_cb_data_base_p->spectrumAnalyzerCBData);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.dispatch->dispatch (&ui_cb_data_base_p->spectrumAnalyzerCBData);
   } catch (...) {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("caught exception in Common_IDispatch::dispatch(), continuing\n")));
