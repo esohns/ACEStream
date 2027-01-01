@@ -434,13 +434,14 @@ Stream_Vis_Target_Direct2D_T<ACE_SYNCH_USE,
   ACE_OS::memset (&target_properties_s, 0, sizeof (struct D2D1_RENDER_TARGET_PROPERTIES));
   target_properties_s.dpiX = 96.0F;
   target_properties_s.dpiY = 96.0F;
-  target_properties_s.minLevel = D2D1_FEATURE_LEVEL_DEFAULT;
+  //target_properties_s.minLevel = D2D1_FEATURE_LEVEL_DEFAULT;
+  // *TODO*: shouldn't this always correspond to the output format ?
   target_properties_s.pixelFormat =
     D2D1::PixelFormat (Stream_MediaFramework_DirectDraw_Tools::toFormat_2 (format_in),
                        D2D1_ALPHA_MODE_UNKNOWN);
   // D2D1::PixelFormat (DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_UNKNOWN);
-  target_properties_s.type = D2D1_RENDER_TARGET_TYPE_DEFAULT;
-  target_properties_s.usage = D2D1_RENDER_TARGET_USAGE_NONE;
+  //target_properties_s.type = D2D1_RENDER_TARGET_TYPE_DEFAULT;
+  //target_properties_s.usage = D2D1_RENDER_TARGET_USAGE_NONE;
 
   HRESULT result =
     factory_->CreateHwndRenderTarget (target_properties_s,//D2D1::RenderTargetProperties (),
@@ -461,9 +462,11 @@ Stream_Vis_Target_Direct2D_T<ACE_SYNCH_USE,
   ACE_OS::memset (&bitmap_properties_s, 0, sizeof (struct D2D1_BITMAP_PROPERTIES));
   bitmap_properties_s.dpiX = 96.0F;
   bitmap_properties_s.dpiY = 96.0F;
-  bitmap_properties_s.pixelFormat =
-    D2D1::PixelFormat (DXGI_FORMAT_R8G8B8A8_UNORM, D2D1_ALPHA_MODE_IGNORE);
+  // *TODO*: shouldn't this always correspond to the input format ?
   // D2D1::PixelFormat (DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE);
+  bitmap_properties_s.pixelFormat =
+    D2D1::PixelFormat (target_properties_s.pixelFormat.format,
+                       D2D1_ALPHA_MODE_IGNORE);
 
   result = renderTarget_->CreateBitmap (D2D1::SizeU (inherited::resolution_.cx,
                                                      inherited::resolution_.cy),

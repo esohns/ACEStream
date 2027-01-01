@@ -573,9 +573,9 @@ Stream_MediaFramework_DirectDraw_Tools::toFormat_2 (REFGUID subType_in)
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB565))
     return DXGI_FORMAT_B5G6R5_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB24))
-    return DXGI_FORMAT_R8G8B8A8_UNORM;
+    return DXGI_FORMAT_B8G8R8A8_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB32))
-    return DXGI_FORMAT_R8G8B8A8_UNORM;
+    return DXGI_FORMAT_B8G8R8A8_UNORM;
   // uncompressed RGB (alpha)
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_ARGB1555))
     return DXGI_FORMAT_B5G5R5A1_UNORM;
@@ -589,7 +589,7 @@ Stream_MediaFramework_DirectDraw_Tools::toFormat_2 (REFGUID subType_in)
     return DXGI_FORMAT_R10G10B10A2_UNORM;
   // video mixing renderer (VMR-7)
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB32_D3D_DX7_RT))
-    return DXGI_FORMAT_R8G8B8A8_UNORM;
+    return DXGI_FORMAT_B8G8R8A8_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB16_D3D_DX7_RT))
     return DXGI_FORMAT_B5G6R5_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_ARGB32_D3D_DX7_RT))
@@ -600,7 +600,7 @@ Stream_MediaFramework_DirectDraw_Tools::toFormat_2 (REFGUID subType_in)
     return DXGI_FORMAT_B5G5R5A1_UNORM;
   // video mixing renderer (VMR-9)
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB32_D3D_DX9_RT))
-    return DXGI_FORMAT_R8G8B8A8_UNORM;
+    return DXGI_FORMAT_B8G8R8A8_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_RGB16_D3D_DX9_RT))
     return DXGI_FORMAT_B5G6R5_UNORM;
   else if (InlineIsEqualGUID (subType_in, MEDIASUBTYPE_ARGB32_D3D_DX9_RT))
