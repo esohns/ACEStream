@@ -1052,7 +1052,11 @@
                         <property name="width-request">320</property>
                         <property name="height-request">240</property>
                         <property name="visible">True</property>
+                        <property name="app_paintable">True</property>
                         <property name="can-focus">False</property>
+                        <property name="has_tooltip">True</property>
+                        <property name="tooltip_text" translatable="yes">signal</property>
+                        <property name="double_buffered">False</property>
                         <signal name="configure-event" handler="drawingarea_configure_event_cb" swapped="no"/>
                         <signal name="draw" handler="drawingarea_draw_cb" swapped="no"/>
                         <signal name="query-tooltip" handler="drawingarea_query_tooltip_cb" swapped="no"/>

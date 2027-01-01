@@ -2409,26 +2409,28 @@ idle_update_display_cb (gpointer userData_in)
   STREAM_TRACE (ACE_TEXT ("::idle_update_display_cb"));
 
   // sanity check(s)
-  struct Test_I_UI_CBData* ui_cb_data_base_p =
-    static_cast<struct Test_I_UI_CBData*> (userData_in);
+  struct Test_I_CommandSpeech_UI_CBData* ui_cb_data_base_p =
+    static_cast<struct Test_I_CommandSpeech_UI_CBData*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
-  Common_UI_GTK_Manager_t* gtk_manager_p =
-    COMMON_UI_GTK_MANAGER_SINGLETON::instance ();
-  ACE_ASSERT (gtk_manager_p);
-  Common_UI_GTK_State_t& state_r =
-    const_cast<Common_UI_GTK_State_t&> (gtk_manager_p->getR ());
-  Common_UI_GTK_BuildersConstIterator_t iterator =
-    state_r.builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
-  ACE_ASSERT (iterator != state_r.builders.end ());
-
-  GdkWindow* window_p = NULL;
+  ACE_ASSERT (ui_cb_data_base_p->UIState);
 
   // trigger refresh of the 2D area
-  GtkDrawingArea* drawing_area_p =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_NAME)));
-  ACE_ASSERT (drawing_area_p);
-  window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+  static GdkWindow* window_p = NULL;
+  if (unlikely (!window_p))
+  {
+    Common_UI_GTK_BuildersConstIterator_t iterator =
+      ui_cb_data_base_p->UIState->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
+    ACE_ASSERT (iterator != ui_cb_data_base_p->UIState->builders.end ());
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_p =
+      gtk_widget_get_window (ui_cb_data_base_p->spectrumAnalyzerCBData.widget);
+    ui_cb_data_base_p->spectrumAnalyzerCBData.window = window_p;
+  } // end IF
   if (unlikely (!window_p))
     goto continue_2; // <-- not realized yet
 
@@ -3598,13 +3600,13 @@ drawingarea_draw_cb (GtkWidget* widget_in,
   struct Test_I_CommandSpeech_UI_CBData* ui_cb_data_base_p =
     static_cast<struct Test_I_CommandSpeech_UI_CBData*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
-  ui_cb_data_base_p->spectrumAnalyzerCBData.context = context_in;
-  ui_cb_data_base_p->spectrumAnalyzerCBData.window =
-    gtk_widget_get_window (widget_in);
+
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.window)
     return FALSE; // not realized yet
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.dispatch)
     return FALSE; // stream not running (yet)
+  ui_cb_data_base_p->spectrumAnalyzerCBData.context = context_in;
+  
 //  Stream_IStreamControlBase* stream_p = NULL;
 //#if defined (ACE_WIN32) || defined (ACE_WIN64)
 //  struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p =
@@ -3660,7 +3662,7 @@ drawingarea_draw_cb (GtkWidget* widget_in,
                 ACE_TEXT ("caught exception in Common_IDispatch::dispatch(), continuing\n")));
   }
 
-  return TRUE;
+  return TRUE; // do NOT propagate event
 } // drawingarea_draw_cb
 
 void
@@ -3924,9 +3926,10 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
 
   Stream_IStream_t* istream_p = NULL;
   enum Stream_Visualization_SpectrumAnalyzer_2DMode mode =
-      STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
+    STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
   unsigned int sample_size = 0; // bytes
   bool is_signed_format = true;
+  bool is_float_format = false;
   unsigned int channels = 0;
 #if defined (ACE_WIN32) || defined (ACE_WIN64)
   struct Test_I_DirectShow_UI_CBData* directshow_ui_cb_data_p =
@@ -3964,6 +3967,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
+      is_float_format =
+        Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
@@ -4007,6 +4012,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
+      is_float_format =
+        Stream_MediaFramework_MediaFoundation_Tools::isFloat ((*mediafoundation_modulehandler_configuration_iterator).second.second->outputFormat);
       break;
     }
     default:
@@ -4033,6 +4040,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
     (*modulehandler_configuration_iterator).second.second->spectrumAnalyzerConfiguration->mode;
   is_signed_format =
       snd_pcm_format_signed ((*modulehandler_configuration_iterator).second.second->outputFormat.format);
+  is_float_format =
+    snd_pcm_format_float (ui_cb_data_p->configuration->streamConfiguration.configuration_->format.format);
   sample_size =
       (snd_pcm_format_width ((*modulehandler_configuration_iterator).second.second->outputFormat.format) / 8);
   channels =
@@ -4050,9 +4059,9 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
                 ACE_TEXT (STREAM_VIS_GTK_SPECTRUM_ANALYZER_DEFAULT_NAME_STRING)));
     return FALSE;
   } // end IF
-  Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>* math_fft_p =
+  Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>* fft_p =
     dynamic_cast<Common_Math_FFT_T<float, FFT_ALGORITHM_UNKNOWN>*> (const_cast<Stream_Module_t*> (module_p)->writer ());
-  if (!math_fft_p)
+  if (!fft_p)
   {
     ACE_DEBUG ((LM_ERROR,
                 ACE_TEXT ("failed to dynamic_cast<Common_Math_FFT_T<float>*>(%@), returning\n"),
@@ -4064,8 +4073,9 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
   gtk_widget_get_allocation (widget_in,
                              &allocation);
   double half_height = allocation.height / 2.0;
-  uint64_t maximum_value = Common_Tools::max<uint64_t> (sample_size,
-                                                        is_signed_format);
+  uint64_t maximum_value =
+    (is_float_format ? 1 : Common_Tools::max<uint64_t> (sample_size,
+                                                        is_signed_format));
   std::ostringstream converter;
   switch (mode)
   {
@@ -4083,17 +4093,17 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
     case STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_SPECTRUM:
     {
       // *TODO*: the value type depends on the format, so this isn't accurate
-      if (is_signed_format)
-        converter <<
-          static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
+      if (is_float_format)
+        converter << (static_cast<float> (allocation.height - y_in) * maximum_value) / static_cast<float> (allocation.height);
+      else if (is_signed_format)
+        converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
       else
-        converter <<
-          static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
+        converter << static_cast<uint64_t> (((half_height - y_in) * maximum_value) / half_height);
       unsigned int allocation_per_channel = (allocation.width / channels);
       unsigned int slot =
-        static_cast<unsigned int> ((x_in % allocation_per_channel) * (math_fft_p->Slots () / static_cast<double> (allocation_per_channel)));
+        static_cast<unsigned int> ((x_in % allocation_per_channel) * (fft_p->Slots () / static_cast<double> (allocation_per_channel)));
       converter << ACE_TEXT_ALWAYS_CHAR (", ")
-                << math_fft_p->Frequency (slot)
+                << fft_p->Frequency (slot)
                 << ACE_TEXT_ALWAYS_CHAR (" Hz");
       break;
     }

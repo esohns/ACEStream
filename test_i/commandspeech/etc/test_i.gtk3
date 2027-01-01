@@ -969,11 +969,13 @@
                             <property name="sensitive">False</property>
                             <property name="app_paintable">True</property>
                             <property name="can_focus">False</property>
+                            <property name="has_tooltip">True</property>
                             <property name="events">GDK_EXPOSURE_MASK | GDK_KEY_PRESS_MASK | GDK_KEY_RELEASE_MASK | GDK_STRUCTURE_MASK</property>
-                            <property name="tooltip_text" translatable="yes">video</property>
+                            <property name="tooltip_text" translatable="yes">signal</property>
                             <property name="double_buffered">False</property>
                             <signal name="draw" handler="drawingarea_draw_cb" swapped="no"/>
                             <signal name="key-press-event" handler="drawingarea_key_press_event_cb" swapped="no"/>
+                            <signal name="query-tooltip" handler="drawingarea_query_tooltip_cb" swapped="no"/>
                             <signal name="realize" handler="drawingarea_realize_cb" swapped="no"/>
                             <signal name="size-allocate" handler="drawingarea_size_allocate_cb" swapped="no"/>
                           </object>

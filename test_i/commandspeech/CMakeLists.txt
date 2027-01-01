@@ -122,6 +122,17 @@ if (WXWIDGETS_SUPPORT)
       ${${EXECUTABLE}_EXE_SRCS})
 endif (WXWIDGETS_SUPPORT)
 
+set (ui_definition_file "")
+if (GTK_USE)
+ if (GTK3_USE)
+  set (ui_definition_file etc/test_i.gtk3)
+ elseif (GTK2_USE)
+  set (ui_definition_file etc/test_i.gtk2)
+ endif ()
+elseif (WXWIDGETS_USE)
+ set (ui_definition_file etc/test_i.xrc)
+endif ()
+
 if (WIN32)
  # *NOTE*: DirectShow uses 'DEBUG'
 # add_definitions (-DDEBUG) # activate DirectShow debug logging
@@ -242,17 +253,6 @@ target_link_libraries (${EXECUTABLE} PUBLIC ${PROJECT_NAME}_Test_I)
 # add PCH
 target_precompile_headers (${EXECUTABLE}
                            PUBLIC stdafx.h)
-
-set (ui_definition_file "")
-if (GTK_USE)
- if (GTK3_USE)
-  set (ui_definition_file etc/test_i.gtk3)
- elseif (GTK2_USE)
-  set (ui_definition_file etc/test_i.gtk2)
- endif ()
-elseif (WXWIDGETS_USE)
- set (ui_definition_file etc/test_i.xrc)
-endif ()
 
 install (TARGETS ${EXECUTABLE}
          EXPORT ${PROJECT_NAME}Targets

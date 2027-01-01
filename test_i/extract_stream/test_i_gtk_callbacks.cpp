@@ -632,6 +632,9 @@ idle_initialize_UI_cb (gpointer userData_in)
   ACE_ASSERT (drawing_area_p);
   cb_data_p->spectrumAnalyzerCBData.window =
     gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+  ACE_ASSERT (cb_data_p->spectrumAnalyzerCBData.window);
+  (*stream_iterator).second.second->spectrumAnalyzerConfiguration->window =
+    cb_data_p->spectrumAnalyzerCBData.window;
 
   drawing_area_p =
     GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
@@ -941,32 +944,56 @@ idle_update_info_display_cb (gpointer userData_in)
 gboolean
 idle_update_display_cb (gpointer userData_in)
 {
-  STREAM_TRACE (ACE_TEXT ("::idle_update_display_cb"));
+  //STREAM_TRACE (ACE_TEXT ("::idle_update_display_cb"));
 
   // sanity check(s)
   struct Test_I_ExtractStream_UI_CBData* cb_data_p =
     static_cast<struct Test_I_ExtractStream_UI_CBData*> (userData_in);
-  ACE_ASSERT (userData_in);
+  ACE_ASSERT (cb_data_p);
+  ACE_ASSERT (cb_data_p->UIState);
   Common_UI_GTK_BuildersIterator_t iterator =
     cb_data_p->UIState->builders.find (ACE_TEXT_ALWAYS_CHAR (COMMON_UI_DEFINITION_DESCRIPTOR_MAIN));
   ACE_ASSERT (iterator != cb_data_p->UIState->builders.end ());
 
   // trigger refresh of the 2D areas
-  GtkDrawingArea* drawing_area_p =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_VIDEO_NAME)));
-  ACE_ASSERT (drawing_area_p);
-  GtkDrawingArea* drawing_area_2 =
-    GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
-                                              ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_AUDIO_NAME)));
-  ACE_ASSERT (drawing_area_2);
-  gdk_window_invalidate_rect (gtk_widget_get_window (GTK_WIDGET (drawing_area_p)),
-                              NULL,   // whole window
-                              FALSE); // invalidate children ?
-  gdk_window_invalidate_rect (gtk_widget_get_window (GTK_WIDGET (drawing_area_2)),
+  static GdkWindow* window_p = NULL;
+  if (unlikely (!window_p))
+  {
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_VIDEO_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    window_p = gtk_widget_get_window (GTK_WIDGET (drawing_area_p));
+    ACE_ASSERT (window_p);
+  } // end IF
+  if (unlikely (!window_p))
+    goto continue_; // not realized yet
+
+  gdk_window_invalidate_rect (window_p,
                               NULL,   // whole window
                               FALSE); // invalidate children ?
 
+continue_:
+  static GdkWindow* window_2 = NULL;
+  if (unlikely (!window_2))
+  {
+    GtkDrawingArea* drawing_area_p =
+      GTK_DRAWING_AREA (gtk_builder_get_object ((*iterator).second.second,
+                                                ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_DRAWINGAREA_AUDIO_NAME)));
+    ACE_ASSERT (drawing_area_p);
+    cb_data_p->spectrumAnalyzerCBData.widget =
+      GTK_WIDGET (drawing_area_p);
+    window_2 = gtk_widget_get_window (cb_data_p->spectrumAnalyzerCBData.widget);
+    cb_data_p->spectrumAnalyzerCBData.window = window_2;
+  } // end IF
+  if (unlikely (!window_2))
+    goto continue_2; // not realized yet
+
+  gdk_window_invalidate_rect (window_2,
+                              NULL,   // whole window
+                              FALSE); // invalidate children ?
+
+continue_2:
   return G_SOURCE_CONTINUE;
 }
 
@@ -1830,7 +1857,7 @@ combobox_display_changed_cb (GtkWidget* widget_in,
     GTK_LIST_STORE (gtk_builder_get_object ((*iterator).second.second,
                                             ACE_TEXT_ALWAYS_CHAR (TEST_I_UI_GTK_LISTSTORE_DISPLAY_NAME)));
   ACE_ASSERT (list_store_p);
-#if GTK_CHECK_VERSION(2,30,0)
+#if GTK_CHECK_VERSION (2,30,0)
   GValue value = G_VALUE_INIT;
 #else
   GValue value;
@@ -1876,8 +1903,6 @@ drawingarea_audio_draw_cb (GtkWidget* widget_in,
   ACE_ASSERT (cb_data_p);
   if (!cb_data_p->dispatch_2)
     return FALSE; // propagate event
-  ACE_ASSERT (!cb_data_p->spectrumAnalyzerCBData.context);
-  ACE_ASSERT (cb_data_p->spectrumAnalyzerCBData.window);
 
   cb_data_p->spectrumAnalyzerCBData.context = context_in;
   try {
@@ -1888,7 +1913,6 @@ drawingarea_audio_draw_cb (GtkWidget* widget_in,
     cb_data_p->spectrumAnalyzerCBData.context = NULL;
     return FALSE; // propagate event
   }
-  cb_data_p->spectrumAnalyzerCBData.context = NULL;
 
   return TRUE; // do not propagate
 } // drawingarea_audio_draw_cb

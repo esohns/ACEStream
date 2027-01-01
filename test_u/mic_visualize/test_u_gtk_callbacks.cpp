@@ -13113,7 +13113,7 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
 
   Stream_IStream_t* istream_p = NULL;
   enum Stream_Visualization_SpectrumAnalyzer_2DMode mode =
-      STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
+    STREAM_VISUALIZATION_SPECTRUMANALYZER_2DMODE_INVALID;
   unsigned int sample_size = 0; // bytes
   bool is_signed_format = true;
   bool is_float_format = false;
@@ -13154,6 +13154,8 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
       //         If the audio contains 16 bits per sample or higher, the audio
       //         samples are signed values. ..."
       is_signed_format = !(sample_size == 1);
+      is_float_format =
+        Stream_MediaFramework_DirectSound_Tools::isFloat (*waveformatex_p);
       break;
     }
     case STREAM_MEDIAFRAMEWORK_MEDIAFOUNDATION:
@@ -13282,8 +13284,7 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
     {
       // *TODO*: the value type depends on the format, so this isn't accurate
       if (is_float_format)
-        converter <<
-          (static_cast<float> (allocation.height - y_in) * maximum_value) / static_cast<float> (allocation.height);
+        converter << (static_cast<float> (allocation.height - y_in) * maximum_value) / static_cast<float> (allocation.height);
       else if (is_signed_format)
         converter << static_cast<int64_t> (((half_height - y_in) * static_cast<int64_t> (maximum_value)) / half_height);
       else
@@ -13311,7 +13312,7 @@ drawingarea_query_tooltip_cb (GtkWidget*  widget_in,
                         converter.str ().c_str ());
 
   return TRUE;
-}
+} // drawingarea_query_tooltip_cb
 
 void
 drawingarea_realize_cb (GtkWidget* widget_in,
@@ -13640,8 +13641,6 @@ drawingarea_draw_cb (GtkWidget* widget_in,
   struct Test_U_MicVisualize_UI_CBDataBase* ui_cb_data_base_p =
     static_cast<struct Test_U_MicVisualize_UI_CBDataBase*> (userData_in);
   ACE_ASSERT (ui_cb_data_base_p);
-
-  // sanity check(s)
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.window)
     return FALSE; // not realized yet
   if (!ui_cb_data_base_p->spectrumAnalyzerCBData.dispatch)
