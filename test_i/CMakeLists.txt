@@ -13,6 +13,8 @@ if (VCPKG_USE)
 endif (VCPKG_USE)
 include (ffmpeg)
 
+include (tesseract)
+
 include (ACE)
 
 option (BUILD_TEST_I "build test_i" OFF)
@@ -301,6 +303,10 @@ if (BUILD_TEST_I)
  add_subdirectory (imagesave)
  add_subdirectory (mp3player)
  add_subdirectory (speechcommand)
+ if (TESSERACT_SUPPORT)
+  add_subdirectory (camera_text)
+ endif (TESSERACT_SUPPORT)
+
 # *IMPORTANT NOTE*: comment temporarily to disambiguate ACEStream <-> ACENetwork
 #                   interdependencies
  add_subdirectory (camstream)
@@ -318,6 +324,9 @@ if (BUILD_TEST_I)
    add_dependencies (test_i camera_ml_3)
   endif (BOX2D_SUPPORT AND OLC_PGE_SUPPORT)
  endif (MEDIAPIPE_SUPPORT)
+ if (TESSERACT_SUPPORT)
+  add_dependencies (camera_text)
+ endif (TESSERACT_SUPPORT)
 
 # *IMPORTANT NOTE*: comment temporarily to disambiguate ACEStream <-> ACENetwork
 #                   interdependencies
@@ -335,9 +344,3 @@ if (NOT BUILD_TEST_I)
   set_target_properties (test_i PROPERTIES EXCLUDE_FROM_DEFAULT_BUILD TRUE)
  endif (WIN32)
 endif (NOT BUILD_TEST_I)
-
-# ----------------------------------------
-
-# enable (unit/integration) tests
-#include (CTest)
-enable_testing ()

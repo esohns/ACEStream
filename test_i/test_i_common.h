@@ -295,41 +295,41 @@ class Test_I_V4L_SessionData
 };
 typedef Stream_SessionData_T<Test_I_V4L_SessionData> Test_I_V4L_SessionData_t;
 #endif // ACE_WIN32 || ACE_WIN64
-
-#if defined (ACE_WIN32) || defined (ACE_WIN64)
-struct Test_I_DirectShow_StreamState
- : Stream_State
-{
-  Test_I_DirectShow_StreamState ()
-   : Stream_State ()
-   , sessionData (NULL)
-  {}
-
-  Test_I_DirectShow_SessionData* sessionData;
-};
-
-struct Test_I_MediaFoundation_StreamState
- : Stream_State
-{
-  Test_I_MediaFoundation_StreamState ()
-   : Stream_State ()
-   , sessionData (NULL)
-  {}
-
-  Test_I_MediaFoundation_SessionData* sessionData;
-};
-#else
-struct Test_I_ALSA_StreamState
- : Stream_State
-{
-  Test_I_ALSA_StreamState ()
-   : Stream_State ()
-   , sessionData (NULL)
-  {}
-
-  Test_I_ALSA_SessionData* sessionData;
-};
-#endif // ACE_WIN32 || ACE_WIN64
+//
+//#if defined (ACE_WIN32) || defined (ACE_WIN64)
+//struct Test_I_DirectShow_StreamState
+// : Stream_State
+//{
+//  Test_I_DirectShow_StreamState ()
+//   : Stream_State ()
+//   //, sessionData (NULL)
+//  {}
+//
+//  //Test_I_DirectShow_SessionData* sessionData;
+//};
+//
+//struct Test_I_MediaFoundation_StreamState
+// : Stream_State
+//{
+//  Test_I_MediaFoundation_StreamState ()
+//   : Stream_State ()
+//   //, sessionData (NULL)
+//  {}
+//
+//  //Test_I_MediaFoundation_SessionData* sessionData;
+//};
+//#else
+//struct Test_I_ALSA_StreamState
+// : Stream_State
+//{
+//  Test_I_ALSA_StreamState ()
+//   : Stream_State ()
+//   //, sessionData (NULL)
+//  {}
+//
+//  //Test_I_ALSA_SessionData* sessionData;
+//};
+//#endif // ACE_WIN32 || ACE_WIN64
 
 //////////////////////////////////////////
 

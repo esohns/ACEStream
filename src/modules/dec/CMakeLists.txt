@@ -9,6 +9,8 @@ include (ImageMagick)
 
 include (libnoise)
 
+include (tesseract)
+
 set (CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/../lib/scripts")
 if (WIN32)
  include (DirectXBaseClasses)
@@ -111,6 +113,11 @@ if (LIBNOISE_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
                              $<BUILD_INTERFACE:${LIBNOISE_INCLUDE_DIRS}>)
 endif (LIBNOISE_SUPPORT)
+
+if (TESSERACT_SUPPORT)
+ target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
+                             "$<BUILD_INTERFACE:${TESSERACT_INCLUDE_DIRS}>")
+endif (TESSERACT_SUPPORT)
 
 if (MPG123_SUPPORT)
  target_include_directories (${PROJECT_NAME}_Decoder PUBLIC
@@ -342,6 +349,14 @@ if (IMAGEMAGICK_SUPPORT)
       stream_dec_imagemagick_decoder.inl)
 endif (IMAGEMAGICK_SUPPORT)
 
+if (TESSERACT_SUPPORT)
+ set (source_files
+      ${source_files}
+      stream_dec_tesseract_decoder.cpp
+      stream_dec_tesseract_decoder.h
+      stream_dec_tesseract_decoder.inl)
+endif (TESSERACT_SUPPORT)
+
 if (SOX_SUPPORT)
  set (source_files
       ${source_files}
@@ -506,6 +521,10 @@ endif (FFMPEG_SUPPORT)
 if (IMAGEMAGICK_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${ImageMagick_LIBRARIES})
 endif (IMAGEMAGICK_SUPPORT)
+
+if (TESSERACT_SUPPORT)
+ target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${TESSERACT_LIBRARIES})
+endif (TESSERACT_SUPPORT)
 
 if (SOX_SUPPORT)
  target_link_libraries (${PROJECT_NAME}_Decoder PUBLIC ${SOX_LIBRARIES})
@@ -690,6 +709,13 @@ if (IMAGEMAGICK_SUPPORT)
       stream_dec_imagemagick_decoder.h
       stream_dec_imagemagick_decoder.inl)
 endif (IMAGEMAGICK_SUPPORT)
+
+if (TESSERACT_SUPPORT)
+ set (${PROJECT_NAME}_Decoder_LIB_HDRS
+      ${${PROJECT_NAME}_Decoder_LIB_HDRS}
+      stream_dec_tesseract_decoder.h
+      stream_dec_tesseract_decoder.inl)
+endif (TESSERACT_SUPPORT)
 
 if (DEEPSPEECH_SUPPORT)
  set (${PROJECT_NAME}_Decoder_LIB_HDRS

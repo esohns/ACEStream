@@ -340,9 +340,3 @@ if (NOT BUILD_TEST_U)
   set_target_properties (test_u PROPERTIES EXCLUDE_FROM_DEFAULT_BUILD TRUE)
  endif (WIN32)
 endif (NOT BUILD_TEST_U)
-
-# ----------------------------------------
-
-# enable (unit/integration) tests
-#include (CTest)
-enable_testing ()
